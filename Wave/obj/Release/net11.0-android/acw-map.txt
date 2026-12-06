@@ -1,6 +1,9 @@
 Wave.ArtistListAdapter, Wave;crc6490d40a648f97dcb7.ArtistListAdapter
 Wave.ArtistListAdapter;crc6490d40a648f97dcb7.ArtistListAdapter
 wave.ArtistListAdapter;crc6490d40a648f97dcb7.ArtistListAdapter
+Wave.LiquidBackdropView, Wave;crc6490d40a648f97dcb7.LiquidBackdropView
+Wave.LiquidBackdropView;crc6490d40a648f97dcb7.LiquidBackdropView
+wave.LiquidBackdropView;crc6490d40a648f97dcb7.LiquidBackdropView
 Wave.MainActivity, Wave;crc6490d40a648f97dcb7.MainActivity
 Wave.MainActivity;crc6490d40a648f97dcb7.MainActivity
 wave.MainActivity;crc6490d40a648f97dcb7.MainActivity

@@ -1,5 +1,17 @@
 <api>
   <jcw-types>
+    <type name="LiquidBackdropView" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.view.View" partial_assembly_qualified_name="Wave.LiquidBackdropView, Wave">
+      <constructors>
+        <constructor name="LiquidBackdropView" method="n_.ctor:(Landroid/content/Context;Landroid/util/AttributeSet;II)V:" jni_signature="(Landroid/content/Context;Landroid/util/AttributeSet;II)V" managed_parameters="Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android:System.Int32, System.Private.CoreLib:System.Int32, System.Private.CoreLib" params="android.content.Context p0, android.util.AttributeSet p1, int p2, int p3" retval="void" is_dynamically_registered="True" super_call="p0, p1, p2, p3" activate_call="p0, p1, p2, p3" />
+        <constructor name="LiquidBackdropView" method="n_.ctor:(Landroid/content/Context;Landroid/util/AttributeSet;I)V:" jni_signature="(Landroid/content/Context;Landroid/util/AttributeSet;I)V" managed_parameters="Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android:System.Int32, System.Private.CoreLib" params="android.content.Context p0, android.util.AttributeSet p1, int p2" retval="void" is_dynamically_registered="True" super_call="p0, p1, p2" activate_call="p0, p1, p2" />
+        <constructor name="LiquidBackdropView" method="n_.ctor:(Landroid/content/Context;Landroid/util/AttributeSet;)V:" jni_signature="(Landroid/content/Context;Landroid/util/AttributeSet;)V" managed_parameters="Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android" params="android.content.Context p0, android.util.AttributeSet p1" retval="void" is_dynamically_registered="True" super_call="p0, p1" activate_call="p0, p1" />
+        <constructor name="LiquidBackdropView" method="n_.ctor:(Landroid/content/Context;)V:" jni_signature="(Landroid/content/Context;)V" managed_parameters="Android.Content.Context, Mono.Android" params="android.content.Context p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
+      </constructors>
+      <methods>
+        <method name="onSizeChanged" method="n_onSizeChanged:(IIII)V:GetOnSizeChanged_IIIIHandler" jni_signature="(IIII)V" params="int p0, int p1, int p2, int p3" retval="void" is_dynamically_registered="True" super_call="p0, p1, p2, p3" activate_call="p0, p1, p2, p3" />
+        <method name="onDraw" method="n_onDraw:(Landroid/graphics/Canvas;)V:GetOnDraw_Landroid_graphics_Canvas_Handler" jni_signature="(Landroid/graphics/Canvas;)V" params="android.graphics.Canvas p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
+      </methods>
+    </type>
     <type name="WaveServiceConnection" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="java.lang.Object" partial_assembly_qualified_name="Wave.WaveServiceConnection, Wave">
       <implemented_interfaces>
         <interface name="android.content.ServiceConnection" />
@@ -54,6 +66,8 @@
       </constructors>
       <methods>
         <method name="onCreate" method="n_onCreate:(Landroid/os/Bundle;)V:GetOnCreate_Landroid_os_Bundle_Handler" jni_signature="(Landroid/os/Bundle;)V" params="android.os.Bundle p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
+        <method name="onResume" method="n_onResume:()V:GetOnResumeHandler" jni_signature="()V" retval="void" is_dynamically_registered="True" />
+        <method name="onPause" method="n_onPause:()V:GetOnPauseHandler" jni_signature="()V" retval="void" is_dynamically_registered="True" />
         <method name="onRequestPermissionsResult" method="n_onRequestPermissionsResult:(I[Ljava/lang/String;[I)V:GetOnRequestPermissionsResult_IarrayLjava_lang_String_arrayIHandler" jni_signature="(I[Ljava/lang/String;[I)V" params="int p0, java.lang.String[] p1, int[] p2" retval="void" is_dynamically_registered="True" super_call="p0, p1, p2" activate_call="p0, p1, p2" />
         <method name="onDestroy" method="n_onDestroy:()V:GetOnDestroyHandler" jni_signature="()V" retval="void" is_dynamically_registered="True" />
       </methods>
@@ -93,6 +107,7 @@
     </type>
   </jcw-types>
   <acw-types partial-assembly-name="Wave" module-name="Wave.dll">
+    <type assembly-qualified-name="Wave.LiquidBackdropView, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.LiquidBackdropView" java-key="crc6490d40a648f97dcb7.LiquidBackdropView" managed-key="Wave.LiquidBackdropView" partial-assembly-qualified-name="Wave.LiquidBackdropView, Wave" />
     <type assembly-qualified-name="Wave.WaveServiceConnection, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.WaveServiceConnection" java-key="crc6490d40a648f97dcb7.WaveServiceConnection" managed-key="Wave.WaveServiceConnection" partial-assembly-qualified-name="Wave.WaveServiceConnection, Wave" />
     <type assembly-qualified-name="Wave.TrackListAdapter, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.TrackListAdapter" java-key="crc6490d40a648f97dcb7.TrackListAdapter" managed-key="Wave.TrackListAdapter" partial-assembly-qualified-name="Wave.TrackListAdapter, Wave" />
     <type assembly-qualified-name="Wave.ArtistListAdapter, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.ArtistListAdapter" java-key="crc6490d40a648f97dcb7.ArtistListAdapter" managed-key="Wave.ArtistListAdapter" partial-assembly-qualified-name="Wave.ArtistListAdapter, Wave" />

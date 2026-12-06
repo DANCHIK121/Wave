@@ -94,13 +94,13 @@ target triple = "x86_64-unknown-linux-android21"
 	i32 3, 
 	i32 1, 
 	i32 0, 
-	i32 34, 
+	i32 35, 
 	i32 0, 
 	i32 28, 
 	i32 7, 
-	i32 u0x02000139, 
-	i32 u0x06000992, 
-	i32 u0x06000990, 
+	i32 u0x0200016a, 
+	i32 u0x06000ba5, 
+	i32 u0x06000ba3, 
 	i32 0, 
 	i32 0, 
 	ptr @.ApplicationConfigCLR.0_android_package_name, 
@@ -409,7 +409,7 @@ target triple = "x86_64-unknown-linux-android21"
 	ptr @.str.42
 ], align 16
 
-@assembly_store_bundled_assemblies = dso_local local_unnamed_addr global [34 x %struct.AssemblyStoreSingleAssemblyRuntimeData] zeroinitializer, align 8
+@assembly_store_bundled_assemblies = dso_local local_unnamed_addr global [35 x %struct.AssemblyStoreSingleAssemblyRuntimeData] zeroinitializer, align 8
 
 @assembly_store = dso_local local_unnamed_addr global %struct.AssemblyStoreRuntimeData {
 	ptr null, 
