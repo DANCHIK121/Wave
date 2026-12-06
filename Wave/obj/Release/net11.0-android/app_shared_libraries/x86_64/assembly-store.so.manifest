@@ -4,7 +4,7 @@
 0xa4043b5 di:15 mi:15 do:273377 ds:11925 ddo:0 dds:0 cdo:0 cds:0 System.Net.NetworkInformation.dll
 0xe9820b5 di:9 mi:9 do:91985 ds:10939 ddo:0 dds:0 cdo:0 cds:0 System.IO.MemoryMappedFiles.dll
 0x106aa1f3 di:10 mi:10 do:102924 ds:2329 ddo:0 dds:0 cdo:0 cds:0 System.IO.Pipelines
-0x19d6c62f di:32 mi:32 do:1590680 ds:19835 ddo:0 dds:0 cdo:0 cds:0 Wave.dll
+0x19d6c62f di:32 mi:32 do:1590677 ds:19833 ddo:0 dds:0 cdo:0 cds:0 Wave.dll
 0x1cff0f86 di:14 mi:14 do:260107 ds:13270 ddo:0 dds:0 cdo:0 cds:0 System.Net.NameResolution
 0x1d2600c5 di:5 mi:5 do:26908 ds:21026 ddo:0 dds:0 cdo:0 cds:0 System.Diagnostics.DiagnosticSource.dll
 0x1ea73a91 di:0 mi:0 do:2569 ds:3944 ddo:0 dds:0 cdo:0 cds:0 System.Collections.Concurrent
@@ -13,7 +13,7 @@
 0x2e1c5e72 di:7 mi:7 do:52043 ds:27153 ddo:0 dds:0 cdo:0 cds:0 System.Formats.Asn1.dll
 0x2ec182b4 di:25 mi:25 do:1241766 ds:62957 ddo:0 dds:0 cdo:0 cds:0 System.Security.Cryptography.dll
 0x31b426ba di:18 mi:18 do:375583 ds:43450 ddo:0 dds:0 cdo:0 cds:0 System.Net.Sockets
-0x33275d66 di:31 mi:31 do:1589716 ds:964 ddo:0 dds:0 cdo:0 cds:0 _Microsoft.Android.Resource.Designer
+0x33275d66 di:31 mi:31 do:1589716 ds:961 ddo:0 dds:0 cdo:0 cds:0 _Microsoft.Android.Resource.Designer
 0x3793c9db di:25 mi:25 do:1241766 ds:62957 ddo:0 dds:0 cdo:0 cds:0 System.Security.Cryptography
 0x381e3aeb di:11 mi:11 do:105253 ds:6196 ddo:0 dds:0 cdo:0 cds:0 System.Linq
 0x3c43921f di:18 mi:18 do:375583 ds:43450 ddo:0 dds:0 cdo:0 cds:0 System.Net.Sockets.dll
@@ -36,7 +36,7 @@
 0x767c51f7 di:3 mi:3 do:18232 ds:3328 ddo:0 dds:0 cdo:0 cds:0 System.Collections.dll
 0x77fa4c0b di:11 mi:11 do:105253 ds:6196 ddo:0 dds:0 cdo:0 cds:0 System.Linq.dll
 0x78b80a78 di:8 mi:8 do:79196 ds:12789 ddo:0 dds:0 cdo:0 cds:0 System.IO.Compression
-0x7a3602b7 di:32 mi:32 do:1590680 ds:19835 ddo:0 dds:0 cdo:0 cds:0 Wave
+0x7a3602b7 di:32 mi:32 do:1590677 ds:19833 ddo:0 dds:0 cdo:0 cds:0 Wave
 0x7c00b993 di:6 mi:6 do:47934 ds:4109 ddo:0 dds:0 cdo:0 cds:0 System.Diagnostics.StackTrace
 0x7e00975c di:13 mi:13 do:118309 ds:141798 ddo:0 dds:0 cdo:0 cds:0 System.Net.Http
 0x7e8f64fa di:9 mi:9 do:91985 ds:10939 ddo:0 dds:0 cdo:0 cds:0 System.IO.MemoryMappedFiles
@@ -44,7 +44,7 @@
 0x81c62218 di:15 mi:15 do:273377 ds:11925 ddo:0 dds:0 cdo:0 cds:0 System.Net.NetworkInformation
 0x876322f4 di:26 mi:26 do:1304723 ds:25413 ddo:0 dds:0 cdo:0 cds:0 System.Text.Json
 0x888e5a7d di:5 mi:5 do:26908 ds:21026 ddo:0 dds:0 cdo:0 cds:0 System.Diagnostics.DiagnosticSource
-0x901b1b66 di:33 mi:33 do:1610515 ds:3551965 ddo:0 dds:0 cdo:0 cds:0 Wave.r2r.dll
+0x901b1b66 di:33 mi:33 do:1610510 ds:3551946 ddo:0 dds:0 cdo:0 cds:0 Wave.r2r.dll
 0x944d3fff di:27 mi:27 do:1330136 ds:10478 ddo:0 dds:0 cdo:0 cds:0 System.Threading.Channels
 0x94729cff di:0 mi:0 do:2569 ds:3944 ddo:0 dds:0 cdo:0 cds:0 System.Collections.Concurrent.dll
 0x9ff2dbf7 di:6 mi:6 do:47934 ds:4109 ddo:0 dds:0 cdo:0 cds:0 System.Diagnostics.StackTrace.dll
@@ -53,14 +53,14 @@
 0xb56ebd85 di:16 mi:16 do:285302 ds:31658 ddo:0 dds:0 cdo:0 cds:0 System.Net.Primitives
 0xb6349d72 di:20 mi:20 do:1136534 ds:29341 ddo:0 dds:0 cdo:0 cds:0 System.Private.Uri.dll
 0xb853636f di:4 mi:4 do:21560 ds:5348 ddo:0 dds:0 cdo:0 cds:0 System.Console
-0xbc07ab7a di:31 mi:31 do:1589716 ds:964 ddo:0 dds:0 cdo:0 cds:0 _Microsoft.Android.Resource.Designer.dll
+0xbc07ab7a di:31 mi:31 do:1589716 ds:961 ddo:0 dds:0 cdo:0 cds:0 _Microsoft.Android.Resource.Designer.dll
 0xbf34ef48 di:1 mi:1 do:6513 ds:6960 ddo:0 dds:0 cdo:0 cds:0 System.Collections.Immutable
 0xbfd1d790 di:1 mi:1 do:6513 ds:6960 ddo:0 dds:0 cdo:0 cds:0 System.Collections.Immutable.dll
 0xc926113f di:30 mi:30 do:1409987 ds:179729 ddo:0 dds:0 cdo:0 cds:0 Mono.Android.dll
 0xcbd1bc1e di:23 mi:23 do:1202059 ds:37815 ddo:0 dds:0 cdo:0 cds:0 System.Runtime.Numerics
 0xd3309521 di:19 mi:19 do:419033 ds:717501 ddo:0 dds:0 cdo:0 cds:0 System.Private.CoreLib.dll
 0xdec3ca30 di:4 mi:4 do:21560 ds:5348 ddo:0 dds:0 cdo:0 cds:0 System.Console.dll
-0xdf4a5454 di:33 mi:33 do:1610515 ds:3551965 ddo:0 dds:0 cdo:0 cds:0 Wave.r2r
+0xdf4a5454 di:33 mi:33 do:1610510 ds:3551946 ddo:0 dds:0 cdo:0 cds:0 Wave.r2r
 0xe0bcaf7c di:27 mi:27 do:1330136 ds:10478 ddo:0 dds:0 cdo:0 cds:0 System.Threading.Channels.dll
 0xe77062d2 di:14 mi:14 do:260107 ds:13270 ddo:0 dds:0 cdo:0 cds:0 System.Net.NameResolution.dll
 0xe8a0728a di:3 mi:3 do:18232 ds:3328 ddo:0 dds:0 cdo:0 cds:0 System.Collections

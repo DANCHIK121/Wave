@@ -34,22 +34,22 @@ target triple = "x86_64-unknown-linux-android21"
 
 @managed_to_java_map = dso_local local_unnamed_addr global [3 x %struct.TypeMapModule] [
 	%struct.TypeMapModule {
+		[16 x i8] [ i8 u0x01, i8 u0x3b, i8 u0x67, i8 u0x32, i8 u0x89, i8 u0xfe, i8 u0x40, i8 u0x48, i8 u0x8a, i8 u0x0b, i8 u0x28, i8 u0xc2, i8 u0xa1, i8 u0xe4, i8 u0x33, i8 u0x41 ], 
+		i32 8, 
+		i32 0, 
+		i32 0, 
+		i32 4, 
+		i32 0, 
+		i32 4294967295
+	},
+	%struct.TypeMapModule {
 		[16 x i8] [ i8 u0x2a, i8 u0xc5, i8 u0xe5, i8 u0x4a, i8 u0x97, i8 u0x60, i8 u0x52, i8 u0x4e, i8 u0xbd, i8 u0xbf, i8 u0xee, i8 u0x32, i8 u0xc6, i8 u0x4e, i8 u0x0f, i8 u0x4b ], 
 		i32 170, 
 		i32 58, 
-		i32 0, 
+		i32 5, 
 		i32 12, 
-		i32 0, 
-		i32 0
-	},
-	%struct.TypeMapModule {
-		[16 x i8] [ i8 u0x8f, i8 u0xcd, i8 u0x24, i8 u0xce, i8 u0xaf, i8 u0x15, i8 u0x9f, i8 u0x47, i8 u0x82, i8 u0x6d, i8 u0xbe, i8 u0xea, i8 u0x7c, i8 u0x82, i8 u0xd9, i8 u0xfb ], 
 		i32 8, 
-		i32 0, 
-		i32 13, 
-		i32 4, 
-		i32 170, 
-		i32 4294967295
+		i32 0
 	},
 	%struct.TypeMapModule {
 		[16 x i8] [ i8 u0xd0, i8 u0xf2, i8 u0xca, i8 u0x47, i8 u0x06, i8 u0xed, i8 u0x07, i8 u0x42, i8 u0x93, i8 u0xe9, i8 u0x15, i8 u0x8d, i8 u0xdf, i8 u0xe9, i8 u0x80, i8 u0x0c ], 
@@ -256,6 +256,55 @@ target triple = "x86_64-unknown-linux-android21"
 ], align 16
 
 @modules_map_data = dso_local local_unnamed_addr constant [192 x %struct.TypeMapModuleEntry] [
+			%struct.TypeMapModuleEntry {
+		i32 u0x13d47a47, 
+		i32 5171, 
+		i32 22, 
+		i32 129
+	},
+	%struct.TypeMapModuleEntry {
+		i32 u0x4621a70a, 
+		i32 5079, 
+		i32 21, 
+		i32 75
+	},
+	%struct.TypeMapModuleEntry {
+		i32 u0x5bb01145, 
+		i32 5194, 
+		i32 29, 
+		i32 53
+	},
+	%struct.TypeMapModuleEntry {
+		i32 u0x5f506d9f, 
+		i32 5101, 
+		i32 22, 
+		i32 163
+	},
+	%struct.TypeMapModuleEntry {
+		i32 u0x9017a6b7, 
+		i32 5224, 
+		i32 24, 
+		i32 130
+	},
+	%struct.TypeMapModuleEntry {
+		i32 u0x91171c40, 
+		i32 5052, 
+		i32 26, 
+		i32 147
+	},
+	%struct.TypeMapModuleEntry {
+		i32 u0xd7251ba3, 
+		i32 5124, 
+		i32 28, 
+		i32 42
+	},
+	%struct.TypeMapModuleEntry {
+		i32 u0xe7e6fb39, 
+		i32 5153, 
+		i32 17, 
+		i32 3
+	},
+
 			%struct.TypeMapModuleEntry {
 		i32 u0x0090c23b, 
 		i32 247, 
@@ -1278,55 +1327,6 @@ target triple = "x86_64-unknown-linux-android21"
 	},
 
 			%struct.TypeMapModuleEntry {
-		i32 u0x13d47a47, 
-		i32 5171, 
-		i32 22, 
-		i32 129
-	},
-	%struct.TypeMapModuleEntry {
-		i32 u0x4621a70a, 
-		i32 5079, 
-		i32 21, 
-		i32 75
-	},
-	%struct.TypeMapModuleEntry {
-		i32 u0x5bb01145, 
-		i32 5194, 
-		i32 29, 
-		i32 53
-	},
-	%struct.TypeMapModuleEntry {
-		i32 u0x5f506d9f, 
-		i32 5101, 
-		i32 22, 
-		i32 163
-	},
-	%struct.TypeMapModuleEntry {
-		i32 u0x9017a6b7, 
-		i32 5224, 
-		i32 24, 
-		i32 130
-	},
-	%struct.TypeMapModuleEntry {
-		i32 u0x91171c40, 
-		i32 5052, 
-		i32 26, 
-		i32 147
-	},
-	%struct.TypeMapModuleEntry {
-		i32 u0xd7251ba3, 
-		i32 5124, 
-		i32 28, 
-		i32 42
-	},
-	%struct.TypeMapModuleEntry {
-		i32 u0xe7e6fb39, 
-		i32 5153, 
-		i32 17, 
-		i32 3
-	},
-
-			%struct.TypeMapModuleEntry {
 		i32 u0x02e312e8, 
 		i32 5530, 
 		i32 31, 
@@ -1778,7 +1778,7 @@ target triple = "x86_64-unknown-linux-android21"
 
 @java_to_managed_map = dso_local local_unnamed_addr constant [190 x %struct.TypeMapJava] [
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3958, 
 		i32 19, 
 		i32 u0x02000191, 
@@ -1786,7 +1786,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 19
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3161, 
 		i32 66, 
 		i32 u0x02000164, 
@@ -1794,7 +1794,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 66
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1819, 
 		i32 37, 
 		i32 u0x020000e7, 
@@ -1802,7 +1802,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 37
 	},
 	%struct.TypeMapJava {
-		i32 1, 
+		i32 0, 
 		i32 5153, 
 		i32 17, 
 		i32 u0x02000009, 
@@ -1818,7 +1818,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 19
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4100, 
 		i32 17, 
 		i32 u0x0200019c, 
@@ -1826,7 +1826,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 17
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2551, 
 		i32 34, 
 		i32 u0x02000123, 
@@ -1834,7 +1834,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 39
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4202, 
 		i32 16, 
 		i32 u0x020001a1, 
@@ -1842,7 +1842,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 16
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4949, 
 		i32 21, 
 		i32 u0x020001c8, 
@@ -1850,7 +1850,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 21
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3898, 
 		i32 12, 
 		i32 u0x0200018e, 
@@ -1858,7 +1858,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 12
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4493, 
 		i32 28, 
 		i32 u0x020001b0, 
@@ -1866,7 +1866,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 28
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3510, 
 		i32 24, 
 		i32 u0x02000175, 
@@ -1882,7 +1882,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 2
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 587, 
 		i32 40, 
 		i32 u0x02000094, 
@@ -1890,7 +1890,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 40
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 531, 
 		i32 27, 
 		i32 u0x02000091, 
@@ -1898,7 +1898,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 26
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3739, 
 		i32 31, 
 		i32 u0x02000180, 
@@ -1906,7 +1906,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 31
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4544, 
 		i32 14, 
 		i32 u0x020001b3, 
@@ -1914,7 +1914,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 14
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4759, 
 		i32 20, 
 		i32 u0x020001c0, 
@@ -1922,7 +1922,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 16
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 863, 
 		i32 26, 
 		i32 u0x020000a6, 
@@ -1930,7 +1930,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 25
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2077, 
 		i32 43, 
 		i32 u0x020000f3, 
@@ -1938,7 +1938,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 43
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2795, 
 		i32 31, 
 		i32 u0x0200014c, 
@@ -1946,7 +1946,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 31
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4780, 
 		i32 22, 
 		i32 u0x020001c1, 
@@ -1954,7 +1954,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 22
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3228, 
 		i32 34, 
 		i32 u0x02000166, 
@@ -1962,7 +1962,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 33
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 0, 
 		i32 32, 
 		i32 u0x0200006e, 
@@ -1970,7 +1970,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 32
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4219, 
 		i32 19, 
 		i32 u0x020001a2, 
@@ -1978,7 +1978,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 19
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1789, 
 		i32 29, 
 		i32 u0x020000e6, 
@@ -1986,7 +1986,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 29
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3535, 
 		i32 31, 
 		i32 u0x02000176, 
@@ -1994,7 +1994,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 31
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4297, 
 		i32 14, 
 		i32 u0x020001a6, 
@@ -2002,7 +2002,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 14
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 354, 
 		i32 25, 
 		i32 u0x02000084, 
@@ -2010,7 +2010,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 25
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4356, 
 		i32 15, 
 		i32 u0x020001a9, 
@@ -2018,7 +2018,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 15
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3085, 
 		i32 34, 
 		i32 u0x02000160, 
@@ -2026,7 +2026,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 33
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2188, 
 		i32 35, 
 		i32 u0x020000f8, 
@@ -2034,7 +2034,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 33
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2735, 
 		i32 23, 
 		i32 u0x02000135, 
@@ -2042,7 +2042,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 17
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 972, 
 		i32 25, 
 		i32 u0x020000b1, 
@@ -2050,7 +2050,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 24
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2977, 
 		i32 23, 
 		i32 u0x02000158, 
@@ -2058,7 +2058,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3486, 
 		i32 23, 
 		i32 u0x02000174, 
@@ -2066,7 +2066,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3911, 
 		i32 22, 
 		i32 u0x0200018f, 
@@ -2074,7 +2074,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 22
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1632, 
 		i32 53, 
 		i32 u0x020000db, 
@@ -2082,7 +2082,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 57
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3263, 
 		i32 32, 
 		i32 u0x02000168, 
@@ -2090,7 +2090,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 32
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2353, 
 		i32 23, 
 		i32 u0x02000109, 
@@ -2098,7 +2098,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 22
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2294, 
 		i32 33, 
 		i32 u0x020000ff, 
@@ -2106,7 +2106,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 32
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4739, 
 		i32 19, 
 		i32 u0x020001be, 
@@ -2114,7 +2114,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 18
 	},
 	%struct.TypeMapJava {
-		i32 1, 
+		i32 0, 
 		i32 5124, 
 		i32 28, 
 		i32 u0x02000008, 
@@ -2122,7 +2122,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 45
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3607, 
 		i32 32, 
 		i32 u0x02000178, 
@@ -2130,7 +2130,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 32
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3817, 
 		i32 29, 
 		i32 u0x0200018a, 
@@ -2138,7 +2138,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 29
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4865, 
 		i32 16, 
 		i32 u0x020001c4, 
@@ -2146,7 +2146,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 16
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3707, 
 		i32 31, 
 		i32 u0x0200017c, 
@@ -2154,7 +2154,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 31
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1589, 
 		i32 42, 
 		i32 u0x020000d8, 
@@ -2162,7 +2162,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 41
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4664, 
 		i32 38, 
 		i32 u0x020001bc, 
@@ -2170,7 +2170,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 38
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2586, 
 		i32 30, 
 		i32 u0x02000126, 
@@ -2178,7 +2178,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 20
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4153, 
 		i32 15, 
 		i32 u0x0200019f, 
@@ -2186,7 +2186,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 15
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3771, 
 		i32 25, 
 		i32 u0x02000183, 
@@ -2194,7 +2194,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 25
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 295, 
 		i32 58, 
 		i32 u0x02000080, 
@@ -2202,7 +2202,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 62
 	},
 	%struct.TypeMapJava {
-		i32 1, 
+		i32 0, 
 		i32 5194, 
 		i32 29, 
 		i32 u0x02000010, 
@@ -2210,7 +2210,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 46
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2919, 
 		i32 25, 
 		i32 u0x02000155, 
@@ -2218,7 +2218,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 25
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4372, 
 		i32 16, 
 		i32 u0x020001aa, 
@@ -2226,7 +2226,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 16
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4834, 
 		i32 30, 
 		i32 u0x020001c3, 
@@ -2234,7 +2234,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 30
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1391, 
 		i32 17, 
 		i32 u0x020000cf, 
@@ -2242,7 +2242,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 17
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2673, 
 		i32 26, 
 		i32 u0x02000133, 
@@ -2250,7 +2250,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 31
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2847, 
 		i32 31, 
 		i32 u0x0200014e, 
@@ -2258,7 +2258,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 31
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3797, 
 		i32 19, 
 		i32 u0x02000185, 
@@ -2266,7 +2266,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 19
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2000, 
 		i32 40, 
 		i32 u0x020000f0, 
@@ -2274,7 +2274,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 40
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2945, 
 		i32 31, 
 		i32 u0x02000157, 
@@ -2282,7 +2282,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 30
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1193, 
 		i32 17, 
 		i32 u0x020000c2, 
@@ -2290,7 +2290,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 17
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2041, 
 		i32 35, 
 		i32 u0x020000f2, 
@@ -2298,7 +2298,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 35
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2617, 
 		i32 30, 
 		i32 u0x02000128, 
@@ -2306,7 +2306,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 17
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4406, 
 		i32 36, 
 		i32 u0x020001ad, 
@@ -2314,7 +2314,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 34
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4575, 
 		i32 21, 
 		i32 u0x020001b6, 
@@ -2322,7 +2322,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 20
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3054, 
 		i32 30, 
 		i32 u0x0200015e, 
@@ -2330,7 +2330,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 30
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3998, 
 		i32 20, 
 		i32 u0x02000194, 
@@ -2338,7 +2338,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 20
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3296, 
 		i32 34, 
 		i32 u0x02000169, 
@@ -2346,7 +2346,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 34
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4169, 
 		i32 32, 
 		i32 u0x020001a0, 
@@ -2354,7 +2354,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 32
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4069, 
 		i32 30, 
 		i32 u0x0200019a, 
@@ -2370,7 +2370,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 2
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4239, 
 		i32 15, 
 		i32 u0x020001a3, 
@@ -2378,7 +2378,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 15
 	},
 	%struct.TypeMapJava {
-		i32 1, 
+		i32 0, 
 		i32 5079, 
 		i32 21, 
 		i32 u0x02000006, 
@@ -2386,7 +2386,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 38
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3120, 
 		i32 40, 
 		i32 u0x02000162, 
@@ -2394,7 +2394,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 40
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1732, 
 		i32 56, 
 		i32 u0x020000de, 
@@ -2402,7 +2402,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 60
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1271, 
 		i32 32, 
 		i32 u0x020000c7, 
@@ -2410,7 +2410,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 33
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1118, 
 		i32 33, 
 		i32 u0x020000bf, 
@@ -2418,7 +2418,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 33
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1885, 
 		i32 35, 
 		i32 u0x020000ec, 
@@ -2426,7 +2426,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 35
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 5011, 
 		i32 40, 
 		i32 u0x020001e4, 
@@ -2434,7 +2434,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 24
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1456, 
 		i32 25, 
 		i32 u0x020000d4, 
@@ -2442,7 +2442,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 25
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2377, 
 		i32 36, 
 		i32 u0x0200010a, 
@@ -2450,7 +2450,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 35
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1152, 
 		i32 18, 
 		i32 u0x020000c0, 
@@ -2458,7 +2458,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 18
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4312, 
 		i32 16, 
 		i32 u0x020001a7, 
@@ -2466,7 +2466,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 16
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1047, 
 		i32 21, 
 		i32 u0x020000b8, 
@@ -2482,7 +2482,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 2
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2759, 
 		i32 35, 
 		i32 u0x02000141, 
@@ -2490,7 +2490,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 40
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3395, 
 		i32 34, 
 		i32 u0x0200016c, 
@@ -2498,7 +2498,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 34
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4632, 
 		i32 31, 
 		i32 u0x020001bb, 
@@ -2506,7 +2506,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 31
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1530, 
 		i32 58, 
 		i32 u0x020000d7, 
@@ -2514,7 +2514,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 62
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3640, 
 		i32 35, 
 		i32 u0x02000179, 
@@ -2530,7 +2530,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 2
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2140, 
 		i32 47, 
 		i32 u0x020000f6, 
@@ -2538,7 +2538,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 45
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1857, 
 		i32 27, 
 		i32 u0x020000eb, 
@@ -2546,7 +2546,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 27
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1095, 
 		i32 22, 
 		i32 u0x020000be, 
@@ -2554,7 +2554,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 22
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 628, 
 		i32 23, 
 		i32 u0x02000095, 
@@ -2570,7 +2570,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 2
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4118, 
 		i32 14, 
 		i32 u0x0200019d, 
@@ -2578,7 +2578,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 14
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 223, 
 		i32 23, 
 		i32 u0x0200007c, 
@@ -2586,7 +2586,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1304, 
 		i32 18, 
 		i32 u0x020000c9, 
@@ -2594,7 +2594,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 18
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1171, 
 		i32 21, 
 		i32 u0x020000c1, 
@@ -2602,7 +2602,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 21
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2457, 
 		i32 34, 
 		i32 u0x0200010d, 
@@ -2610,7 +2610,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 33
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4039, 
 		i32 29, 
 		i32 u0x02000198, 
@@ -2626,7 +2626,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 2
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 426, 
 		i32 29, 
 		i32 u0x0200008b, 
@@ -2634,7 +2634,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 29
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2519, 
 		i32 31, 
 		i32 u0x02000110, 
@@ -2642,7 +2642,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 30
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 456, 
 		i32 23, 
 		i32 u0x0200008d, 
@@ -2650,7 +2650,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2492, 
 		i32 26, 
 		i32 u0x0200010f, 
@@ -2658,7 +2658,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 25
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 998, 
 		i32 24, 
 		i32 u0x020000b3, 
@@ -2666,7 +2666,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2879, 
 		i32 15, 
 		i32 u0x02000150, 
@@ -2674,7 +2674,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 15
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3024, 
 		i32 29, 
 		i32 u0x0200015c, 
@@ -2682,7 +2682,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 29
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2895, 
 		i32 23, 
 		i32 u0x02000154, 
@@ -2690,7 +2690,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1369, 
 		i32 21, 
 		i32 u0x020000cd, 
@@ -2698,7 +2698,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 21
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3847, 
 		i32 50, 
 		i32 u0x0200018c, 
@@ -2706,7 +2706,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 50
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2121, 
 		i32 18, 
 		i32 u0x020000f5, 
@@ -2714,7 +2714,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 17
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 559, 
 		i32 27, 
 		i32 u0x02000093, 
@@ -2722,7 +2722,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 27
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4329, 
 		i32 26, 
 		i32 u0x020001a8, 
@@ -2738,7 +2738,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 36
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2224, 
 		i32 46, 
 		i32 u0x020000fa, 
@@ -2754,7 +2754,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3676, 
 		i32 30, 
 		i32 u0x0200017a, 
@@ -2770,7 +2770,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 39
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 835, 
 		i32 27, 
 		i32 u0x020000a5, 
@@ -2778,7 +2778,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 27
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2328, 
 		i32 24, 
 		i32 u0x02000101, 
@@ -2786,7 +2786,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2648, 
 		i32 24, 
 		i32 u0x02000131, 
@@ -2794,7 +2794,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 19
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 890, 
 		i32 35, 
 		i32 u0x020000aa, 
@@ -2802,7 +2802,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 40
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 402, 
 		i32 23, 
 		i32 u0x0200008a, 
@@ -2810,7 +2810,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 1, 
+		i32 0, 
 		i32 5171, 
 		i32 22, 
 		i32 u0x0200000f, 
@@ -2818,7 +2818,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 39
 	},
 	%struct.TypeMapJava {
-		i32 1, 
+		i32 0, 
 		i32 5224, 
 		i32 24, 
 		i32 u0x02000011, 
@@ -2826,7 +2826,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 41
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4971, 
 		i32 39, 
 		i32 u0x020001c9, 
@@ -2834,7 +2834,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 39
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4522, 
 		i32 21, 
 		i32 u0x020001b1, 
@@ -2842,7 +2842,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 21
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1253, 
 		i32 17, 
 		i32 u0x020000c6, 
@@ -2850,7 +2850,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 17
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3465, 
 		i32 20, 
 		i32 u0x02000173, 
@@ -2858,7 +2858,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 20
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 87, 
 		i32 47, 
 		i32 u0x02000073, 
@@ -2866,7 +2866,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 46
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 679, 
 		i32 25, 
 		i32 u0x02000098, 
@@ -2874,7 +2874,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 25
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 507, 
 		i32 23, 
 		i32 u0x0200008f, 
@@ -2882,7 +2882,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 22
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 705, 
 		i32 22, 
 		i32 u0x02000099, 
@@ -2890,7 +2890,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 22
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2271, 
 		i32 22, 
 		i32 u0x020000fe, 
@@ -2898,7 +2898,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 21
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3567, 
 		i32 39, 
 		i32 u0x02000177, 
@@ -2906,7 +2906,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 39
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1409, 
 		i32 17, 
 		i32 u0x020000d0, 
@@ -2914,7 +2914,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 17
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1023, 
 		i32 23, 
 		i32 u0x020000b5, 
@@ -2922,7 +2922,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 22
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 652, 
 		i32 26, 
 		i32 u0x02000097, 
@@ -2930,7 +2930,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 26
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4133, 
 		i32 19, 
 		i32 u0x0200019e, 
@@ -2938,7 +2938,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 19
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3934, 
 		i32 23, 
 		i32 u0x02000190, 
@@ -2946,7 +2946,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 23
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 776, 
 		i32 58, 
 		i32 u0x0200009f, 
@@ -2954,7 +2954,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 62
 	},
 	%struct.TypeMapJava {
-		i32 1, 
+		i32 0, 
 		i32 5052, 
 		i32 26, 
 		i32 u0x02000005, 
@@ -2962,7 +2962,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 43
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4019, 
 		i32 19, 
 		i32 u0x02000196, 
@@ -2970,7 +2970,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 18
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4882, 
 		i32 38, 
 		i32 u0x020001c6, 
@@ -2978,7 +2978,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 38
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 135, 
 		i32 58, 
 		i32 u0x02000076, 
@@ -2986,7 +2986,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 62
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1482, 
 		i32 47, 
 		i32 u0x020000d5, 
@@ -2994,7 +2994,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 46
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4703, 
 		i32 35, 
 		i32 u0x020001bd, 
@@ -3002,7 +3002,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 35
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 60, 
 		i32 26, 
 		i32 u0x02000072, 
@@ -3010,7 +3010,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 26
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 33, 
 		i32 26, 
 		i32 u0x02000070, 
@@ -3018,7 +3018,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 26
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3331, 
 		i32 33, 
 		i32 u0x0200016a, 
@@ -3026,7 +3026,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 33
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 480, 
 		i32 26, 
 		i32 u0x0200008e, 
@@ -3034,7 +3034,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 26
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2414, 
 		i32 42, 
 		i32 u0x0200010b, 
@@ -3042,7 +3042,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 41
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2827, 
 		i32 19, 
 		i32 u0x0200014d, 
@@ -3050,7 +3050,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 19
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4279, 
 		i32 17, 
 		i32 u0x020001a5, 
@@ -3058,7 +3058,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 17
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4463, 
 		i32 29, 
 		i32 u0x020001af, 
@@ -3066,7 +3066,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 29
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 728, 
 		i32 47, 
 		i32 u0x0200009a, 
@@ -3074,7 +3074,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 46
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4389, 
 		i32 16, 
 		i32 u0x020001ac, 
@@ -3082,7 +3082,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 16
 	},
 	%struct.TypeMapJava {
-		i32 1, 
+		i32 0, 
 		i32 5101, 
 		i32 22, 
 		i32 u0x02000007, 
@@ -3090,7 +3090,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 39
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4443, 
 		i32 19, 
 		i32 u0x020001ae, 
@@ -3098,7 +3098,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 19
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3365, 
 		i32 29, 
 		i32 u0x0200016b, 
@@ -3106,7 +3106,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 29
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4803, 
 		i32 30, 
 		i32 u0x020001c2, 
@@ -3114,7 +3114,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 30
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3430, 
 		i32 34, 
 		i32 u0x0200016f, 
@@ -3122,7 +3122,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 34
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 926, 
 		i32 22, 
 		i32 u0x020000ab, 
@@ -3130,7 +3130,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 21
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 194, 
 		i32 28, 
 		i32 u0x0200007b, 
@@ -3138,7 +3138,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 26
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1921, 
 		i32 34, 
 		i32 u0x020000ed, 
@@ -3154,7 +3154,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 2
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 380, 
 		i32 21, 
 		i32 u0x02000089, 
@@ -3162,7 +3162,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 21
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4597, 
 		i32 34, 
 		i32 u0x020001ba, 
@@ -3170,7 +3170,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 34
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 2700, 
 		i32 34, 
 		i32 u0x02000134, 
@@ -3178,7 +3178,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 34
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1069, 
 		i32 25, 
 		i32 u0x020000bb, 
@@ -3186,7 +3186,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 24
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1956, 
 		i32 43, 
 		i32 u0x020000ee, 
@@ -3194,7 +3194,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 43
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1686, 
 		i32 45, 
 		i32 u0x020000dc, 
@@ -3202,7 +3202,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 44
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3978, 
 		i32 19, 
 		i32 u0x02000193, 
@@ -3218,7 +3218,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 2
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1211, 
 		i32 16, 
 		i32 u0x020000c3, 
@@ -3226,7 +3226,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 16
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4559, 
 		i32 15, 
 		i32 u0x020001b5, 
@@ -3234,7 +3234,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 15
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1228, 
 		i32 24, 
 		i32 u0x020000c4, 
@@ -3242,7 +3242,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 24
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4921, 
 		i32 27, 
 		i32 u0x020001c7, 
@@ -3250,7 +3250,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 27
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 4255, 
 		i32 23, 
 		i32 u0x020001a4, 
@@ -3258,7 +3258,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 22
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 949, 
 		i32 22, 
 		i32 u0x020000ae, 
@@ -3266,7 +3266,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 21
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1427, 
 		i32 28, 
 		i32 u0x020000d1, 
@@ -3274,7 +3274,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 28
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 1323, 
 		i32 45, 
 		i32 u0x020000ca, 
@@ -3282,7 +3282,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 44
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 3001, 
 		i32 22, 
 		i32 u0x02000159, 
@@ -3290,7 +3290,7 @@ target triple = "x86_64-unknown-linux-android21"
 		i32 22
 	},
 	%struct.TypeMapJava {
-		i32 0, 
+		i32 1, 
 		i32 247, 
 		i32 47, 
 		i32 u0x0200007d, 
@@ -3305,7 +3305,7 @@ target triple = "x86_64-unknown-linux-android21"
 
 @managed_type_names = dso_local local_unnamed_addr constant [7830 x i8] c"Android.Database.DataSetObserver\00Android.Widget.AbsListView\00Android.Widget.AdapterView\00Android.Widget.AdapterView+IOnItemClickListener\00Android.Widget.AdapterView+IOnItemClickListenerImplementor\00Android.Widget.BaseAdapter`1\00Android.Widget.TextView\00Android.Widget.TextView+IOnEditorActionListener\00Android.Widget.TextView+IOnEditorActionListenerImplementor\00Android.Widget.AbsSeekBar\00Android.Widget.Button\00Android.Widget.CheckBox\00Android.Widget.CompoundButton\00Android.Widget.EditText\00Android.Widget.FrameLayout\00Android.Widget.IAdapter\00Android.Widget.IListAdapter\00Android.Widget.LinearLayout\00Android.Widget.LinearLayout+LayoutParams\00Android.Widget.ListView\00Android.Widget.ProgressBar\00Android.Widget.ScrollView\00Android.Widget.SeekBar\00Android.Widget.SeekBar+IOnSeekBarChangeListener\00Android.Widget.SeekBar+IOnSeekBarChangeListenerImplementor\00Android.Util.DisplayMetrics\00Android.Util.IAttributeSet\00Android.Text.TextWatcherImplementor\00Android.Text.IEditable\00Android.Text.IGetChars\00Android.Text.IInputFilter\00Android.Text.INoCopySpan\00Android.Text.ISpannable\00Android.Text.ISpanned\00Android.Text.ITextWatcher\00Android.Text.TextUtils\00Android.Text.TextUtils+TruncateAt\00Android.OS.Handler\00Android.OS.BaseBundle\00Android.OS.Binder\00Android.OS.Build\00Android.OS.Build+VERSION\00Android.OS.Bundle\00Android.OS.IBinderDeathRecipient\00Android.OS.IBinder\00Android.OS.IBinder+IFrozenStateChangeCallback\00Android.OS.IInterface\00Android.OS.Looper\00Android.OS.Parcel\00Android.OS.PersistableBundle\00Android.Media.MediaPlayer\00Android.Media.MediaPlayer+IOnCompletionListener\00Android.Media.MediaPlayer+IOnCompletionListenerImplementor\00Android.Media.MediaPlayer+IOnErrorListener\00Android.Media.MediaPlayer+IOnErrorListenerImplementor\00Android.Media.MediaPlayer+IOnPreparedListener\00Android.Media.MediaPlayer+IOnPreparedListenerImplementor\00Android.Media.AudioAttributes\00Android.Media.AudioAttributes+Builder\00Android.Media.MediaMetadata\00Android.Media.MediaMetadata+Builder\00Android.Media.Session.MediaSession\00Android.Media.Session.MediaSession+Callback\00Android.Media.Session.MediaSession+Token\00Android.Media.Session.PlaybackState\00Android.Media.Session.PlaybackState+Builder\00Android.Views.View\00Android.Views.View+IOnApplyWindowInsetsListener\00Android.Views.View+IOnClickListener\00Android.Views.View+IOnClickListenerImplementor\00Android.Views.KeyEvent\00Android.Views.ContextThemeWrapper\00Android.Views.InputEvent\00Android.Views.ViewGroup\00Android.Views.ViewGroup+LayoutParams\00Android.Views.ViewGroup+MarginLayoutParams\00Android.Views.ViewPropertyAnimator\00Android.Views.WindowInsets\00Android.Views.WindowInsets+Type\00Android.Runtime.InputStreamAdapter\00Android.Runtime.JavaCollection\00Android.Runtime.JavaDictionary\00Android.Runtime.JavaList\00Android.Runtime.JavaObject\00Android.Runtime.JavaProxyThrowable\00Android.Runtime.JavaSet\00Android.Runtime.OutputStreamAdapter\00Android.Net.ConnectivityManager\00Android.Net.Network\00Android.Net.NetworkCapabilities\00Android.Net.Uri\00Android.Graphics.Insets\00Android.Graphics.Typeface\00Android.Graphics.Drawables.Icon\00Android.Content.Context\00Android.Content.Intent\00Android.Content.ComponentName\00Android.Content.ContextWrapper\00Android.Content.IServiceConnection\00Android.Content.ISharedPreferencesEditor\00Android.Content.ISharedPreferencesOnSharedPreferenceChangeListener\00Android.Content.ISharedPreferences\00Android.Content.Res.AssetManager\00Android.Content.Res.ColorStateList\00Android.Content.Res.Configuration\00Android.Content.Res.Resources\00Android.Content.PM.ApplicationInfo\00Android.Content.PM.PackageItemInfo\00Android.App.Activity\00Android.App.Application\00Android.App.Notification\00Android.App.Notification+Action\00Android.App.Notification+Action+Builder\00Android.App.Notification+Builder\00Android.App.Notification+MediaStyle\00Android.App.Notification+Style\00Android.App.NotificationManager\00Android.App.NotificationChannel\00Android.App.PendingIntent\00Android.App.Service\00Java.Nio.Channels.FileChannel\00Java.Nio.Channels.Spi.AbstractInterruptibleChannel\00Java.IO.File\00Java.IO.FileDescriptor\00Java.IO.FileInputStream\00Java.IO.InputStream\00Java.IO.IOException\00Java.IO.OutputStream\00Java.Util.IIterator\00Java.Util.Functions.IConsumer\00Java.Util.Concurrent.IExecutor\00Java.Lang.Boolean\00Java.Lang.Byte\00Java.Lang.Character\00Java.Lang.Class\00Java.Lang.ClassNotFoundException\00Java.Lang.Double\00Java.Lang.Exception\00Java.Lang.Float\00Java.Lang.ICharSequence\00Java.Lang.Integer\00Java.Lang.Long\00Java.Lang.Object\00Java.Lang.RuntimeException\00Java.Lang.Short\00Java.Lang.String\00Java.Lang.Thread\00Java.Lang.Thread+RunnableImplementor\00Java.Lang.Throwable\00Java.Lang.AbstractMethodError\00Java.Lang.ClassCastException\00Java.Lang.ClassLoader\00Java.Lang.Enum\00Java.Lang.Error\00Java.Lang.IAppendable\00Java.Lang.IllegalArgumentException\00Java.Lang.IllegalStateException\00Java.Lang.IncompatibleClassChangeError\00Java.Lang.IndexOutOfBoundsException\00Java.Lang.IRunnable\00Java.Lang.JavaSystem\00Java.Lang.LinkageError\00Java.Lang.NoClassDefFoundError\00Java.Lang.NullPointerException\00Java.Lang.Number\00Java.Lang.ReflectiveOperationException\00Java.Lang.StackTraceElement\00Java.Lang.ThreadGroup\00Java.Lang.UnsupportedOperationException\00Java.Interop.TypeManager+JavaTypeManager\00Wave.WaveServiceConnection\00Wave.TrackListAdapter\00Wave.ArtistListAdapter\00Wave.SystemBarInsetsListener\00Wave.MainActivity\00Wave.WaveServiceBinder\00Wave.WaveMediaSessionCallback\00Wave.WavePlaybackService\00Java.Interop.JavaArray`1\00Java.Interop.JavaBooleanArray\00Java.Interop.JavaSByteArray\00Java.Interop.JavaCharArray\00Java.Interop.JavaInt16Array\00Java.Interop.JavaInt32Array\00Java.Interop.JavaInt64Array\00Java.Interop.JavaSingleArray\00Java.Interop.JavaDoubleArray\00Java.Interop.JavaProxyObject\00Java.Interop.JavaProxyThrowable\00Java.Interop.ManagedPeer\00Android.Database.DataSetObserverInvoker\00Android.Widget.AbsListViewInvoker\00Android.Widget.AdapterView/IOnItemClickListenerInvoker\00Android.Widget.AdapterView`1\00Android.Widget.TextView/IOnEditorActionListenerInvoker\00Android.Widget.AbsSeekBarInvoker\00Android.Widget.AdapterViewInvoker\00Android.Widget.BaseAdapter\00Android.Widget.BaseAdapterInvoker\00Android.Widget.CompoundButtonInvoker\00Android.Widget.IAdapterInvoker\00Android.Widget.IListAdapterInvoker\00Android.Widget.SeekBar/IOnSeekBarChangeListenerInvoker\00Android.Util.IAttributeSetInvoker\00Android.Text.IEditableInvoker\00Android.Text.IGetCharsInvoker\00Android.Text.IInputFilterInvoker\00Android.Text.INoCopySpanInvoker\00Android.Text.ISpannableInvoker\00Android.Text.ISpannedInvoker\00Android.Text.ITextWatcherInvoker\00Android.OS.IBinderDeathRecipientInvoker\00Android.OS.IBinder/IFrozenStateChangeCallbackInvoker\00Android.OS.IBinderInvoker\00Android.OS.IInterfaceInvoker\00Android.Media.MediaPlayer/IOnCompletionListenerInvoker\00Android.Media.MediaPlayer/IOnErrorListenerInvoker\00Android.Media.MediaPlayer/IOnPreparedListenerInvoker\00Android.Media.Session.MediaSession/CallbackInvoker\00Android.Views.View/IOnApplyWindowInsetsListenerInvoker\00Android.Views.View/IOnClickListenerInvoker\00Android.Views.InputEventInvoker\00Android.Views.ViewGroupInvoker\00Android.Runtime.JavaCollection`1\00Android.Runtime.JavaDictionary`2\00Android.Runtime.JavaList`1\00Android.Runtime.JavaSet`1\00Android.Net.UriInvoker\00Android.Content.ContextInvoker\00Android.Content.IServiceConnectionInvoker\00Android.Content.ISharedPreferencesEditorInvoker\00Android.Content.ISharedPreferencesOnSharedPreferenceChangeListenerInvoker\00Android.Content.ISharedPreferencesInvoker\00Android.App.Notification/StyleInvoker\00Android.App.ServiceInvoker\00Java.Nio.Channels.FileChannelInvoker\00Java.Nio.Channels.Spi.AbstractInterruptibleChannelInvoker\00Java.IO.InputStreamInvoker\00Java.IO.OutputStreamInvoker\00Java.Util.IIteratorInvoker\00Java.Util.Functions.IConsumerInvoker\00Java.Util.Concurrent.IExecutorInvoker\00Java.Lang.ClassLoaderInvoker\00Java.Lang.EnumInvoker\00Java.Lang.IAppendableInvoker\00Java.Lang.ICharSequenceInvoker\00Java.Lang.IRunnableInvoker\00Java.Lang.NumberInvoker\00Java.Interop.JavaException\00Java.Interop.JavaObject\00Java.Interop.JavaPrimitiveArray`1\00Java.Interop.JavaObjectArray`1\00", align 16
 
-@managed_assembly_names = dso_local local_unnamed_addr constant [31 x i8] c"Mono.Android\00Wave\00Java.Interop\00", align 16
+@managed_assembly_names = dso_local local_unnamed_addr constant [31 x i8] c"Wave\00Mono.Android\00Java.Interop\00", align 16
 
 !llvm.module.flags = !{!0, !1}
 !0 = !{i32 1, !"wchar_size", i32 4}

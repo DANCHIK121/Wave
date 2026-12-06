@@ -40,20 +40,16 @@ public final class R {
     public static final int listTracks=0x7f020019;
     public static final int mainContent=0x7f02001a;
     public static final int playerBar=0x7f02001b;
-    public static final int playerDock=0x7f02001c;
-    public static final int playerSearchSection=0x7f02001d;
-    public static final int rootFrame=0x7f02001e;
-    public static final int seekBar=0x7f02001f;
-    public static final int settingsInner=0x7f020020;
-    public static final int tabPlayer=0x7f020021;
-    public static final int tabSettings=0x7f020022;
-    public static final int topOverlay=0x7f020023;
-    public static final int txtHeaderTitle=0x7f020024;
-    public static final int txtNowArtist=0x7f020025;
-    public static final int txtNowTitle=0x7f020026;
-    public static final int txtSettingsStatus=0x7f020027;
-    public static final int txtStatus=0x7f020028;
-    public static final int txtTime=0x7f020029;
+    public static final int rootFrame=0x7f02001c;
+    public static final int seekBar=0x7f02001d;
+    public static final int tabPlayer=0x7f02001e;
+    public static final int tabSettings=0x7f02001f;
+    public static final int txtHeaderTitle=0x7f020020;
+    public static final int txtNowArtist=0x7f020021;
+    public static final int txtNowTitle=0x7f020022;
+    public static final int txtSettingsStatus=0x7f020023;
+    public static final int txtStatus=0x7f020024;
+    public static final int txtTime=0x7f020025;
   }
   public static final class layout {
     public static final int activity_main=0x7f030000;

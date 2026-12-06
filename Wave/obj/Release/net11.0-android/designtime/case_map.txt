@@ -3,5 +3,6 @@ mipmap\appicon;mipmap\appicon
 mipmap\appicon_background;mipmap\appicon_background
 mipmap\appicon_foreground;mipmap\appicon_foreground
 mipmap\appicon_round;mipmap\appicon_round
+mipmap\wave_icon;mipmap\wave_icon
 values\ic_launcher_background;values\ic_launcher_background
 values\strings;values\strings
