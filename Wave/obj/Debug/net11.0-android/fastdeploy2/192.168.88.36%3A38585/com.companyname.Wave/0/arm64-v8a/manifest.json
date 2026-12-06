@@ -1,0 +1,978 @@
+{
+  "deviceId": "192.168.88.36:38585",
+  "packageName": "com.companyname.Wave",
+  "userId": "0",
+  "primaryCpuAbi": "arm64-v8a",
+  "files": {
+    "arm64-v8a/Wave.dll": {
+      "relativePath": "arm64-v8a/Wave.dll",
+      "size": 37888,
+      "lastWriteTimeUtcTicks": 639321424830644103
+    },
+    "arm64-v8a/Microsoft.CSharp.dll": {
+      "relativePath": "arm64-v8a/Microsoft.CSharp.dll",
+      "size": 883496,
+      "lastWriteTimeUtcTicks": 639321422056951343
+    },
+    "arm64-v8a/Microsoft.Extensions.Caching.Abstractions.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Extensions.Caching.Abstractions.dll",
+      "size": 81192,
+      "lastWriteTimeUtcTicks": 639321422057502344
+    },
+    "arm64-v8a/Microsoft.Extensions.Configuration.Abstractions.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Extensions.Configuration.Abstractions.dll",
+      "size": 38184,
+      "lastWriteTimeUtcTicks": 639321422057997819
+    },
+    "arm64-v8a/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+      "size": 156968,
+      "lastWriteTimeUtcTicks": 639321422058800985
+    },
+    "arm64-v8a/Microsoft.Extensions.Diagnostics.Abstractions.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Extensions.Diagnostics.Abstractions.dll",
+      "size": 39760,
+      "lastWriteTimeUtcTicks": 639321422059549706
+    },
+    "arm64-v8a/Microsoft.Extensions.FileProviders.Abstractions.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Extensions.FileProviders.Abstractions.dll",
+      "size": 25384,
+      "lastWriteTimeUtcTicks": 639321422060049560
+    },
+    "arm64-v8a/Microsoft.Extensions.Hosting.Abstractions.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Extensions.Hosting.Abstractions.dll",
+      "size": 48976,
+      "lastWriteTimeUtcTicks": 639321422060869570
+    },
+    "arm64-v8a/Microsoft.Extensions.Logging.Abstractions.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Extensions.Logging.Abstractions.dll",
+      "size": 159528,
+      "lastWriteTimeUtcTicks": 639321422061999688
+    },
+    "arm64-v8a/Microsoft.Extensions.Options.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Extensions.Options.dll",
+      "size": 224080,
+      "lastWriteTimeUtcTicks": 639321422062548369
+    },
+    "arm64-v8a/Microsoft.Extensions.Primitives.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Extensions.Primitives.dll",
+      "size": 90960,
+      "lastWriteTimeUtcTicks": 639321422063071954
+    },
+    "arm64-v8a/Microsoft.VisualBasic.Core.dll": {
+      "relativePath": "arm64-v8a/Microsoft.VisualBasic.Core.dll",
+      "size": 1337128,
+      "lastWriteTimeUtcTicks": 639321422064001282
+    },
+    "arm64-v8a/Microsoft.VisualBasic.dll": {
+      "relativePath": "arm64-v8a/Microsoft.VisualBasic.dll",
+      "size": 17192,
+      "lastWriteTimeUtcTicks": 639321422064799328
+    },
+    "arm64-v8a/Microsoft.Win32.Primitives.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Win32.Primitives.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422065248592
+    },
+    "arm64-v8a/Microsoft.Win32.Registry.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Win32.Registry.dll",
+      "size": 33576,
+      "lastWriteTimeUtcTicks": 639321422065866821
+    },
+    "arm64-v8a/System.AppContext.dll": {
+      "relativePath": "arm64-v8a/System.AppContext.dll",
+      "size": 15144,
+      "lastWriteTimeUtcTicks": 639321422067134983
+    },
+    "arm64-v8a/System.Buffers.dll": {
+      "relativePath": "arm64-v8a/System.Buffers.dll",
+      "size": 15184,
+      "lastWriteTimeUtcTicks": 639321422068050255
+    },
+    "arm64-v8a/System.Collections.Concurrent.dll": {
+      "relativePath": "arm64-v8a/System.Collections.Concurrent.dll",
+      "size": 146216,
+      "lastWriteTimeUtcTicks": 639321422068549898
+    },
+    "arm64-v8a/System.Collections.Immutable.dll": {
+      "relativePath": "arm64-v8a/System.Collections.Immutable.dll",
+      "size": 1176872,
+      "lastWriteTimeUtcTicks": 639321422069163237
+    },
+    "arm64-v8a/System.Collections.NonGeneric.dll": {
+      "relativePath": "arm64-v8a/System.Collections.NonGeneric.dll",
+      "size": 103760,
+      "lastWriteTimeUtcTicks": 639321422069998281
+    },
+    "arm64-v8a/System.Collections.Specialized.dll": {
+      "relativePath": "arm64-v8a/System.Collections.Specialized.dll",
+      "size": 104232,
+      "lastWriteTimeUtcTicks": 639321422070910158
+    },
+    "arm64-v8a/System.Collections.dll": {
+      "relativePath": "arm64-v8a/System.Collections.dll",
+      "size": 324392,
+      "lastWriteTimeUtcTicks": 639321422072150150
+    },
+    "arm64-v8a/System.ComponentModel.Annotations.dll": {
+      "relativePath": "arm64-v8a/System.ComponentModel.Annotations.dll",
+      "size": 264488,
+      "lastWriteTimeUtcTicks": 639321422073110336
+    },
+    "arm64-v8a/System.ComponentModel.DataAnnotations.dll": {
+      "relativePath": "arm64-v8a/System.ComponentModel.DataAnnotations.dll",
+      "size": 16680,
+      "lastWriteTimeUtcTicks": 639321422073613190
+    },
+    "arm64-v8a/System.ComponentModel.EventBasedAsync.dll": {
+      "relativePath": "arm64-v8a/System.ComponentModel.EventBasedAsync.dll",
+      "size": 38696,
+      "lastWriteTimeUtcTicks": 639321422074153117
+    },
+    "arm64-v8a/System.ComponentModel.Primitives.dll": {
+      "relativePath": "arm64-v8a/System.ComponentModel.Primitives.dll",
+      "size": 78632,
+      "lastWriteTimeUtcTicks": 639321422074666214
+    },
+    "arm64-v8a/System.ComponentModel.TypeConverter.dll": {
+      "relativePath": "arm64-v8a/System.ComponentModel.TypeConverter.dll",
+      "size": 865064,
+      "lastWriteTimeUtcTicks": 639321422075078492
+    },
+    "arm64-v8a/System.ComponentModel.dll": {
+      "relativePath": "arm64-v8a/System.ComponentModel.dll",
+      "size": 17232,
+      "lastWriteTimeUtcTicks": 639321422075602921
+    },
+    "arm64-v8a/System.Configuration.dll": {
+      "relativePath": "arm64-v8a/System.Configuration.dll",
+      "size": 19240,
+      "lastWriteTimeUtcTicks": 639321422076161684
+    },
+    "arm64-v8a/System.Console.dll": {
+      "relativePath": "arm64-v8a/System.Console.dll",
+      "size": 87336,
+      "lastWriteTimeUtcTicks": 639321422077251239
+    },
+    "arm64-v8a/System.Core.dll": {
+      "relativePath": "arm64-v8a/System.Core.dll",
+      "size": 23376,
+      "lastWriteTimeUtcTicks": 639321422077771404
+    },
+    "arm64-v8a/System.Data.Common.dll": {
+      "relativePath": "arm64-v8a/System.Data.Common.dll",
+      "size": 3185960,
+      "lastWriteTimeUtcTicks": 639321422078157173
+    },
+    "arm64-v8a/System.Data.DataSetExtensions.dll": {
+      "relativePath": "arm64-v8a/System.Data.DataSetExtensions.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422078991417
+    },
+    "arm64-v8a/System.Data.dll": {
+      "relativePath": "arm64-v8a/System.Data.dll",
+      "size": 25424,
+      "lastWriteTimeUtcTicks": 639321422079449406
+    },
+    "arm64-v8a/System.Diagnostics.Contracts.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.Contracts.dll",
+      "size": 16168,
+      "lastWriteTimeUtcTicks": 639321422079877009
+    },
+    "arm64-v8a/System.Diagnostics.Debug.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.Debug.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422080272236
+    },
+    "arm64-v8a/System.Diagnostics.DiagnosticSource.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.DiagnosticSource.dll",
+      "size": 569168,
+      "lastWriteTimeUtcTicks": 639321422080865451
+    },
+    "arm64-v8a/System.Diagnostics.FileVersionInfo.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.FileVersionInfo.dll",
+      "size": 45864,
+      "lastWriteTimeUtcTicks": 639321422081353305
+    },
+    "arm64-v8a/System.Diagnostics.Process.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.Process.dll",
+      "size": 451408,
+      "lastWriteTimeUtcTicks": 639321422082418304
+    },
+    "arm64-v8a/System.Diagnostics.StackTrace.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.StackTrace.dll",
+      "size": 29992,
+      "lastWriteTimeUtcTicks": 639321422083183309
+    },
+    "arm64-v8a/System.Diagnostics.TextWriterTraceListener.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.TextWriterTraceListener.dll",
+      "size": 64808,
+      "lastWriteTimeUtcTicks": 639321422083606620
+    },
+    "arm64-v8a/System.Diagnostics.Tools.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.Tools.dll",
+      "size": 15144,
+      "lastWriteTimeUtcTicks": 639321422084048183
+    },
+    "arm64-v8a/System.Diagnostics.TraceSource.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.TraceSource.dll",
+      "size": 150824,
+      "lastWriteTimeUtcTicks": 639321422084429979
+    },
+    "arm64-v8a/System.Diagnostics.Tracing.dll": {
+      "relativePath": "arm64-v8a/System.Diagnostics.Tracing.dll",
+      "size": 16168,
+      "lastWriteTimeUtcTicks": 639321422085114359
+    },
+    "arm64-v8a/System.Drawing.Primitives.dll": {
+      "relativePath": "arm64-v8a/System.Drawing.Primitives.dll",
+      "size": 126800,
+      "lastWriteTimeUtcTicks": 639321422085551257
+    },
+    "arm64-v8a/System.Drawing.dll": {
+      "relativePath": "arm64-v8a/System.Drawing.dll",
+      "size": 20304,
+      "lastWriteTimeUtcTicks": 639321422086549402
+    },
+    "arm64-v8a/System.Dynamic.Runtime.dll": {
+      "relativePath": "arm64-v8a/System.Dynamic.Runtime.dll",
+      "size": 16168,
+      "lastWriteTimeUtcTicks": 639321422087094293
+    },
+    "arm64-v8a/System.Formats.Asn1.dll": {
+      "relativePath": "arm64-v8a/System.Formats.Asn1.dll",
+      "size": 277840,
+      "lastWriteTimeUtcTicks": 639321422087478133
+    },
+    "arm64-v8a/System.Formats.Tar.dll": {
+      "relativePath": "arm64-v8a/System.Formats.Tar.dll",
+      "size": 535888,
+      "lastWriteTimeUtcTicks": 639321422088548763
+    },
+    "arm64-v8a/System.Globalization.Calendars.dll": {
+      "relativePath": "arm64-v8a/System.Globalization.Calendars.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422089607592
+    },
+    "arm64-v8a/System.Globalization.Extensions.dll": {
+      "relativePath": "arm64-v8a/System.Globalization.Extensions.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422090275882
+    },
+    "arm64-v8a/System.Globalization.dll": {
+      "relativePath": "arm64-v8a/System.Globalization.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422090773067
+    },
+    "arm64-v8a/System.IO.Compression.Brotli.dll": {
+      "relativePath": "arm64-v8a/System.IO.Compression.Brotli.dll",
+      "size": 82728,
+      "lastWriteTimeUtcTicks": 639321422091248214
+    },
+    "arm64-v8a/System.IO.Compression.FileSystem.dll": {
+      "relativePath": "arm64-v8a/System.IO.Compression.FileSystem.dll",
+      "size": 15184,
+      "lastWriteTimeUtcTicks": 639321422091814353
+    },
+    "arm64-v8a/System.IO.Compression.ZipFile.dll": {
+      "relativePath": "arm64-v8a/System.IO.Compression.ZipFile.dll",
+      "size": 149288,
+      "lastWriteTimeUtcTicks": 639321422092551607
+    },
+    "arm64-v8a/System.IO.Compression.dll": {
+      "relativePath": "arm64-v8a/System.IO.Compression.dll",
+      "size": 757072,
+      "lastWriteTimeUtcTicks": 639321422093249398
+    },
+    "arm64-v8a/System.IO.FileSystem.AccessControl.dll": {
+      "relativePath": "arm64-v8a/System.IO.FileSystem.AccessControl.dll",
+      "size": 32552,
+      "lastWriteTimeUtcTicks": 639321422093808270
+    },
+    "arm64-v8a/System.IO.FileSystem.DriveInfo.dll": {
+      "relativePath": "arm64-v8a/System.IO.FileSystem.DriveInfo.dll",
+      "size": 91984,
+      "lastWriteTimeUtcTicks": 639321422094277465
+    },
+    "arm64-v8a/System.IO.FileSystem.Primitives.dll": {
+      "relativePath": "arm64-v8a/System.IO.FileSystem.Primitives.dll",
+      "size": 15144,
+      "lastWriteTimeUtcTicks": 639321422094851573
+    },
+    "arm64-v8a/System.IO.FileSystem.Watcher.dll": {
+      "relativePath": "arm64-v8a/System.IO.FileSystem.Watcher.dll",
+      "size": 139048,
+      "lastWriteTimeUtcTicks": 639321422095342087
+    },
+    "arm64-v8a/System.IO.FileSystem.dll": {
+      "relativePath": "arm64-v8a/System.IO.FileSystem.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422095826399
+    },
+    "arm64-v8a/System.IO.IsolatedStorage.dll": {
+      "relativePath": "arm64-v8a/System.IO.IsolatedStorage.dll",
+      "size": 81704,
+      "lastWriteTimeUtcTicks": 639321422096191830
+    },
+    "arm64-v8a/System.IO.MemoryMappedFiles.dll": {
+      "relativePath": "arm64-v8a/System.IO.MemoryMappedFiles.dll",
+      "size": 93520,
+      "lastWriteTimeUtcTicks": 639321422096549645
+    },
+    "arm64-v8a/System.IO.Pipelines.dll": {
+      "relativePath": "arm64-v8a/System.IO.Pipelines.dll",
+      "size": 209704,
+      "lastWriteTimeUtcTicks": 639321422096951811
+    },
+    "arm64-v8a/System.IO.Pipes.AccessControl.dll": {
+      "relativePath": "arm64-v8a/System.IO.Pipes.AccessControl.dll",
+      "size": 24400,
+      "lastWriteTimeUtcTicks": 639321422097401044
+    },
+    "arm64-v8a/System.IO.Pipes.dll": {
+      "relativePath": "arm64-v8a/System.IO.Pipes.dll",
+      "size": 147240,
+      "lastWriteTimeUtcTicks": 639321422097869964
+    },
+    "arm64-v8a/System.IO.UnmanagedMemoryStream.dll": {
+      "relativePath": "arm64-v8a/System.IO.UnmanagedMemoryStream.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422098350808
+    },
+    "arm64-v8a/System.IO.dll": {
+      "relativePath": "arm64-v8a/System.IO.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422098808527
+    },
+    "arm64-v8a/System.Linq.AsyncEnumerable.dll": {
+      "relativePath": "arm64-v8a/System.Linq.AsyncEnumerable.dll",
+      "size": 1641768,
+      "lastWriteTimeUtcTicks": 639321422099224587
+    },
+    "arm64-v8a/System.Linq.Expressions.dll": {
+      "relativePath": "arm64-v8a/System.Linq.Expressions.dll",
+      "size": 4821328,
+      "lastWriteTimeUtcTicks": 639321422099849010
+    },
+    "arm64-v8a/System.Linq.Parallel.dll": {
+      "relativePath": "arm64-v8a/System.Linq.Parallel.dll",
+      "size": 1010472,
+      "lastWriteTimeUtcTicks": 639321422100571591
+    },
+    "arm64-v8a/System.Linq.Queryable.dll": {
+      "relativePath": "arm64-v8a/System.Linq.Queryable.dll",
+      "size": 222544,
+      "lastWriteTimeUtcTicks": 639321422101097176
+    },
+    "arm64-v8a/System.Linq.dll": {
+      "relativePath": "arm64-v8a/System.Linq.dll",
+      "size": 862504,
+      "lastWriteTimeUtcTicks": 639321422101501493
+    },
+    "arm64-v8a/System.Memory.dll": {
+      "relativePath": "arm64-v8a/System.Memory.dll",
+      "size": 176464,
+      "lastWriteTimeUtcTicks": 639321422102031950
+    },
+    "arm64-v8a/System.Net.Http.Json.dll": {
+      "relativePath": "arm64-v8a/System.Net.Http.Json.dll",
+      "size": 127824,
+      "lastWriteTimeUtcTicks": 639321422102516410
+    },
+    "arm64-v8a/System.Net.Http.dll": {
+      "relativePath": "arm64-v8a/System.Net.Http.dll",
+      "size": 1986384,
+      "lastWriteTimeUtcTicks": 639321422102951161
+    },
+    "arm64-v8a/System.Net.HttpListener.dll": {
+      "relativePath": "arm64-v8a/System.Net.HttpListener.dll",
+      "size": 324432,
+      "lastWriteTimeUtcTicks": 639321422103647812
+    },
+    "arm64-v8a/System.Net.Mail.dll": {
+      "relativePath": "arm64-v8a/System.Net.Mail.dll",
+      "size": 633640,
+      "lastWriteTimeUtcTicks": 639321422104051660
+    },
+    "arm64-v8a/System.Net.NameResolution.dll": {
+      "relativePath": "arm64-v8a/System.Net.NameResolution.dll",
+      "size": 289064,
+      "lastWriteTimeUtcTicks": 639321422104548468
+    },
+    "arm64-v8a/System.Net.NetworkInformation.dll": {
+      "relativePath": "arm64-v8a/System.Net.NetworkInformation.dll",
+      "size": 113448,
+      "lastWriteTimeUtcTicks": 639321422105108803
+    },
+    "arm64-v8a/System.Net.Ping.dll": {
+      "relativePath": "arm64-v8a/System.Net.Ping.dll",
+      "size": 116008,
+      "lastWriteTimeUtcTicks": 639321422105481361
+    },
+    "arm64-v8a/System.Net.Primitives.dll": {
+      "relativePath": "arm64-v8a/System.Net.Primitives.dll",
+      "size": 248656,
+      "lastWriteTimeUtcTicks": 639321422105894039
+    },
+    "arm64-v8a/System.Net.Quic.dll": {
+      "relativePath": "arm64-v8a/System.Net.Quic.dll",
+      "size": 393512,
+      "lastWriteTimeUtcTicks": 639321422106346896
+    },
+    "arm64-v8a/System.Net.Requests.dll": {
+      "relativePath": "arm64-v8a/System.Net.Requests.dll",
+      "size": 413480,
+      "lastWriteTimeUtcTicks": 639321422106950299
+    },
+    "arm64-v8a/System.Net.Security.dll": {
+      "relativePath": "arm64-v8a/System.Net.Security.dll",
+      "size": 723792,
+      "lastWriteTimeUtcTicks": 639321422107482584
+    },
+    "arm64-v8a/System.Net.ServerSentEvents.dll": {
+      "relativePath": "arm64-v8a/System.Net.ServerSentEvents.dll",
+      "size": 79144,
+      "lastWriteTimeUtcTicks": 639321422108649847
+    },
+    "arm64-v8a/System.Net.ServicePoint.dll": {
+      "relativePath": "arm64-v8a/System.Net.ServicePoint.dll",
+      "size": 15144,
+      "lastWriteTimeUtcTicks": 639321422109135874
+    },
+    "arm64-v8a/System.Net.Sockets.dll": {
+      "relativePath": "arm64-v8a/System.Net.Sockets.dll",
+      "size": 698664,
+      "lastWriteTimeUtcTicks": 639321422109481973
+    },
+    "arm64-v8a/System.Net.WebClient.dll": {
+      "relativePath": "arm64-v8a/System.Net.WebClient.dll",
+      "size": 173864,
+      "lastWriteTimeUtcTicks": 639321422109950274
+    },
+    "arm64-v8a/System.Net.WebHeaderCollection.dll": {
+      "relativePath": "arm64-v8a/System.Net.WebHeaderCollection.dll",
+      "size": 60200,
+      "lastWriteTimeUtcTicks": 639321422110347174
+    },
+    "arm64-v8a/System.Net.WebProxy.dll": {
+      "relativePath": "arm64-v8a/System.Net.WebProxy.dll",
+      "size": 36176,
+      "lastWriteTimeUtcTicks": 639321422110749317
+    },
+    "arm64-v8a/System.Net.WebSockets.Client.dll": {
+      "relativePath": "arm64-v8a/System.Net.WebSockets.Client.dll",
+      "size": 98640,
+      "lastWriteTimeUtcTicks": 639321422111123963
+    },
+    "arm64-v8a/System.Net.WebSockets.dll": {
+      "relativePath": "arm64-v8a/System.Net.WebSockets.dll",
+      "size": 262480,
+      "lastWriteTimeUtcTicks": 639321422111479070
+    },
+    "arm64-v8a/System.Net.dll": {
+      "relativePath": "arm64-v8a/System.Net.dll",
+      "size": 17232,
+      "lastWriteTimeUtcTicks": 639321422111950977
+    },
+    "arm64-v8a/System.Numerics.Vectors.dll": {
+      "relativePath": "arm64-v8a/System.Numerics.Vectors.dll",
+      "size": 16208,
+      "lastWriteTimeUtcTicks": 639321422112351134
+    },
+    "arm64-v8a/System.Numerics.dll": {
+      "relativePath": "arm64-v8a/System.Numerics.dll",
+      "size": 15184,
+      "lastWriteTimeUtcTicks": 639321422112679122
+    },
+    "arm64-v8a/System.ObjectModel.dll": {
+      "relativePath": "arm64-v8a/System.ObjectModel.dll",
+      "size": 76584,
+      "lastWriteTimeUtcTicks": 639321422113122397
+    },
+    "arm64-v8a/System.Private.CoreLib.dll": {
+      "relativePath": "arm64-v8a/System.Private.CoreLib.dll",
+      "size": 18883408,
+      "lastWriteTimeUtcTicks": 639321422113619110
+    },
+    "arm64-v8a/System.Private.DataContractSerialization.dll": {
+      "relativePath": "arm64-v8a/System.Private.DataContractSerialization.dll",
+      "size": 2365224,
+      "lastWriteTimeUtcTicks": 639321422115050096
+    },
+    "arm64-v8a/System.Private.Uri.dll": {
+      "relativePath": "arm64-v8a/System.Private.Uri.dll",
+      "size": 259408,
+      "lastWriteTimeUtcTicks": 639321422115647710
+    },
+    "arm64-v8a/System.Private.Xml.Linq.dll": {
+      "relativePath": "arm64-v8a/System.Private.Xml.Linq.dll",
+      "size": 439632,
+      "lastWriteTimeUtcTicks": 639321422116150437
+    },
+    "arm64-v8a/System.Private.Xml.dll": {
+      "relativePath": "arm64-v8a/System.Private.Xml.dll",
+      "size": 8959272,
+      "lastWriteTimeUtcTicks": 639321422116750523
+    },
+    "arm64-v8a/System.Reflection.DispatchProxy.dll": {
+      "relativePath": "arm64-v8a/System.Reflection.DispatchProxy.dll",
+      "size": 72528,
+      "lastWriteTimeUtcTicks": 639321422117774431
+    },
+    "arm64-v8a/System.Reflection.Emit.ILGeneration.dll": {
+      "relativePath": "arm64-v8a/System.Reflection.Emit.ILGeneration.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422118152249
+    },
+    "arm64-v8a/System.Reflection.Emit.Lightweight.dll": {
+      "relativePath": "arm64-v8a/System.Reflection.Emit.Lightweight.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422118553294
+    },
+    "arm64-v8a/System.Reflection.Emit.dll": {
+      "relativePath": "arm64-v8a/System.Reflection.Emit.dll",
+      "size": 341800,
+      "lastWriteTimeUtcTicks": 639321422118896629
+    },
+    "arm64-v8a/System.Reflection.Extensions.dll": {
+      "relativePath": "arm64-v8a/System.Reflection.Extensions.dll",
+      "size": 15144,
+      "lastWriteTimeUtcTicks": 639321422119353382
+    },
+    "arm64-v8a/System.Reflection.Metadata.dll": {
+      "relativePath": "arm64-v8a/System.Reflection.Metadata.dll",
+      "size": 1276200,
+      "lastWriteTimeUtcTicks": 639321422119756175
+    },
+    "arm64-v8a/System.Reflection.Primitives.dll": {
+      "relativePath": "arm64-v8a/System.Reflection.Primitives.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422120288156
+    },
+    "arm64-v8a/System.Reflection.TypeExtensions.dll": {
+      "relativePath": "arm64-v8a/System.Reflection.TypeExtensions.dll",
+      "size": 33576,
+      "lastWriteTimeUtcTicks": 639321422120579499
+    },
+    "arm64-v8a/System.Reflection.dll": {
+      "relativePath": "arm64-v8a/System.Reflection.dll",
+      "size": 16168,
+      "lastWriteTimeUtcTicks": 639321422121018018
+    },
+    "arm64-v8a/System.Resources.Reader.dll": {
+      "relativePath": "arm64-v8a/System.Resources.Reader.dll",
+      "size": 15184,
+      "lastWriteTimeUtcTicks": 639321422121352199
+    },
+    "arm64-v8a/System.Resources.ResourceManager.dll": {
+      "relativePath": "arm64-v8a/System.Resources.ResourceManager.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422121791605
+    },
+    "arm64-v8a/System.Resources.Writer.dll": {
+      "relativePath": "arm64-v8a/System.Resources.Writer.dll",
+      "size": 45392,
+      "lastWriteTimeUtcTicks": 639321422122155086
+    },
+    "arm64-v8a/System.Runtime.CompilerServices.Unsafe.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.CompilerServices.Unsafe.dll",
+      "size": 15184,
+      "lastWriteTimeUtcTicks": 639321422122551407
+    },
+    "arm64-v8a/System.Runtime.CompilerServices.VisualC.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.CompilerServices.VisualC.dll",
+      "size": 19280,
+      "lastWriteTimeUtcTicks": 639321422122849578
+    },
+    "arm64-v8a/System.Runtime.Extensions.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Extensions.dll",
+      "size": 17704,
+      "lastWriteTimeUtcTicks": 639321422123283802
+    },
+    "arm64-v8a/System.Runtime.Handles.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Handles.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422123648214
+    },
+    "arm64-v8a/System.Runtime.InteropServices.JavaScript.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.InteropServices.JavaScript.dll",
+      "size": 37712,
+      "lastWriteTimeUtcTicks": 639321422124020674
+    },
+    "arm64-v8a/System.Runtime.InteropServices.RuntimeInformation.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.InteropServices.RuntimeInformation.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422124430956
+    },
+    "arm64-v8a/System.Runtime.InteropServices.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.InteropServices.dll",
+      "size": 110416,
+      "lastWriteTimeUtcTicks": 639321422124749093
+    },
+    "arm64-v8a/System.Runtime.Intrinsics.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Intrinsics.dll",
+      "size": 18768,
+      "lastWriteTimeUtcTicks": 639321422125168420
+    },
+    "arm64-v8a/System.Runtime.Loader.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Loader.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422125549961
+    },
+    "arm64-v8a/System.Runtime.Numerics.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Numerics.dll",
+      "size": 570664,
+      "lastWriteTimeUtcTicks": 639321422125902699
+    },
+    "arm64-v8a/System.Runtime.Serialization.Formatters.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Serialization.Formatters.dll",
+      "size": 127312,
+      "lastWriteTimeUtcTicks": 639321422126347134
+    },
+    "arm64-v8a/System.Runtime.Serialization.Json.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Serialization.Json.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422126831755
+    },
+    "arm64-v8a/System.Runtime.Serialization.Primitives.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Serialization.Primitives.dll",
+      "size": 29480,
+      "lastWriteTimeUtcTicks": 639321422127175644
+    },
+    "arm64-v8a/System.Runtime.Serialization.Xml.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Serialization.Xml.dll",
+      "size": 16680,
+      "lastWriteTimeUtcTicks": 639321422127484885
+    },
+    "arm64-v8a/System.Runtime.Serialization.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.Serialization.dll",
+      "size": 17192,
+      "lastWriteTimeUtcTicks": 639321422127903681
+    },
+    "arm64-v8a/System.Runtime.dll": {
+      "relativePath": "arm64-v8a/System.Runtime.dll",
+      "size": 45904,
+      "lastWriteTimeUtcTicks": 639321422128304276
+    },
+    "arm64-v8a/System.Security.AccessControl.dll": {
+      "relativePath": "arm64-v8a/System.Security.AccessControl.dll",
+      "size": 55080,
+      "lastWriteTimeUtcTicks": 639321422128691150
+    },
+    "arm64-v8a/System.Security.Claims.dll": {
+      "relativePath": "arm64-v8a/System.Security.Claims.dll",
+      "size": 101160,
+      "lastWriteTimeUtcTicks": 639321422129092735
+    },
+    "arm64-v8a/System.Security.Cryptography.Algorithms.dll": {
+      "relativePath": "arm64-v8a/System.Security.Cryptography.Algorithms.dll",
+      "size": 17232,
+      "lastWriteTimeUtcTicks": 639321422129492671
+    },
+    "arm64-v8a/System.Security.Cryptography.Cng.dll": {
+      "relativePath": "arm64-v8a/System.Security.Cryptography.Cng.dll",
+      "size": 16168,
+      "lastWriteTimeUtcTicks": 639321422129891479
+    },
+    "arm64-v8a/System.Security.Cryptography.Csp.dll": {
+      "relativePath": "arm64-v8a/System.Security.Cryptography.Csp.dll",
+      "size": 16208,
+      "lastWriteTimeUtcTicks": 639321422130249186
+    },
+    "arm64-v8a/System.Security.Cryptography.Encoding.dll": {
+      "relativePath": "arm64-v8a/System.Security.Cryptography.Encoding.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422130649173
+    },
+    "arm64-v8a/System.Security.Cryptography.OpenSsl.dll": {
+      "relativePath": "arm64-v8a/System.Security.Cryptography.OpenSsl.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422131022466
+    },
+    "arm64-v8a/System.Security.Cryptography.Primitives.dll": {
+      "relativePath": "arm64-v8a/System.Security.Cryptography.Primitives.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422131358399
+    },
+    "arm64-v8a/System.Security.Cryptography.X509Certificates.dll": {
+      "relativePath": "arm64-v8a/System.Security.Cryptography.X509Certificates.dll",
+      "size": 17192,
+      "lastWriteTimeUtcTicks": 639321422131793069
+    },
+    "arm64-v8a/System.Security.Cryptography.dll": {
+      "relativePath": "arm64-v8a/System.Security.Cryptography.dll",
+      "size": 2732328,
+      "lastWriteTimeUtcTicks": 639321422132159482
+    },
+    "arm64-v8a/System.Security.Principal.Windows.dll": {
+      "relativePath": "arm64-v8a/System.Security.Principal.Windows.dll",
+      "size": 37672,
+      "lastWriteTimeUtcTicks": 639321422132826057
+    },
+    "arm64-v8a/System.Security.Principal.dll": {
+      "relativePath": "arm64-v8a/System.Security.Principal.dll",
+      "size": 15144,
+      "lastWriteTimeUtcTicks": 639321422133225684
+    },
+    "arm64-v8a/System.Security.SecureString.dll": {
+      "relativePath": "arm64-v8a/System.Security.SecureString.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422133546960
+    },
+    "arm64-v8a/System.Security.dll": {
+      "relativePath": "arm64-v8a/System.Security.dll",
+      "size": 18216,
+      "lastWriteTimeUtcTicks": 639321422133947468
+    },
+    "arm64-v8a/System.ServiceModel.Web.dll": {
+      "relativePath": "arm64-v8a/System.ServiceModel.Web.dll",
+      "size": 16720,
+      "lastWriteTimeUtcTicks": 639321422134323101
+    },
+    "arm64-v8a/System.ServiceProcess.dll": {
+      "relativePath": "arm64-v8a/System.ServiceProcess.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422134702574
+    },
+    "arm64-v8a/System.Text.Encoding.CodePages.dll": {
+      "relativePath": "arm64-v8a/System.Text.Encoding.CodePages.dll",
+      "size": 864592,
+      "lastWriteTimeUtcTicks": 639321422135134315
+    },
+    "arm64-v8a/System.Text.Encoding.Extensions.dll": {
+      "relativePath": "arm64-v8a/System.Text.Encoding.Extensions.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422135650008
+    },
+    "arm64-v8a/System.Text.Encoding.dll": {
+      "relativePath": "arm64-v8a/System.Text.Encoding.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422136066613
+    },
+    "arm64-v8a/System.Text.Encodings.Web.dll": {
+      "relativePath": "arm64-v8a/System.Text.Encodings.Web.dll",
+      "size": 122704,
+      "lastWriteTimeUtcTicks": 639321422136456183
+    },
+    "arm64-v8a/System.Text.Json.dll": {
+      "relativePath": "arm64-v8a/System.Text.Json.dll",
+      "size": 2783528,
+      "lastWriteTimeUtcTicks": 639321422136846456
+    },
+    "arm64-v8a/System.Text.RegularExpressions.dll": {
+      "relativePath": "arm64-v8a/System.Text.RegularExpressions.dll",
+      "size": 1186088,
+      "lastWriteTimeUtcTicks": 639321422137548476
+    },
+    "arm64-v8a/System.Threading.AccessControl.dll": {
+      "relativePath": "arm64-v8a/System.Threading.AccessControl.dll",
+      "size": 33576,
+      "lastWriteTimeUtcTicks": 639321422138047759
+    },
+    "arm64-v8a/System.Threading.Channels.dll": {
+      "relativePath": "arm64-v8a/System.Threading.Channels.dll",
+      "size": 165712,
+      "lastWriteTimeUtcTicks": 639321422138541972
+    },
+    "arm64-v8a/System.Threading.Overlapped.dll": {
+      "relativePath": "arm64-v8a/System.Threading.Overlapped.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422139089443
+    },
+    "arm64-v8a/System.Threading.Tasks.Dataflow.dll": {
+      "relativePath": "arm64-v8a/System.Threading.Tasks.Dataflow.dll",
+      "size": 527184,
+      "lastWriteTimeUtcTicks": 639321422139489412
+    },
+    "arm64-v8a/System.Threading.Tasks.Extensions.dll": {
+      "relativePath": "arm64-v8a/System.Threading.Tasks.Extensions.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422140050438
+    },
+    "arm64-v8a/System.Threading.Tasks.Parallel.dll": {
+      "relativePath": "arm64-v8a/System.Threading.Tasks.Parallel.dll",
+      "size": 138536,
+      "lastWriteTimeUtcTicks": 639321422140526664
+    },
+    "arm64-v8a/System.Threading.Tasks.dll": {
+      "relativePath": "arm64-v8a/System.Threading.Tasks.dll",
+      "size": 16720,
+      "lastWriteTimeUtcTicks": 639321422140991404
+    },
+    "arm64-v8a/System.Threading.Thread.dll": {
+      "relativePath": "arm64-v8a/System.Threading.Thread.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422141450412
+    },
+    "arm64-v8a/System.Threading.ThreadPool.dll": {
+      "relativePath": "arm64-v8a/System.Threading.ThreadPool.dll",
+      "size": 15696,
+      "lastWriteTimeUtcTicks": 639321422141869621
+    },
+    "arm64-v8a/System.Threading.Timer.dll": {
+      "relativePath": "arm64-v8a/System.Threading.Timer.dll",
+      "size": 15184,
+      "lastWriteTimeUtcTicks": 639321422142249787
+    },
+    "arm64-v8a/System.Threading.dll": {
+      "relativePath": "arm64-v8a/System.Threading.dll",
+      "size": 80680,
+      "lastWriteTimeUtcTicks": 639321422142647543
+    },
+    "arm64-v8a/System.Transactions.Local.dll": {
+      "relativePath": "arm64-v8a/System.Transactions.Local.dll",
+      "size": 389968,
+      "lastWriteTimeUtcTicks": 639321422143051553
+    },
+    "arm64-v8a/System.Transactions.dll": {
+      "relativePath": "arm64-v8a/System.Transactions.dll",
+      "size": 16720,
+      "lastWriteTimeUtcTicks": 639321422143490432
+    },
+    "arm64-v8a/System.ValueTuple.dll": {
+      "relativePath": "arm64-v8a/System.ValueTuple.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422143947581
+    },
+    "arm64-v8a/System.Web.HttpUtility.dll": {
+      "relativePath": "arm64-v8a/System.Web.HttpUtility.dll",
+      "size": 56616,
+      "lastWriteTimeUtcTicks": 639321422144301064
+    },
+    "arm64-v8a/System.Web.dll": {
+      "relativePath": "arm64-v8a/System.Web.dll",
+      "size": 15144,
+      "lastWriteTimeUtcTicks": 639321422144747438
+    },
+    "arm64-v8a/System.Windows.dll": {
+      "relativePath": "arm64-v8a/System.Windows.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422145180377
+    },
+    "arm64-v8a/System.Xml.Linq.dll": {
+      "relativePath": "arm64-v8a/System.Xml.Linq.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422145567146
+    },
+    "arm64-v8a/System.Xml.ReaderWriter.dll": {
+      "relativePath": "arm64-v8a/System.Xml.ReaderWriter.dll",
+      "size": 21840,
+      "lastWriteTimeUtcTicks": 639321422145979330
+    },
+    "arm64-v8a/System.Xml.Serialization.dll": {
+      "relativePath": "arm64-v8a/System.Xml.Serialization.dll",
+      "size": 16168,
+      "lastWriteTimeUtcTicks": 639321422146356133
+    },
+    "arm64-v8a/System.Xml.XDocument.dll": {
+      "relativePath": "arm64-v8a/System.Xml.XDocument.dll",
+      "size": 16168,
+      "lastWriteTimeUtcTicks": 639321422146748922
+    },
+    "arm64-v8a/System.Xml.XPath.XDocument.dll": {
+      "relativePath": "arm64-v8a/System.Xml.XPath.XDocument.dll",
+      "size": 17192,
+      "lastWriteTimeUtcTicks": 639321422147168042
+    },
+    "arm64-v8a/System.Xml.XPath.dll": {
+      "relativePath": "arm64-v8a/System.Xml.XPath.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422147550500
+    },
+    "arm64-v8a/System.Xml.XmlDocument.dll": {
+      "relativePath": "arm64-v8a/System.Xml.XmlDocument.dll",
+      "size": 15656,
+      "lastWriteTimeUtcTicks": 639321422147959884
+    },
+    "arm64-v8a/System.Xml.XmlSerializer.dll": {
+      "relativePath": "arm64-v8a/System.Xml.XmlSerializer.dll",
+      "size": 17704,
+      "lastWriteTimeUtcTicks": 639321422148365704
+    },
+    "arm64-v8a/System.Xml.dll": {
+      "relativePath": "arm64-v8a/System.Xml.dll",
+      "size": 23336,
+      "lastWriteTimeUtcTicks": 639321422148750005
+    },
+    "arm64-v8a/System.dll": {
+      "relativePath": "arm64-v8a/System.dll",
+      "size": 50472,
+      "lastWriteTimeUtcTicks": 639321422149148239
+    },
+    "arm64-v8a/WindowsBase.dll": {
+      "relativePath": "arm64-v8a/WindowsBase.dll",
+      "size": 16168,
+      "lastWriteTimeUtcTicks": 639321422149548173
+    },
+    "arm64-v8a/mscorlib.dll": {
+      "relativePath": "arm64-v8a/mscorlib.dll",
+      "size": 59688,
+      "lastWriteTimeUtcTicks": 639321422149961153
+    },
+    "arm64-v8a/netstandard.dll": {
+      "relativePath": "arm64-v8a/netstandard.dll",
+      "size": 101160,
+      "lastWriteTimeUtcTicks": 639321422150451462
+    },
+    "arm64-v8a/Java.Interop.dll": {
+      "relativePath": "arm64-v8a/Java.Interop.dll",
+      "size": 279392,
+      "lastWriteTimeUtcTicks": 639321422150870983
+    },
+    "arm64-v8a/Mono.Android.Export.dll": {
+      "relativePath": "arm64-v8a/Mono.Android.Export.dll",
+      "size": 83768,
+      "lastWriteTimeUtcTicks": 639321422151251438
+    },
+    "arm64-v8a/Mono.Android.Runtime.dll": {
+      "relativePath": "arm64-v8a/Mono.Android.Runtime.dll",
+      "size": 32056,
+      "lastWriteTimeUtcTicks": 639321422151697619
+    },
+    "arm64-v8a/Mono.Android.dll": {
+      "relativePath": "arm64-v8a/Mono.Android.dll",
+      "size": 42162016,
+      "lastWriteTimeUtcTicks": 639321422153192303
+    },
+    "arm64-v8a/System.IO.Hashing.dll": {
+      "relativePath": "arm64-v8a/System.IO.Hashing.dll",
+      "size": 56120,
+      "lastWriteTimeUtcTicks": 639321422160437168
+    },
+    "arm64-v8a/Microsoft.Maui.Controls.HotReload.Forms.dll": {
+      "relativePath": "arm64-v8a/Microsoft.Maui.Controls.HotReload.Forms.dll",
+      "size": 299360,
+      "lastWriteTimeUtcTicks": 639321422160869511
+    },
+    "arm64-v8a/Microsoft.VisualStudio.DesignTools.MobileTapContracts.dll": {
+      "relativePath": "arm64-v8a/Microsoft.VisualStudio.DesignTools.MobileTapContracts.dll",
+      "size": 57184,
+      "lastWriteTimeUtcTicks": 639321422161249057
+    },
+    "arm64-v8a/Microsoft.VisualStudio.DesignTools.TapContract.dll": {
+      "relativePath": "arm64-v8a/Microsoft.VisualStudio.DesignTools.TapContract.dll",
+      "size": 77664,
+      "lastWriteTimeUtcTicks": 639321422161647180
+    },
+    "arm64-v8a/Microsoft.VisualStudio.DesignTools.XamlTapContract.dll": {
+      "relativePath": "arm64-v8a/Microsoft.VisualStudio.DesignTools.XamlTapContract.dll",
+      "size": 60768,
+      "lastWriteTimeUtcTicks": 639321422162167254
+    },
+    "arm64-v8a/_Microsoft.Android.Resource.Designer.dll": {
+      "relativePath": "arm64-v8a/_Microsoft.Android.Resource.Designer.dll",
+      "size": 6144,
+      "lastWriteTimeUtcTicks": 639321424831879105
+    },
+    "arm64-v8a/Wave.pdb": {
+      "relativePath": "arm64-v8a/Wave.pdb",
+      "size": 24700,
+      "lastWriteTimeUtcTicks": 639321424831761109
+    },
+    "arm64-v8a/environment": {
+      "relativePath": "arm64-v8a/environment",
+      "size": 362,
+      "lastWriteTimeUtcTicks": 639321407673378744
+    }
+  }
+}

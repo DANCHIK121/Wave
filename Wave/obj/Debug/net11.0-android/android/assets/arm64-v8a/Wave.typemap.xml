@@ -1,0 +1,14 @@
+<api type="debug" assembly-name="Wave" assembly-full-name="Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" mvid="0b856f65986243deb5d1cf7296369a6f">
+  <java-to-managed>
+    <entry java-name="crc6490d40a648f97dcb7/TrackListAdapter" managed-name="Wave.TrackListAdapter, Wave" managed-type-token-id="33554438" />
+    <entry java-name="crc6490d40a648f97dcb7/ArtistListAdapter" managed-name="Wave.ArtistListAdapter, Wave" managed-type-token-id="33554439" />
+    <entry java-name="crc6490d40a648f97dcb7/SystemBarInsetsListener" managed-name="Wave.SystemBarInsetsListener, Wave" managed-type-token-id="33554440" />
+    <entry java-name="crc6490d40a648f97dcb7/MainActivity" managed-name="Wave.MainActivity, Wave" managed-type-token-id="33554441" />
+  </java-to-managed>
+  <managed-to-java>
+    <entry java-name="crc6490d40a648f97dcb7/TrackListAdapter" managed-name="Wave.TrackListAdapter, Wave" managed-type-token-id="33554438" />
+    <entry java-name="crc6490d40a648f97dcb7/ArtistListAdapter" managed-name="Wave.ArtistListAdapter, Wave" managed-type-token-id="33554439" />
+    <entry java-name="crc6490d40a648f97dcb7/SystemBarInsetsListener" managed-name="Wave.SystemBarInsetsListener, Wave" managed-type-token-id="33554440" />
+    <entry java-name="crc6490d40a648f97dcb7/MainActivity" managed-name="Wave.MainActivity, Wave" managed-type-token-id="33554441" />
+  </managed-to-java>
+</api>

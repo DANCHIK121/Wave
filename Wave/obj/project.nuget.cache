@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "YwvizIGA430=",
+  "success": true,
+  "projectFilePath": "E:\\Programming\\.cs\\Projects\\Wave\\Wave\\Wave.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\bahar\\.nuget\\packages\\microsoft.net.illink.tasks\\11.0.0-rc.2.26504.105\\microsoft.net.illink.tasks.11.0.0-rc.2.26504.105.nupkg.sha512",
+    "C:\\Users\\bahar\\.nuget\\packages\\microsoft.netcore.app.runtime.android-arm64\\11.0.0-rc.2.26504.105\\microsoft.netcore.app.runtime.android-arm64.11.0.0-rc.2.26504.105.nupkg.sha512",
+    "C:\\Users\\bahar\\.nuget\\packages\\microsoft.netcore.app.runtime.android-x64\\11.0.0-rc.2.26504.105\\microsoft.netcore.app.runtime.android-x64.11.0.0-rc.2.26504.105.nupkg.sha512",
+    "C:\\Users\\bahar\\.nuget\\packages\\microsoft.netcore.app.crossgen2.win-x64\\11.0.0-rc.2.26504.105\\microsoft.netcore.app.crossgen2.win-x64.11.0.0-rc.2.26504.105.nupkg.sha512"
+  ],
+  "logs": []
+}
