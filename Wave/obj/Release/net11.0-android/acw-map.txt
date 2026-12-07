@@ -10,6 +10,9 @@ wave.code.LiquidBackdropView;crc64fe227da975346f16.LiquidBackdropView
 Wave.Code.MiniSoundWaveView, Wave;crc64fe227da975346f16.MiniSoundWaveView
 Wave.Code.MiniSoundWaveView;crc64fe227da975346f16.MiniSoundWaveView
 wave.code.MiniSoundWaveView;crc64fe227da975346f16.MiniSoundWaveView
+Wave.Code.SystemBarCode.SystemBarInsetsListener, Wave;crc6462e1a4495c66822b.SystemBarInsetsListener
+Wave.Code.SystemBarCode.SystemBarInsetsListener;crc6462e1a4495c66822b.SystemBarInsetsListener
+wave.code.systembarcode.SystemBarInsetsListener;crc6462e1a4495c66822b.SystemBarInsetsListener
 Wave.Code.TrackCode.TrackListAdapter, Wave;crc6401c8198bfcb5b697.TrackListAdapter
 Wave.Code.TrackCode.TrackListAdapter;crc6401c8198bfcb5b697.TrackListAdapter
 wave.code.trackcode.TrackListAdapter;crc6401c8198bfcb5b697.TrackListAdapter
@@ -34,6 +37,3 @@ wave.code.waveservice.WaveServiceConnection;crc64ab839d45c90b5243.WaveServiceCon
 Wave.MainActivity, Wave;crc6490d40a648f97dcb7.MainActivity
 Wave.MainActivity;crc6490d40a648f97dcb7.MainActivity
 wave.MainActivity;crc6490d40a648f97dcb7.MainActivity
-Wave.SystemBarInsetsListener, Wave;crc6490d40a648f97dcb7.SystemBarInsetsListener
-Wave.SystemBarInsetsListener;crc6490d40a648f97dcb7.SystemBarInsetsListener
-wave.SystemBarInsetsListener;crc6490d40a648f97dcb7.SystemBarInsetsListener

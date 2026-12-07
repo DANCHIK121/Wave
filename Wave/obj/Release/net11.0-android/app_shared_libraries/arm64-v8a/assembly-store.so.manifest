@@ -4,7 +4,7 @@
 0xa4043b5 di:16 mi:16 do:294038 ds:11915 ddo:0 dds:0 cdo:0 cds:0 System.Net.NetworkInformation.dll
 0xe9820b5 di:10 mi:10 do:109271 ds:10929 ddo:0 dds:0 cdo:0 cds:0 System.IO.MemoryMappedFiles.dll
 0x106aa1f3 di:11 mi:11 do:120200 ds:2327 ddo:0 dds:0 cdo:0 cds:0 System.IO.Pipelines
-0x19d6c62f di:33 mi:33 do:1617763 ds:28721 ddo:0 dds:0 cdo:0 cds:0 Wave.dll
+0x19d6c62f di:33 mi:33 do:1617763 ds:29185 ddo:0 dds:0 cdo:0 cds:0 Wave.dll
 0x1cff0f86 di:15 mi:15 do:280783 ds:13255 ddo:0 dds:0 cdo:0 cds:0 System.Net.NameResolution
 0x1d2600c5 di:5 mi:5 do:26941 ds:21011 ddo:0 dds:0 cdo:0 cds:0 System.Diagnostics.DiagnosticSource.dll
 0x1ea73a91 di:0 mi:0 do:2651 ds:3939 ddo:0 dds:0 cdo:0 cds:0 System.Collections.Concurrent
@@ -37,7 +37,7 @@
 0x767c51f7 di:3 mi:3 do:18285 ds:3320 ddo:0 dds:0 cdo:0 cds:0 System.Collections.dll
 0x77fa4c0b di:12 mi:12 do:122527 ds:6188 ddo:0 dds:0 cdo:0 cds:0 System.Linq.dll
 0x78b80a78 di:9 mi:9 do:88558 ds:20713 ddo:0 dds:0 cdo:0 cds:0 System.IO.Compression
-0x7a3602b7 di:33 mi:33 do:1617763 ds:28721 ddo:0 dds:0 cdo:0 cds:0 Wave
+0x7a3602b7 di:33 mi:33 do:1617763 ds:29185 ddo:0 dds:0 cdo:0 cds:0 Wave
 0x7c00b993 di:6 mi:6 do:47952 ds:4102 ddo:0 dds:0 cdo:0 cds:0 System.Diagnostics.StackTrace
 0x7e00975c di:14 mi:14 do:135564 ds:145219 ddo:0 dds:0 cdo:0 cds:0 System.Net.Http
 0x7e8f64fa di:10 mi:10 do:109271 ds:10929 ddo:0 dds:0 cdo:0 cds:0 System.IO.MemoryMappedFiles
@@ -45,7 +45,7 @@
 0x81c62218 di:16 mi:16 do:294038 ds:11915 ddo:0 dds:0 cdo:0 cds:0 System.Net.NetworkInformation
 0x876322f4 di:27 mi:27 do:1308635 ds:26370 ddo:0 dds:0 cdo:0 cds:0 System.Text.Json
 0x888e5a7d di:5 mi:5 do:26941 ds:21011 ddo:0 dds:0 cdo:0 cds:0 System.Diagnostics.DiagnosticSource
-0x901b1b66 di:34 mi:34 do:1646484 ds:3154989 ddo:0 dds:0 cdo:0 cds:0 Wave.r2r.dll
+0x901b1b66 di:34 mi:34 do:1646948 ds:3157115 ddo:0 dds:0 cdo:0 cds:0 Wave.r2r.dll
 0x944d3fff di:28 mi:28 do:1335005 ds:10470 ddo:0 dds:0 cdo:0 cds:0 System.Threading.Channels
 0x94729cff di:0 mi:0 do:2651 ds:3939 ddo:0 dds:0 cdo:0 cds:0 System.Collections.Concurrent.dll
 0x9ff2dbf7 di:6 mi:6 do:47952 ds:4102 ddo:0 dds:0 cdo:0 cds:0 System.Diagnostics.StackTrace.dll
@@ -61,7 +61,7 @@
 0xcbd1bc1e di:24 mi:24 do:1206511 ds:37316 ddo:0 dds:0 cdo:0 cds:0 System.Runtime.Numerics
 0xd3309521 di:20 mi:20 do:439569 ds:701454 ddo:0 dds:0 cdo:0 cds:0 System.Private.CoreLib.dll
 0xdec3ca30 di:4 mi:4 do:21605 ds:5336 ddo:0 dds:0 cdo:0 cds:0 System.Console.dll
-0xdf4a5454 di:34 mi:34 do:1646484 ds:3154989 ddo:0 dds:0 cdo:0 cds:0 Wave.r2r
+0xdf4a5454 di:34 mi:34 do:1646948 ds:3157115 ddo:0 dds:0 cdo:0 cds:0 Wave.r2r
 0xe0bcaf7c di:28 mi:28 do:1335005 ds:10470 ddo:0 dds:0 cdo:0 cds:0 System.Threading.Channels.dll
 0xe77062d2 di:15 mi:15 do:280783 ds:13255 ddo:0 dds:0 cdo:0 cds:0 System.Net.NameResolution.dll
 0xe8a0728a di:3 mi:3 do:18285 ds:3320 ddo:0 dds:0 cdo:0 cds:0 System.Collections

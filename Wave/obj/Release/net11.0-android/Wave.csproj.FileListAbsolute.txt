@@ -334,3 +334,4 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\cr
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6401c8198bfcb5b697\TrackViewHolder.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc648d16e676755fb231\ArtistListAdapter.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc648d16e676755fb231\ArtistViewHolder.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6462e1a4495c66822b\SystemBarInsetsListener.java

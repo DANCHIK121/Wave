@@ -54,8 +54,10 @@ namespace Wave.Code.WaveService
         private const int NotificationId = 4101;
         private const int IdleReleaseDelayMs = 60_000;
         private const int BufferingTimeoutMs = 25_000;
+        private const int MaxHistoryCount = 200;
 
         private readonly List<StreamTrack> _playlist = new();
+        private readonly List<StreamTrack> _playHistory = new();
         private readonly Random _rng = new();
         private WaveServiceBinder? _binder;
         private MediaPlayer? _player;
@@ -88,7 +90,9 @@ namespace Wave.Code.WaveService
         private string _serverUrl = "";
         private string _boundWifiHost = "";
         private string _currentTrackId = "";
+        private StreamTrack? _currentTrack;
         private int _currentIndex = -1;
+        private int _historyIndex = -1;
         private int _savedPositionMs;
         private int _lastDurationMs;
         private bool _isPrepared;
@@ -105,7 +109,7 @@ namespace Wave.Code.WaveService
         public event Action? StateChanged;
 
         public StreamTrack? CurrentTrack =>
-            _currentIndex >= 0 && _currentIndex < _playlist.Count ? _playlist[_currentIndex] : null;
+            _currentTrack ?? (_currentIndex >= 0 && _currentIndex < _playlist.Count ? _playlist[_currentIndex] : null);
 
         public string CurrentTrackId => _currentTrackId;
         public bool IsPlaying => _player != null && _isPrepared && _player.IsPlaying;
@@ -179,6 +183,11 @@ namespace Wave.Code.WaveService
                 ? -1
                 : _playlist.FindIndex(t => t.Id == _currentTrackId);
 
+            if (_currentIndex >= 0 && _currentIndex < _playlist.Count)
+            {
+                _currentTrack = _playlist[_currentIndex];
+            }
+
             NotifyUiChanged();
         }
 
@@ -192,13 +201,20 @@ namespace Wave.Code.WaveService
         {
             if (index < 0 || index >= _playlist.Count) return;
 
+            var track = _playlist[index];
+            PushToHistory(track);
+            PlayTrackInternal(track, index, startPositionMs);
+        }
+
+        private void PlayTrackInternal(StreamTrack track, int playlistIndex, int startPositionMs = 0)
+        {
             CancelIdleReleaseTimer();
             CancelBufferingTimeout();
             EnsureChannelAndSession();
 
             _pausedByFocusLoss = false;
-            _currentIndex = index;
-            var track = _playlist[index];
+            _currentIndex = playlistIndex;
+            _currentTrack = track;
             _currentTrackId = track.Id;
             _savedPositionMs = Math.Max(0, startPositionMs);
             if (startPositionMs == 0) _lastDurationMs = 0;
@@ -307,10 +323,14 @@ namespace Wave.Code.WaveService
 
             if (_player == null)
             {
+                if (_currentTrack != null)
+                {
+                    PlayTrackInternal(_currentTrack, _currentIndex, _savedPositionMs);
+                    return;
+                }
                 if (_playlist.Count > 0)
                 {
-                    int targetIdx = _currentIndex >= 0 ? _currentIndex : 0;
-                    PlayAt(targetIdx, _savedPositionMs);
+                    PlayAt(0, _savedPositionMs);
                 }
                 return;
             }
@@ -343,25 +363,93 @@ namespace Wave.Code.WaveService
 
         public void PlayPrevious()
         {
-            if (_playlist.Count == 0) return;
-            if (_isShuffle && _playlist.Count > 1)
+            if (_playlist.Count == 0 && _playHistory.Count == 0) return;
+
+            // 1. Возвращаемся к реальному предыдущему треку из истории
+            if (_historyIndex > 0 && _historyIndex < _playHistory.Count)
             {
-                PlayAt(PickRandomIndex(_currentIndex));
+                _historyIndex--;
+                var prevTrack = _playHistory[_historyIndex];
+                int prevIdx = FindTrackIndex(prevTrack);
+                PlayTrackInternal(prevTrack, prevIdx);
                 return;
             }
+
+            // 2. Если это самый первый трек и включён Shuffle — не включаем новый случайный, а запускаем текущий с начала
+            if (_isShuffle)
+            {
+                if (_player != null && _isPrepared)
+                {
+                    CancelIdleReleaseTimer();
+                    _savedPositionMs = 0;
+                    _player.SeekTo(0);
+                    if (!_player.IsPlaying && RequestAudioFocus())
+                    {
+                        _player.SetVolume(1f, 1f);
+                        _player.Start();
+                        PromoteForeground();
+                    }
+                    UpdateMediaSessionAndNotification(forceNotify: true);
+                    NotifyUiChanged();
+                }
+                else if (_currentTrack != null)
+                {
+                    PlayTrackInternal(_currentTrack, _currentIndex, 0);
+                }
+                else if (_playlist.Count > 0)
+                {
+                    PlayAt(0);
+                }
+                return;
+            }
+
+            // 3. Без Shuffle — идём на предыдущий трек по списку
+            if (_playlist.Count == 0) return;
+
             int prev = _currentIndex <= 0 ? _playlist.Count - 1 : _currentIndex - 1;
-            PlayAt(prev);
+            var track = _playlist[prev];
+            _playHistory.Insert(0, track);
+            if (_playHistory.Count > MaxHistoryCount)
+            {
+                _playHistory.RemoveAt(_playHistory.Count - 1);
+            }
+            _historyIndex = 0;
+            PlayTrackInternal(track, prev);
         }
 
         public void PlayNext(bool fromAutoCompletion)
         {
-            if (_playlist.Count == 0) return;
+            if (_playlist.Count == 0 && (_historyIndex < 0 || _historyIndex >= _playHistory.Count - 1)) return;
 
-            if (fromAutoCompletion && _repeatMode == RepeatMode.One && _currentIndex >= 0 && _currentIndex < _playlist.Count)
+            if (fromAutoCompletion && _repeatMode == RepeatMode.One && CurrentTrack != null)
             {
-                PlayAt(_currentIndex);
+                if (_player != null && _isPrepared)
+                {
+                    _savedPositionMs = 0;
+                    _player.SeekTo(0);
+                    _player.Start();
+                    PromoteForeground();
+                    UpdateMediaSessionAndNotification(forceNotify: true);
+                    NotifyUiChanged();
+                }
+                else
+                {
+                    PlayTrackInternal(CurrentTrack, _currentIndex, 0);
+                }
                 return;
             }
+
+            // Если до этого нажимали «Предыдущий», сначала идём вперёд по истории
+            if (_historyIndex >= 0 && _historyIndex < _playHistory.Count - 1)
+            {
+                _historyIndex++;
+                var forwardTrack = _playHistory[_historyIndex];
+                int forwardIdx = FindTrackIndex(forwardTrack);
+                PlayTrackInternal(forwardTrack, forwardIdx);
+                return;
+            }
+
+            if (_playlist.Count == 0) return;
 
             if (_isShuffle)
             {
@@ -398,7 +486,7 @@ namespace Wave.Code.WaveService
                 UpdateMediaSessionPlaybackStateOnly();
                 NotifyUiChanged();
             }
-            else if (_player == null && _currentIndex >= 0)
+            else if (_player == null && CurrentTrack != null)
             {
                 _savedPositionMs = Math.Clamp(ms, 0, Math.Max(_lastDurationMs, 0));
                 UpdateMediaSessionPlaybackStateOnly();
@@ -474,6 +562,38 @@ namespace Wave.Code.WaveService
                     }
                     break;
             }
+        }
+
+        private void PushToHistory(StreamTrack track)
+        {
+            if (_historyIndex >= 0 && _historyIndex < _playHistory.Count - 1)
+            {
+                _playHistory.RemoveRange(_historyIndex + 1, _playHistory.Count - (_historyIndex + 1));
+            }
+
+            if (_playHistory.Count == 0 ||
+                !string.Equals(_playHistory[_playHistory.Count - 1].Id, track.Id, StringComparison.Ordinal))
+            {
+                _playHistory.Add(track);
+                if (_playHistory.Count > MaxHistoryCount)
+                {
+                    _playHistory.RemoveAt(0);
+                }
+            }
+
+            _historyIndex = _playHistory.Count - 1;
+        }
+
+        private int FindTrackIndex(StreamTrack track)
+        {
+            for (int i = 0; i < _playlist.Count; i++)
+            {
+                if (string.Equals(_playlist[i].Id, track.Id, StringComparison.Ordinal))
+                {
+                    return i;
+                }
+            }
+            return -1;
         }
 
         private void StopAfterEnd()
