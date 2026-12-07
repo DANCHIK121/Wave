@@ -274,14 +274,7 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\enviro
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\environment.x86_64.ll
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\marshal_methods.arm64-v8a.ll
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\marshal_methods.x86_64.ll
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\ArtistListAdapter.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MainActivity.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\SystemBarInsetsListener.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\TrackListAdapter.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\WaveMediaSessionCallback.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\WavePlaybackService.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\WaveServiceBinder.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\WaveServiceConnection.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\mono\MonoPackageManager_Resources.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\net\dot\android\ApplicationRegistration.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\bin\packaged_resources
@@ -318,11 +311,6 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\arm6
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_64\System.IO.Compression.Brotli.dll
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_64\System.IO.Compression.Brotli.jlo.xml
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_64\System.IO.Compression.Brotli.typemap.xml
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\LiquidBackdropView.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\ArtistViewHolder.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\NoisyAudioReceiver.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\TrackViewHolder.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MiniSoundWaveView.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64ab839d45c90b5243\NoisyAudioReceiver.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64ab839d45c90b5243\WaveMediaSessionCallback.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64ab839d45c90b5243\WavePlaybackService.java
@@ -335,3 +323,6 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\cr
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc648d16e676755fb231\ArtistListAdapter.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc648d16e676755fb231\ArtistViewHolder.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6462e1a4495c66822b\SystemBarInsetsListener.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidBackdropController.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidGlassDrawable.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MainActivity_DrawerAnimUpdateListener.java

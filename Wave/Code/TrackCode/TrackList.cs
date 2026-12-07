@@ -40,19 +40,19 @@ namespace Wave.Code.TrackCode
         {
             int[] colors = isLight
                 ? (isActive
-                    ? new[] { Color.Argb(205, 255, 255, 255).ToArgb(), Color.Argb(175, 224, 235, 255).ToArgb() }
-                    : new[] { Color.Argb(140, 255, 255, 255).ToArgb(), Color.Argb(105, 240, 246, 255).ToArgb() })
+                    ? new[] { Color.Argb(128, 255, 255, 255).ToArgb(), Color.Argb(88, 214, 232, 255).ToArgb() }
+                    : new[] { Color.Argb(74, 255, 255, 255).ToArgb(), Color.Argb(42, 236, 244, 255).ToArgb() })
                 : (isActive
-                    ? new[] { Color.Argb(86, 255, 255, 255).ToArgb(), Color.Argb(46, 200, 218, 255).ToArgb() }
-                    : new[] { Color.Argb(36, 255, 255, 255).ToArgb(), Color.Argb(14, 255, 255, 255).ToArgb() });
+                    ? new[] { Color.Argb(54, 255, 255, 255).ToArgb(), Color.Argb(24, 170, 206, 255).ToArgb() }
+                    : new[] { Color.Argb(22, 255, 255, 255).ToArgb(), Color.Argb(8, 255, 255, 255).ToArgb() });
 
             var body = new GradientDrawable(GradientDrawable.Orientation.TopBottom, colors);
             body.SetCornerRadius(16f * _density);
             body.SetStroke(
                 (int)Math.Max(1, _density),
                 isLight
-                    ? (isActive ? Color.Argb(145, 70, 96, 160) : Color.Argb(170, 255, 255, 255))
-                    : (isActive ? Color.Argb(145, 255, 255, 255) : Color.Argb(48, 255, 255, 255)));
+                    ? (isActive ? Color.Argb(165, 82, 116, 198) : Color.Argb(148, 255, 255, 255))
+                    : (isActive ? Color.Argb(132, 212, 230, 255) : Color.Argb(44, 255, 255, 255)));
             return body;
         }
 
@@ -182,14 +182,14 @@ namespace Wave.Code.TrackCode
 
                 if (_isLight)
                 {
-                    holder.Title.SetTextColor(isActive ? Color.Rgb(12, 16, 28) : Color.Rgb(24, 28, 42));
-                    holder.Sub.SetTextColor(isActive ? Color.Rgb(58, 66, 90) : Color.Rgb(86, 94, 118));
+                    holder.Title.SetTextColor(isActive ? Color.Rgb(12, 16, 28) : Color.Rgb(22, 26, 40));
+                    holder.Sub.SetTextColor(isActive ? Color.Rgb(52, 60, 84) : Color.Rgb(76, 84, 108));
                     row.Background = (isActive ? _lightActive : _lightNormal).NewDrawable(_context.Resources);
                 }
                 else
                 {
                     holder.Title.SetTextColor(Color.Rgb(255, 255, 255));
-                    holder.Sub.SetTextColor(isActive ? Color.Rgb(220, 226, 245) : Color.Rgb(186, 192, 214));
+                    holder.Sub.SetTextColor(isActive ? Color.Rgb(224, 230, 248) : Color.Rgb(192, 198, 220));
                     row.Background = (isActive ? _darkActive : _darkNormal).NewDrawable(_context.Resources);
                 }
             }

@@ -2,6 +2,7 @@ using Android.OS;
 using Android.Views;
 using Android.Content;
 using Android.Graphics;
+using Android.Animation;
 using Android.Content.Res;
 using Android.Views.Animations;
 using Android.Views.InputMethods;
@@ -60,6 +61,7 @@ namespace Wave
 
         private FrameLayout _rootFrame = null!;
         private LiquidBackdropView _backdrop = null!;
+        private LiquidBackdropController _glassController = null!;
         private FrameLayout _mainContent = null!;
         private LinearLayout _topOverlay = null!;
         private LinearLayout _headerBar = null!;
@@ -86,6 +88,7 @@ namespace Wave
         private Button _btnDrawerTheme = null!;
         private Button _btnDrawerPlayer = null!;
         private Button _btnDrawerSettings = null!;
+        private DrawerAnimUpdateListener? _drawerAnimListener;
         private bool _isDrawerOpen;
         private float _density = 3f;
 
@@ -115,6 +118,13 @@ namespace Wave
         private TextView _txtSettingsStatus = null!;
         private Button _btnBackToPlayer = null!;
 
+        private LiquidGlassDrawable _headerGlass = null!;
+        private LiquidGlassDrawable _playerGlass = null!;
+        private LiquidGlassDrawable _queryGlass = null!;
+        private LiquidGlassDrawable _searchBtnGlass = null!;
+        private LiquidGlassDrawable _drawerGlass = null!;
+        private LiquidGlassDrawable _settingsStatusGlass = null!;
+
         private readonly List<StreamTrack> _allTracks = new();
         private readonly List<StreamTrack> _visibleTracks = new();
         private readonly List<ArtistEntry> _allArtists = new();
@@ -132,12 +142,6 @@ namespace Wave
         private Action? _queryDebounceRunnable;
         private Action? _artistDebounceRunnable;
 
-        private GradientDrawable? _searchFieldTranslucent;
-        private GradientDrawable? _searchFieldOpaque;
-        private GradientDrawable? _searchBtnTranslucent;
-        private GradientDrawable? _searchBtnOpaque;
-        private bool _isSearchOpaque;
-
         private string _activeServerUrl = "";
         private string _boundWifiHost = "";
         private string _pendingConnectUrl = "";
@@ -154,6 +158,21 @@ namespace Wave
         private int _lastShownPosSec = -1;
         private int _lastShownDurSec = -1;
         private int _lastSeekMax = -1;
+
+        private sealed class DrawerAnimUpdateListener : Java.Lang.Object, ValueAnimator.IAnimatorUpdateListener
+        {
+            private readonly View _target;
+
+            public DrawerAnimUpdateListener(View target)
+            {
+                _target = target;
+            }
+
+            public void OnAnimationUpdate(ValueAnimator animation)
+            {
+                _target.Invalidate();
+            }
+        }
 
         protected override void OnCreate(Bundle? savedInstanceState)
         {
@@ -222,6 +241,17 @@ namespace Wave
 
             _density = Resources?.DisplayMetrics?.Density ?? 3f;
 
+            _glassController = new LiquidBackdropController(
+                _rootFrame,
+                _backdrop,
+                _tabPlayer,
+                _listTracks,
+                _tabSettings,
+                _mainContent,
+                _drawerOverlay);
+
+            InitLiquidGlassSurfaces();
+
             _topOverlay.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_topOverlay, applyTop: true, applyBottom: false));
             _playerDock.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_playerDock, applyTop: false, applyBottom: true, extraBottomPx: (int)(6 * _density)));
             _settingsInner.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_settingsInner, applyTop: false, applyBottom: true, extraBottomPx: (int)(16 * _density)));
@@ -232,7 +262,7 @@ namespace Wave
 
             _trackAdapter = new TrackListAdapter(this, _visibleTracks, _density);
             _listTracks.Adapter = _trackAdapter;
-            _listTracks.Scroll += (_, _) => UpdateSearchOverlayOpacity();
+            _listTracks.Scroll += (_, _) => _glassController.InvalidateGlass();
 
             _artistAdapter = new ArtistListAdapter(this, _visibleArtists, _density);
             _listArtists.Adapter = _artistAdapter;
@@ -483,6 +513,46 @@ namespace Wave
             }
         }
 
+        private void InitLiquidGlassSurfaces()
+        {
+            _headerGlass = AttachGlass(_headerBar, 24f, 24f, blurDp: 18f, style: LiquidGlassStyle.Clear, elevationDp: 12f);
+            _playerGlass = AttachGlass(_playerBar, 28f, 28f, blurDp: 14f, style: LiquidGlassStyle.Player, elevationDp: 18f);
+            _queryGlass = AttachGlass(_edtQuery, 16f, 16f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 6f);
+            _btnSearch.BackgroundTintList = null;
+            _searchBtnGlass = AttachGlass(_btnSearch, 14f, 14f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 6f);
+            _drawerGlass = AttachGlass(_drawerPanel, 0f, 26f, blurDp: 16f, style: LiquidGlassStyle.Dense, elevationDp: 22f, forDrawer: true);
+            _settingsStatusGlass = AttachGlass(_txtSettingsStatus, 18f, 18f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 4f);
+        }
+
+        private LiquidGlassDrawable AttachGlass(
+            View view,
+            float leftRadiusDp,
+            float rightRadiusDp,
+            float blurDp,
+            LiquidGlassStyle style,
+            float elevationDp,
+            bool forDrawer = false)
+        {
+            var glass = new LiquidGlassDrawable(
+                view,
+                _glassController,
+                _density,
+                leftRadiusDp,
+                rightRadiusDp,
+                blurDp,
+                style,
+                forDrawer);
+
+            view.Background = glass;
+            if (OperatingSystem.IsAndroidVersionAtLeast(21))
+            {
+                view.Elevation = elevationDp * _density;
+                view.OutlineProvider = ViewOutlineProvider.Background;
+                view.ClipToOutline = true;
+            }
+            return glass;
+        }
+
         protected override void OnResume()
         {
             base.OnResume();
@@ -490,7 +560,7 @@ namespace Wave
             _trackAdapter.SetUiActive(_tabPlayer.Visibility == ViewStates.Visible);
             SyncPlayerUiFromService();
             UpdateProgressLoopState();
-            _listTracks.Post(UpdateSearchOverlayOpacity);
+            _rootFrame.Post(() => _glassController.InvalidateGlass());
         }
 
         protected override void OnPause()
@@ -585,91 +655,7 @@ namespace Wave
                 _settingsInner.SetPadding(settingsH, settingsTop, settingsH, _settingsInner.PaddingBottom);
             }
 
-            UpdateSearchOverlayOpacity();
-        }
-
-        private bool HasTracksUnderSearchBar()
-        {
-            if (_tabPlayer.Visibility != ViewStates.Visible || _listTracks.ChildCount == 0 || _visibleTracks.Count == 0)
-            {
-                return false;
-            }
-
-            int searchTop = _topOverlay.Top + _playerSearchSection.Top;
-            int searchBottom = _topOverlay.Top + _playerSearchSection.Bottom;
-            if (searchBottom <= searchTop) return false;
-
-            int count = _listTracks.ChildCount;
-            for (int i = 0; i < count; i++)
-            {
-                var child = _listTracks.GetChildAt(i);
-                if (child == null) continue;
-                if (child.Top < searchBottom && child.Bottom > searchTop)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private void UpdateSearchOverlayOpacity()
-        {
-            bool opaque = HasTracksUnderSearchBar();
-            if (_isSearchOpaque == opaque && _edtQuery.Background != null) return;
-            _isSearchOpaque = opaque;
-            ApplySearchBarBackgroundState();
-        }
-
-        private void ApplySearchBarBackgroundState()
-        {
-            if (_searchFieldTranslucent == null || _searchFieldOpaque == null ||
-                _searchBtnTranslucent == null || _searchBtnOpaque == null)
-            {
-                return;
-            }
-
-            _edtQuery.Background = _isSearchOpaque ? _searchFieldOpaque : _searchFieldTranslucent;
-            _btnSearch.Background = _isSearchOpaque ? _searchBtnOpaque : _searchBtnTranslucent;
-        }
-
-        private void RebuildSearchOverlayDrawables()
-        {
-            float fieldR = 16f * _density;
-            float btnR = 14f * _density;
-            int strokePx = (int)Math.Max(1, _density);
-
-            _searchFieldTranslucent = new GradientDrawable(
-                GradientDrawable.Orientation.TopBottom,
-                _isLightTheme
-                    ? new[] { Color.Argb(172, 255, 255, 255).ToArgb(), Color.Argb(142, 235, 241, 255).ToArgb() }
-                    : new[] { Color.Argb(150, 28, 33, 50).ToArgb(), Color.Argb(132, 14, 17, 28).ToArgb() });
-            _searchFieldTranslucent.SetCornerRadius(fieldR);
-            _searchFieldTranslucent.SetStroke(strokePx, _isLightTheme ? Color.Argb(205, 255, 255, 255) : Color.Argb(78, 255, 255, 255));
-
-            _searchFieldOpaque = new GradientDrawable(
-                GradientDrawable.Orientation.TopBottom,
-                _isLightTheme
-                    ? new[] { Color.Rgb(255, 255, 255).ToArgb(), Color.Rgb(238, 243, 255).ToArgb() }
-                    : new[] { Color.Rgb(24, 28, 42).ToArgb(), Color.Rgb(14, 17, 27).ToArgb() });
-            _searchFieldOpaque.SetCornerRadius(fieldR);
-            _searchFieldOpaque.SetStroke(strokePx, _isLightTheme ? Color.Rgb(210, 220, 240) : Color.Argb(120, 255, 255, 255));
-
-            _searchBtnTranslucent = new GradientDrawable(
-                GradientDrawable.Orientation.TopBottom,
-                _isLightTheme
-                    ? new[] { Color.Argb(185, 255, 255, 255).ToArgb(), Color.Argb(148, 230, 238, 252).ToArgb() }
-                    : new[] { Color.Argb(128, 56, 62, 86).ToArgb(), Color.Argb(100, 28, 33, 48).ToArgb() });
-            _searchBtnTranslucent.SetCornerRadius(btnR);
-            _searchBtnTranslucent.SetStroke(strokePx, _isLightTheme ? Color.Argb(210, 255, 255, 255) : Color.Argb(90, 255, 255, 255));
-
-            _searchBtnOpaque = new GradientDrawable(
-                GradientDrawable.Orientation.TopBottom,
-                _isLightTheme
-                    ? new[] { Color.Rgb(255, 255, 255).ToArgb(), Color.Rgb(230, 238, 252).ToArgb() }
-                    : new[] { Color.Rgb(44, 50, 72).ToArgb(), Color.Rgb(26, 30, 45).ToArgb() });
-            _searchBtnOpaque.SetCornerRadius(btnR);
-            _searchBtnOpaque.SetStroke(strokePx, _isLightTheme ? Color.Rgb(198, 210, 236) : Color.Argb(135, 255, 255, 255));
+            _glassController.InvalidateGlass();
         }
 
         private void ApplyLiquidGlassTheme()
@@ -679,11 +665,11 @@ namespace Wave
             _trackAdapter.SetLightTheme(_isLightTheme);
             _artistAdapter.SetLightTheme(_isLightTheme);
 
-            _drawerScrim.SetBackgroundColor(_isLightTheme ? Color.Argb(64, 20, 28, 46) : Color.Argb(96, 4, 5, 10));
+            _drawerScrim.SetBackgroundColor(_isLightTheme ? Color.Argb(34, 20, 28, 46) : Color.Argb(44, 4, 5, 10));
 
             Color primaryText = _isLightTheme ? Color.Rgb(18, 22, 34) : Color.Rgb(255, 255, 255);
             Color secondaryText = _isLightTheme ? Color.Rgb(72, 80, 104) : Color.Rgb(198, 204, 224);
-            Color hintText = _isLightTheme ? Color.Rgb(118, 126, 148) : Color.Rgb(154, 162, 186);
+            Color hintText = _isLightTheme ? Color.Rgb(118, 126, 148) : Color.Rgb(164, 172, 196);
 
             _txtHeaderTitle.SetTextColor(primaryText);
             _txtNowTitle.SetTextColor(primaryText);
@@ -706,6 +692,7 @@ namespace Wave
             _edtDrawerArtist.SetHintTextColor(hintText);
             _edtServerUrl.SetTextColor(primaryText);
             _edtServerUrl.SetHintTextColor(hintText);
+            _btnSearch.SetTextColor(primaryText);
 
             if (OperatingSystem.IsAndroidVersionAtLeast(21))
             {
@@ -717,29 +704,18 @@ namespace Wave
                 _chkAutoConnect.ButtonTintList = seekTint;
             }
 
-            ApplyLiquidCapsule(_headerBar, 24f);
-            ApplyLiquidCapsule(_playerBar, 28f);
-
-            float sideR = 26f * _density;
-            int strokePx = (int)Math.Max(1.5f, 1.2f * _density);
-            var drawerBody = new GradientDrawable(
-                GradientDrawable.Orientation.TopBottom,
-                _isLightTheme
-                    ? new[] { Color.Argb(236, 255, 255, 255).ToArgb(), Color.Argb(228, 232, 240, 255).ToArgb() }
-                    : new[] { Color.Argb(242, 24, 28, 42).ToArgb(), Color.Argb(240, 12, 15, 24).ToArgb() });
-            drawerBody.SetCornerRadii(new float[] { 0f, 0f, sideR, sideR, sideR, sideR, 0f, 0f });
-            drawerBody.SetStroke(
-                strokePx,
-                _isLightTheme ? Color.Argb(215, 255, 255, 255) : Color.Argb(96, 255, 255, 255));
-            _drawerPanel.Background = drawerBody;
+            _headerGlass.SetLightTheme(_isLightTheme);
+            _playerGlass.SetLightTheme(_isLightTheme);
+            _queryGlass.SetLightTheme(_isLightTheme);
+            _searchBtnGlass.SetLightTheme(_isLightTheme);
+            _drawerGlass.SetLightTheme(_isLightTheme);
+            _settingsStatusGlass.SetLightTheme(_isLightTheme);
 
             ApplyLiquidGlassField(_edtDrawerArtist, 16f);
             ApplyLiquidGlassField(_edtServerUrl, 16f);
-            ApplyLiquidGlassField(_txtSettingsStatus, 18f);
 
             ApplyLiquidButton(_btnMenu, isPrimary: false, radiusDp: 14f);
             ApplyLiquidButton(_btnCloseDrawer, isPrimary: false, radiusDp: 14f);
-            ApplyLiquidButton(_btnSearch, isPrimary: false, radiusDp: 14f);
             ApplyLiquidButton(_btnPlayPause, isPrimary: true, radiusDp: 20f);
             ApplyLiquidButton(_btnPrev, isPrimary: false, radiusDp: 16f);
             ApplyLiquidButton(_btnNext, isPrimary: false, radiusDp: 16f);
@@ -751,9 +727,6 @@ namespace Wave
             ApplyLiquidButton(_btnUseAdbLocal, isPrimary: false, radiusDp: 14f);
             ApplyLiquidButton(_btnBackToPlayer, isPrimary: false, radiusDp: 14f);
 
-            RebuildSearchOverlayDrawables();
-            ApplySearchBarBackgroundState();
-
             _btnDrawerTheme.Text = _isLightTheme ? "Тема: Светлая" : "Тема: Тёмная";
             ApplyLiquidButton(_btnDrawerTheme, isPrimary: false, radiusDp: 14f);
 
@@ -761,24 +734,7 @@ namespace Wave
             ApplyLiquidButton(_btnThemeLight, isPrimary: _isLightTheme, radiusDp: 14f);
 
             UpdateModeButtons();
-        }
-
-        private void ApplyLiquidCapsule(View view, float radiusDp)
-        {
-            float r = radiusDp * _density;
-            int strokePx = (int)Math.Max(1, 1.2f * _density);
-
-            int[] colors = _isLightTheme
-                ? new[] { Color.Argb(245, 255, 255, 255).ToArgb(), Color.Argb(236, 240, 245, 255).ToArgb(), Color.Argb(242, 250, 252, 255).ToArgb() }
-                : new[] { Color.Argb(244, 24, 28, 42).ToArgb(), Color.Argb(238, 13, 16, 26).ToArgb(), Color.Argb(242, 18, 22, 34).ToArgb() };
-
-            var glassBody = new GradientDrawable(GradientDrawable.Orientation.TopBottom, colors);
-            glassBody.SetCornerRadius(r);
-            glassBody.SetStroke(
-                strokePx,
-                _isLightTheme ? Color.Argb(240, 255, 255, 255) : Color.Argb(110, 255, 255, 255));
-
-            view.Background = glassBody;
+            _glassController.InvalidateGlass();
         }
 
         private void ApplyLiquidGlassField(View view, float radiusDp)
@@ -790,9 +746,9 @@ namespace Wave
                 GradientDrawable.Orientation.TopBottom,
                 _isLightTheme
                     ? new[] { Color.Argb(172, 255, 255, 255).ToArgb(), Color.Argb(142, 235, 241, 255).ToArgb() }
-                    : new[] { Color.Argb(150, 28, 33, 50).ToArgb(), Color.Argb(132, 14, 17, 28).ToArgb() });
+                    : new[] { Color.Argb(115, 36, 42, 64).ToArgb(), Color.Argb(95, 18, 22, 36).ToArgb() });
             body.SetCornerRadius(r);
-            body.SetStroke(strokePx, _isLightTheme ? Color.Argb(205, 255, 255, 255) : Color.Argb(78, 255, 255, 255));
+            body.SetStroke(strokePx, _isLightTheme ? Color.Argb(205, 255, 255, 255) : Color.Argb(86, 255, 255, 255));
             view.Background = body;
         }
 
@@ -816,8 +772,8 @@ namespace Wave
                 }
                 else
                 {
-                    fillColors = new[] { Color.Argb(185, 255, 255, 255).ToArgb(), Color.Argb(148, 230, 238, 252).ToArgb() };
-                    strokeColor = Color.Argb(210, 255, 255, 255);
+                    fillColors = new[] { Color.Argb(170, 255, 255, 255).ToArgb(), Color.Argb(130, 230, 238, 252).ToArgb() };
+                    strokeColor = Color.Argb(215, 255, 255, 255);
                     textColor = Color.Rgb(20, 24, 38);
                 }
             }
@@ -831,8 +787,8 @@ namespace Wave
                 }
                 else
                 {
-                    fillColors = new[] { Color.Argb(128, 56, 62, 86).ToArgb(), Color.Argb(100, 28, 33, 48).ToArgb() };
-                    strokeColor = Color.Argb(90, 255, 255, 255);
+                    fillColors = new[] { Color.Argb(108, 255, 255, 255).ToArgb(), Color.Argb(52, 255, 255, 255).ToArgb() };
+                    strokeColor = Color.Argb(115, 255, 255, 255);
                     textColor = Color.Rgb(245, 247, 255);
                 }
             }
@@ -1095,11 +1051,24 @@ namespace Wave
                 .SetInterpolator(new DecelerateInterpolator(1.5f))
                 .Start();
 
-            _drawerPanel.Animate()?
-                .TranslationX(0f)
-                .SetDuration(240)
-                .SetInterpolator(new DecelerateInterpolator(1.8f))
-                .Start();
+            var panelAnim = _drawerPanel.Animate();
+            if (panelAnim != null)
+            {
+                panelAnim.TranslationX(0f)
+                    .SetDuration(240)
+                    .SetInterpolator(new DecelerateInterpolator(1.8f));
+                if (OperatingSystem.IsAndroidVersionAtLeast(19))
+                {
+                    _drawerAnimListener ??= new DrawerAnimUpdateListener(_drawerPanel);
+                    panelAnim.SetUpdateListener(_drawerAnimListener);
+                }
+                panelAnim.WithEndAction(new Java.Lang.Runnable(() =>
+                {
+                    _drawerPanel.Invalidate();
+                    _glassController.InvalidateGlass();
+                }));
+                panelAnim.Start();
+            }
 
             _mainContent.Animate()?
                 .ScaleX(0.96f)
@@ -1124,11 +1093,19 @@ namespace Wave
                 .SetInterpolator(new DecelerateInterpolator(1.4f))
                 .Start();
 
-            _drawerPanel.Animate()?
-                .TranslationX(-widthPx)
-                .SetDuration(210)
-                .SetInterpolator(new DecelerateInterpolator(1.6f))
-                .Start();
+            var panelAnim = _drawerPanel.Animate();
+            if (panelAnim != null)
+            {
+                panelAnim.TranslationX(-widthPx)
+                    .SetDuration(210)
+                    .SetInterpolator(new DecelerateInterpolator(1.6f));
+                if (OperatingSystem.IsAndroidVersionAtLeast(19))
+                {
+                    _drawerAnimListener ??= new DrawerAnimUpdateListener(_drawerPanel);
+                    panelAnim.SetUpdateListener(_drawerAnimListener);
+                }
+                panelAnim.Start();
+            }
 
             _mainContent.Animate()?
                 .ScaleX(1f)
@@ -1168,7 +1145,7 @@ namespace Wave
             SyncScrollPadding();
             _trackAdapter.SetUiActive(_isResumed);
             UpdateProgressLoopState();
-            _listTracks.Post(UpdateSearchOverlayOpacity);
+            _rootFrame.Post(() => _glassController.InvalidateGlass());
 
             if (animate && wasHidden)
             {
@@ -1187,7 +1164,7 @@ namespace Wave
             SyncScrollPadding();
             _trackAdapter.SetUiActive(false);
             StopProgressLoop();
-            UpdateSearchOverlayOpacity();
+            _rootFrame.Post(() => _glassController.InvalidateGlass());
 
             if (animate && wasHidden)
             {
@@ -1396,7 +1373,7 @@ namespace Wave
             _trackAdapter.SetPlaybackState(_service?.CurrentTrackId ?? "", _service?.IsPlaying ?? false, notify: false);
             _trackAdapter.NotifyDataSetChanged();
             _service?.SetPlaylist(_visibleTracks, _activeServerUrl);
-            _listTracks.Post(UpdateSearchOverlayOpacity);
+            _rootFrame.Post(() => _glassController.InvalidateGlass());
 
             if (_tabPlayer.Visibility == ViewStates.Visible)
             {
@@ -1530,6 +1507,17 @@ namespace Wave
             CancelQueryDebounce();
             CancelArtistDebounce();
             UnbindWifi();
+
+            _drawerAnimListener?.Dispose();
+            _drawerAnimListener = null;
+
+            _glassController?.Dispose();
+            _headerGlass?.Dispose();
+            _playerGlass?.Dispose();
+            _queryGlass?.Dispose();
+            _searchBtnGlass?.Dispose();
+            _drawerGlass?.Dispose();
+            _settingsStatusGlass?.Dispose();
 
             if (_service != null)
             {
