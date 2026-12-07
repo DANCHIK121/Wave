@@ -21,7 +21,7 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
-    <service android:exported="false" android:foregroundServiceType="mediaPlayback" android:name="crc6490d40a648f97dcb7.WavePlaybackService" />
+    <service android:exported="false" android:foregroundServiceType="mediaPlayback" android:name="crc64ab839d45c90b5243.WavePlaybackService" />
     <provider android:name="mono.MonoRuntimeProvider" android:exported="false" android:initOrder="1999999999" android:authorities="com.companyname.Wave.mono.MonoRuntimeProvider.__mono_init__" />
   </application>
 </manifest>

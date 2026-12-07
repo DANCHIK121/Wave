@@ -1,12 +1,11 @@
-﻿using Android.App;
-using Android.Content;
+﻿using Android.OS;
 using Android.Media;
+using Android.Content;
 using Android.Media.Session;
-using Android.OS;
-using System;
-using System.Collections.Generic;
 
-namespace Wave
+using Wave.GeneralStructedClasses;
+
+namespace Wave.Code.WaveService
 {
     public sealed class WaveServiceBinder : Binder
     {

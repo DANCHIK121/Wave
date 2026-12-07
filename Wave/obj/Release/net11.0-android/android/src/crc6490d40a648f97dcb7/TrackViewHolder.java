@@ -22,11 +22,11 @@ public class TrackViewHolder
 		}
 	}
 
-	public TrackViewHolder (crc6490d40a648f97dcb7.MiniSoundWaveView p0, android.widget.TextView p1, android.widget.TextView p2)
+	public TrackViewHolder (crc64fe227da975346f16.MiniSoundWaveView p0, android.widget.TextView p1, android.widget.TextView p2)
 	{
 		super ();
 		if (getClass () == TrackViewHolder.class) {
-			mono.android.TypeManager.Activate ("Wave.TrackViewHolder, Wave", "Wave.MiniSoundWaveView, Wave:Android.Widget.TextView, Mono.Android:Android.Widget.TextView, Mono.Android", this, new java.lang.Object[] { p0, p1, p2 });
+			mono.android.TypeManager.Activate ("Wave.TrackViewHolder, Wave", "Wave.Code.MiniSoundWaveView, Wave:Android.Widget.TextView, Mono.Android:Android.Widget.TextView, Mono.Android", this, new java.lang.Object[] { p0, p1, p2 });
 		}
 	}
 
