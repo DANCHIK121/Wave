@@ -4,7 +4,8 @@ package crc6490d40a648f97dcb7;
 public class WavePlaybackService
 	extends android.app.Service
 	implements
-		mono.android.IGCUserPeer
+		mono.android.IGCUserPeer,
+		android.media.AudioManager.OnAudioFocusChangeListener
 {
 /** @hide */
 	public static final String __md_methods;
@@ -15,6 +16,7 @@ public class WavePlaybackService
 			"n_onStartCommand:(Landroid/content/Intent;II)I:GetOnStartCommand_Landroid_content_Intent_IIHandler\n" +
 			"n_onTaskRemoved:(Landroid/content/Intent;)V:GetOnTaskRemoved_Landroid_content_Intent_Handler\n" +
 			"n_onDestroy:()V:GetOnDestroyHandler\n" +
+			"n_onAudioFocusChange:(I)V:GetOnAudioFocusChange_IHandler:Android.Media.AudioManager+IOnAudioFocusChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null\n" +
 			"";
 		mono.android.Runtime.register ("Wave.WavePlaybackService, Wave", WavePlaybackService.class, __md_methods);
 	}
@@ -61,6 +63,13 @@ public class WavePlaybackService
 	}
 
 	private native void n_onDestroy ();
+
+	public void onAudioFocusChange (int p0)
+	{
+		n_onAudioFocusChange (p0);
+	}
+
+	private native void n_onAudioFocusChange (int p0);
 
 	private java.util.ArrayList refList;
 	public void monodroidAddReference (java.lang.Object obj)

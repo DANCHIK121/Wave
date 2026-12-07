@@ -3,7 +3,7 @@
     android:id="@+id/rootFrame"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#090B12">
+    android:background="@null">
 
 	<!-- Основной экран (треки скроллятся под стеклянными капсулами) -->
 	<FrameLayout
@@ -365,19 +365,6 @@
                     android:textColor="#FFFFFF"
                     android:singleLine="true"
                     android:ellipsize="end" />
-
-				<Button
-                    android:id="@+id/btnRefresh"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:minWidth="0dp"
-                    android:paddingLeft="14dp"
-                    android:paddingRight="14dp"
-                    android:text="Обновить"
-                    android:textAllCaps="false"
-                    android:textStyle="bold"
-                    android:textSize="12sp"
-                    android:textColor="#11131A" />
 			</LinearLayout>
 
 			<LinearLayout
@@ -420,19 +407,6 @@
                         android:textStyle="bold"
                         android:textColor="#11131A" />
 				</LinearLayout>
-
-				<TextView
-                    android:id="@+id/txtStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:paddingTop="5dp"
-                    android:paddingBottom="5dp"
-                    android:text="Откройте меню (☰) и укажите адрес сервера"
-                    android:textSize="12sp"
-                    android:textColor="#D4D8E8" />
 			</LinearLayout>
 		</LinearLayout>
 	</FrameLayout>

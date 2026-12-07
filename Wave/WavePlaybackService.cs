@@ -27,10 +27,24 @@ namespace Wave
         public override void OnStop() => _service.StopPlaybackAndService();
     }
 
+    internal sealed class NoisyAudioReceiver : BroadcastReceiver
+    {
+        private readonly Action _onNoisy;
+        public NoisyAudioReceiver(Action onNoisy) => _onNoisy = onNoisy;
+
+        public override void OnReceive(Context? context, Intent? intent)
+        {
+            if (intent?.Action == AudioManager.ActionAudioBecomingNoisy)
+            {
+                _onNoisy();
+            }
+        }
+    }
+
     [Service(
         Exported = false,
         ForegroundServiceType = Android.Content.PM.ForegroundService.TypeMediaPlayback)]
-    public class WavePlaybackService : Service
+    public class WavePlaybackService : Service, AudioManager.IOnAudioFocusChangeListener
     {
         public const string ActionPrev = "wave.action.PREV";
         public const string ActionPlayPause = "wave.action.PLAY_PAUSE";
@@ -39,21 +53,55 @@ namespace Wave
 
         private const string ChannelId = "wave_media_playback";
         private const int NotificationId = 4101;
+        private const int IdleReleaseDelayMs = 60_000;
+        private const int BufferingTimeoutMs = 25_000;
 
         private readonly List<StreamTrack> _playlist = new();
         private readonly Random _rng = new();
         private WaveServiceBinder? _binder;
         private MediaPlayer? _player;
         private MediaSession? _mediaSession;
+        private Handler? _serviceHandler;
+        private AudioManager? _audioManager;
+#pragma warning disable CA1416
+        private AudioFocusRequestClass? _focusRequest;
+#pragma warning restore CA1416
+        private NoisyAudioReceiver? _noisyReceiver;
+        private bool _noisyRegistered;
+        private bool _hasAudioFocus;
+        private bool _pausedByFocusLoss;
+
+        private NotificationManager? _nm;
+        private PendingIntent? _openPi;
+        private PendingIntent? _prevPi;
+        private PendingIntent? _playPausePi;
+        private PendingIntent? _nextPi;
+        private PendingIntent? _stopPi;
+        private Notification.Action? _prevAction;
+        private Notification.Action? _nextAction;
+        private Notification.Action? _playAction;
+        private Notification.Action? _pauseAction;
+        private Notification.MediaStyle? _mediaStyle;
+
+        private Action? _idleReleaseRunnable;
+        private Action? _bufferingTimeoutRunnable;
 
         private string _serverUrl = "";
+        private string _boundWifiHost = "";
         private string _currentTrackId = "";
         private int _currentIndex = -1;
+        private int _savedPositionMs;
+        private int _lastDurationMs;
         private bool _isPrepared;
         private bool _isBuffering;
         private bool _isShuffle;
         private RepeatMode _repeatMode = RepeatMode.Off;
         private string _lastError = "";
+
+        private string _lastNotifTrackId = "";
+        private bool _lastNotifPlaying;
+        private bool _lastNotifBuffering;
+        private bool _notifInitialized;
 
         public event Action? StateChanged;
 
@@ -64,15 +112,22 @@ namespace Wave
         public bool IsPlaying => _player != null && _isPrepared && _player.IsPlaying;
         public bool IsPrepared => _isPrepared;
         public bool IsBuffering => _isBuffering;
-        public int PositionMs => _player != null && _isPrepared ? _player.CurrentPosition : 0;
-        public int DurationMs => _player != null && _isPrepared ? Math.Max(_player.Duration, 0) : 0;
+        public int PositionMs => _player != null && _isPrepared ? _player.CurrentPosition : _savedPositionMs;
+        public int DurationMs => _player != null && _isPrepared ? Math.Max(_player.Duration, 0) : _lastDurationMs;
         public string LastError => _lastError;
 
         public override void OnCreate()
         {
             base.OnCreate();
             _binder = new WaveServiceBinder(this);
+            _serviceHandler = new Handler(Looper.MainLooper!);
+            _audioManager = GetSystemService(AudioService) as AudioManager;
+            _nm = GetSystemService(NotificationService) as NotificationManager;
+
+            _noisyReceiver = new NoisyAudioReceiver(PausePlayback);
+            RegisterNoisyReceiver();
             EnsureChannelAndSession();
+            InitNotificationCache();
         }
 
         public override IBinder? OnBind(Intent? intent) => _binder;
@@ -95,7 +150,12 @@ namespace Wave
                     break;
                 case ActionStop:
                     StopPlaybackAndService();
-                    break;
+                    return StartCommandResult.NotSticky;
+            }
+
+            if (!IsPlaying && !_isBuffering && intent?.Action == null)
+            {
+                DetachForeground();
             }
 
             return StartCommandResult.Sticky;
@@ -103,7 +163,6 @@ namespace Wave
 
         public override void OnTaskRemoved(Intent? rootIntent)
         {
-            // Если музыка не играет и приложение закрыли из недавних — останавливаем службу
             if (!IsPlaying && !_isBuffering)
             {
                 StopPlaybackAndService();
@@ -130,19 +189,35 @@ namespace Wave
             _repeatMode = repeatMode;
         }
 
-        public void PlayAt(int index)
+        public void PlayAt(int index, int startPositionMs = 0)
         {
             if (index < 0 || index >= _playlist.Count) return;
 
+            CancelIdleReleaseTimer();
+            CancelBufferingTimeout();
             EnsureChannelAndSession();
+
+            _pausedByFocusLoss = false;
             _currentIndex = index;
             var track = _playlist[index];
             _currentTrackId = track.Id;
+            _savedPositionMs = Math.Max(0, startPositionMs);
+            if (startPositionMs == 0) _lastDurationMs = 0;
             _isPrepared = false;
             _isBuffering = true;
             _lastError = "";
 
             ReleasePlayer();
+            if (!RequestAudioFocus())
+            {
+                _isBuffering = false;
+                _lastError = "Аудиофокус занят другим приложением";
+                DetachForeground();
+                UpdateMediaSessionAndNotification(forceNotify: true);
+                NotifyUiChanged();
+                return;
+            }
+
             BindWifiIfNeeded(_serverUrl);
 
             _player = new MediaPlayer();
@@ -154,10 +229,22 @@ namespace Wave
 
             _player.Prepared += (_, _) =>
             {
+                CancelBufferingTimeout();
                 _isPrepared = true;
                 _isBuffering = false;
+                _lastDurationMs = Math.Max(_player.Duration, 0);
+
+                if (startPositionMs > 0 && _lastDurationMs > 500)
+                {
+                    int clamped = Math.Clamp(startPositionMs, 0, _lastDurationMs - 500);
+                    _player.SeekTo(clamped);
+                }
+                _savedPositionMs = 0;
+
+                _player.SetVolume(1f, 1f);
                 _player.Start();
-                UpdateMediaSessionAndNotification();
+                PromoteForeground();
+                UpdateMediaSessionAndNotification(forceNotify: true);
                 NotifyUiChanged();
             };
 
@@ -168,11 +255,15 @@ namespace Wave
 
             _player.Error += (_, e) =>
             {
+                CancelBufferingTimeout();
                 _isPrepared = false;
                 _isBuffering = false;
                 _lastError = $"Ошибка воспроизведения (код {e.What})";
                 e.Handled = true;
-                UpdateMediaSessionAndNotification();
+                ReleasePlayer();
+                AbandonAudioFocus();
+                DetachForeground();
+                UpdateMediaSessionAndNotification(forceNotify: true);
                 NotifyUiChanged();
             };
 
@@ -180,15 +271,20 @@ namespace Wave
             {
                 _player.SetDataSource(track.StreamUrl);
                 _player.PrepareAsync();
+                ScheduleBufferingTimeout();
             }
             catch (Exception ex)
             {
+                CancelBufferingTimeout();
                 _isBuffering = false;
                 _lastError = $"Не удалось запустить поток: {ex.Message}";
+                ReleasePlayer();
+                AbandonAudioFocus();
+                DetachForeground();
             }
 
-            UpdateMediaSessionAndNotification();
-            PromoteForeground();
+            UpdateMediaSessionAndNotification(forceNotify: true);
+            if (_isBuffering) PromoteForeground();
             NotifyUiChanged();
         }
 
@@ -196,7 +292,7 @@ namespace Wave
         {
             if (_player == null)
             {
-                if (_playlist.Count > 0) PlayAt(_currentIndex >= 0 ? _currentIndex : 0);
+                ResumeOrPlayFirst();
                 return;
             }
             if (!_isPrepared) return;
@@ -207,18 +303,27 @@ namespace Wave
 
         public void ResumeOrPlayFirst()
         {
+            CancelIdleReleaseTimer();
+            _pausedByFocusLoss = false;
+
             if (_player == null)
             {
-                if (_playlist.Count > 0) PlayAt(_currentIndex >= 0 ? _currentIndex : 0);
+                if (_playlist.Count > 0)
+                {
+                    int targetIdx = _currentIndex >= 0 ? _currentIndex : 0;
+                    PlayAt(targetIdx, _savedPositionMs);
+                }
                 return;
             }
             if (!_isPrepared) return;
 
             if (!_player.IsPlaying)
             {
+                if (!RequestAudioFocus()) return;
+                _player.SetVolume(1f, 1f);
                 _player.Start();
                 PromoteForeground();
-                UpdateMediaSessionAndNotification();
+                UpdateMediaSessionAndNotification(forceNotify: true);
                 NotifyUiChanged();
             }
         }
@@ -227,8 +332,12 @@ namespace Wave
         {
             if (_player != null && _isPrepared && _player.IsPlaying)
             {
+                _savedPositionMs = Math.Max(0, _player.CurrentPosition);
+                _lastDurationMs = Math.Max(_player.Duration, 0);
                 _player.Pause();
-                UpdateMediaSessionAndNotification();
+                DetachForeground();
+                ScheduleIdleReleaseTimer();
+                UpdateMediaSessionAndNotification(forceNotify: true);
                 NotifyUiChanged();
             }
         }
@@ -285,17 +394,32 @@ namespace Wave
             if (_player != null && _isPrepared)
             {
                 int clamped = Math.Clamp(ms, 0, Math.Max(_player.Duration, 0));
+                _savedPositionMs = clamped;
                 _player.SeekTo(clamped);
-                UpdateMediaSessionAndNotification();
+                UpdateMediaSessionPlaybackStateOnly();
+                NotifyUiChanged();
+            }
+            else if (_player == null && _currentIndex >= 0)
+            {
+                _savedPositionMs = Math.Clamp(ms, 0, Math.Max(_lastDurationMs, 0));
+                UpdateMediaSessionPlaybackStateOnly();
                 NotifyUiChanged();
             }
         }
 
         public void StopPlaybackAndService()
         {
+            CancelIdleReleaseTimer();
+            CancelBufferingTimeout();
+            _pausedByFocusLoss = false;
             _isPrepared = false;
             _isBuffering = false;
+            _savedPositionMs = 0;
+
             ReleasePlayer();
+            AbandonAudioFocus();
+            UnbindNetwork();
+
             if (_mediaSession != null)
             {
                 _mediaSession.Active = false;
@@ -312,19 +436,175 @@ namespace Wave
 #pragma warning restore CA1422
             }
 
+            _nm?.Cancel(NotificationId);
             StopSelf();
             NotifyUiChanged();
         }
 
+        public void OnAudioFocusChange(AudioFocus focusChange)
+        {
+            switch (focusChange)
+            {
+                case AudioFocus.Loss:
+                    _pausedByFocusLoss = false;
+                    PausePlayback();
+                    AbandonAudioFocus();
+                    break;
+
+                case AudioFocus.LossTransient:
+                    if (IsPlaying)
+                    {
+                        _pausedByFocusLoss = true;
+                        PausePlayback();
+                    }
+                    break;
+
+                case AudioFocus.LossTransientCanDuck:
+                    if (IsPlaying)
+                    {
+                        _player?.SetVolume(0.25f, 0.25f);
+                    }
+                    break;
+
+                case AudioFocus.Gain:
+                    _player?.SetVolume(1f, 1f);
+                    if (_pausedByFocusLoss)
+                    {
+                        _pausedByFocusLoss = false;
+                        ResumeOrPlayFirst();
+                    }
+                    break;
+            }
+        }
+
         private void StopAfterEnd()
         {
+            CancelIdleReleaseTimer();
+            CancelBufferingTimeout();
             _isBuffering = false;
-            if (_player != null && _isPrepared)
-            {
-                _player.SeekTo(0);
-            }
-            UpdateMediaSessionAndNotification();
+            _isPrepared = false;
+            _savedPositionMs = 0;
+
+            ReleasePlayer();
+            AbandonAudioFocus();
+            DetachForeground();
+            UpdateMediaSessionAndNotification(forceNotify: true);
             NotifyUiChanged();
+        }
+
+        private void ScheduleIdleReleaseTimer()
+        {
+            CancelIdleReleaseTimer();
+            if (_serviceHandler == null) return;
+
+            _idleReleaseRunnable = () =>
+            {
+                if (_player != null && !IsPlaying && !_isBuffering)
+                {
+                    if (_isPrepared)
+                    {
+                        _savedPositionMs = Math.Max(0, _player.CurrentPosition);
+                        _lastDurationMs = Math.Max(_player.Duration, 0);
+                    }
+                    _isPrepared = false;
+                    ReleasePlayer();
+                    AbandonAudioFocus();
+                    DetachForeground();
+                }
+            };
+            _serviceHandler.PostDelayed(_idleReleaseRunnable, IdleReleaseDelayMs);
+        }
+
+        private void CancelIdleReleaseTimer()
+        {
+            if (_idleReleaseRunnable != null)
+            {
+                _serviceHandler?.RemoveCallbacks(_idleReleaseRunnable);
+                _idleReleaseRunnable = null;
+            }
+        }
+
+        private void ScheduleBufferingTimeout()
+        {
+            CancelBufferingTimeout();
+            if (_serviceHandler == null) return;
+
+            _bufferingTimeoutRunnable = () =>
+            {
+                if (_isBuffering && !_isPrepared)
+                {
+                    _isBuffering = false;
+                    _lastError = "Тайм-аут буферизации потока";
+                    ReleasePlayer();
+                    AbandonAudioFocus();
+                    DetachForeground();
+                    UpdateMediaSessionAndNotification(forceNotify: true);
+                    NotifyUiChanged();
+                }
+            };
+            _serviceHandler.PostDelayed(_bufferingTimeoutRunnable, BufferingTimeoutMs);
+        }
+
+        private void CancelBufferingTimeout()
+        {
+            if (_bufferingTimeoutRunnable != null)
+            {
+                _serviceHandler?.RemoveCallbacks(_bufferingTimeoutRunnable);
+                _bufferingTimeoutRunnable = null;
+            }
+        }
+
+        private bool RequestAudioFocus()
+        {
+            if (_audioManager == null) return true;
+            if (_hasAudioFocus) return true;
+
+            AudioFocusRequest result;
+            if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
+            {
+#pragma warning disable CA1416
+                _focusRequest ??= new AudioFocusRequestClass.Builder(AudioFocus.Gain)
+                    .SetAudioAttributes(new AudioAttributes.Builder()
+                        .SetUsage(AudioUsageKind.Media)!
+                        .SetContentType(AudioContentType.Music)!
+                        .Build()!)!
+                    .SetOnAudioFocusChangeListener(this)!
+                    .Build();
+
+                result = _audioManager.RequestAudioFocus(_focusRequest!);
+#pragma warning restore CA1416
+            }
+            else
+            {
+#pragma warning disable CS0618, CA1422
+                result = _audioManager.RequestAudioFocus(this, Android.Media.Stream.Music, AudioFocus.Gain);
+#pragma warning restore CS0618, CA1422
+            }
+
+            _hasAudioFocus = result == AudioFocusRequest.Granted;
+            return _hasAudioFocus;
+        }
+
+        private void AbandonAudioFocus()
+        {
+            if (_audioManager == null || !_hasAudioFocus) return;
+            try
+            {
+                if (Build.VERSION.SdkInt >= BuildVersionCodes.O && _focusRequest != null)
+                {
+#pragma warning disable CA1416
+                    _audioManager.AbandonAudioFocusRequest(_focusRequest);
+#pragma warning restore CA1416
+                }
+                else
+                {
+#pragma warning disable CS0618, CA1422
+                    _audioManager.AbandonAudioFocus(this);
+#pragma warning restore CS0618, CA1422
+                }
+            }
+            catch { }
+            _hasAudioFocus = false;
         }
 
         private int PickRandomIndex(int excludeIndex)
@@ -342,16 +622,16 @@ namespace Wave
         {
             if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
             {
-                var nm = GetSystemService(NotificationService) as NotificationManager;
 #pragma warning disable CA1416
-                if (nm?.GetNotificationChannel(ChannelId) == null)
+                if (_nm?.GetNotificationChannel(ChannelId) == null)
                 {
                     var channel = new NotificationChannel(ChannelId, "Воспроизведение Wave", NotificationImportance.Low)
                     {
                         Description = "Управление плеером в шторке и Magic Capsule",
                         LockscreenVisibility = NotificationVisibility.Public
                     };
-                    nm?.CreateNotificationChannel(channel);
+                    channel.SetShowBadge(false);
+                    _nm?.CreateNotificationChannel(channel);
 #pragma warning restore CA1416
                 }
             }
@@ -365,6 +645,45 @@ namespace Wave
 #pragma warning restore CS0618
                 _mediaSession.Active = true;
             }
+        }
+
+        private void InitNotificationCache()
+        {
+            var openIntent = new Intent(this, typeof(MainActivity));
+            openIntent.AddFlags(ActivityFlags.SingleTop | ActivityFlags.ClearTop);
+            _openPi = PendingIntent.GetActivity(this, 0, openIntent, GetImmutableFlags());
+
+            _prevPi = CreateServicePendingIntent(ActionPrev, 1);
+            _playPausePi = CreateServicePendingIntent(ActionPlayPause, 2);
+            _nextPi = CreateServicePendingIntent(ActionNext, 3);
+            _stopPi = CreateServicePendingIntent(ActionStop, 4);
+
+            _prevAction = new Notification.Action.Builder(
+                Android.Graphics.Drawables.Icon.CreateWithResource(this, Android.Resource.Drawable.IcMediaPrevious),
+                "Назад",
+                _prevPi).Build()!;
+
+            _playAction = new Notification.Action.Builder(
+                Android.Graphics.Drawables.Icon.CreateWithResource(this, Android.Resource.Drawable.IcMediaPlay),
+                "Играть",
+                _playPausePi).Build()!;
+
+            _pauseAction = new Notification.Action.Builder(
+                Android.Graphics.Drawables.Icon.CreateWithResource(this, Android.Resource.Drawable.IcMediaPause),
+                "Пауза",
+                _playPausePi).Build()!;
+
+            _nextAction = new Notification.Action.Builder(
+                Android.Graphics.Drawables.Icon.CreateWithResource(this, Android.Resource.Drawable.IcMediaNext),
+                "Далее",
+                _nextPi).Build()!;
+
+            _mediaStyle = new Notification.MediaStyle();
+            if (_mediaSession != null)
+            {
+                _mediaStyle.SetMediaSession(_mediaSession.SessionToken);
+            }
+            _mediaStyle.SetShowActionsInCompactView(0, 1, 2);
         }
 
         private void PromoteForeground()
@@ -382,13 +701,51 @@ namespace Wave
             }
         }
 
-        private void UpdateMediaSessionAndNotification()
+        private void DetachForeground()
+        {
+            if (Build.VERSION.SdkInt >= BuildVersionCodes.N)
+            {
+                StopForeground(StopForegroundFlags.Detach);
+            }
+            else
+            {
+#pragma warning disable CA1422
+                StopForeground(false);
+#pragma warning restore CA1422
+            }
+        }
+
+        private void UpdateMediaSessionPlaybackStateOnly()
+        {
+            if (_mediaSession == null) return;
+
+            PlaybackStateCode stateCode = _isBuffering
+                ? PlaybackStateCode.Buffering
+                : (IsPlaying ? PlaybackStateCode.Playing : PlaybackStateCode.Paused);
+
+            const long actions =
+                PlaybackState.ActionPlay |
+                PlaybackState.ActionPause |
+                PlaybackState.ActionPlayPause |
+                PlaybackState.ActionSkipToNext |
+                PlaybackState.ActionSkipToPrevious |
+                PlaybackState.ActionSeekTo |
+                PlaybackState.ActionStop;
+
+            var state = new PlaybackState.Builder()
+                .SetActions(actions)!
+                .SetState(stateCode, PositionMs, IsPlaying ? 1.0f : 0.0f)!
+                .Build();
+
+            _mediaSession.SetPlaybackState(state);
+        }
+
+        private void UpdateMediaSessionAndNotification(bool forceNotify = false)
         {
             if (_mediaSession == null) return;
 
             var track = CurrentTrack;
             long durMs = DurationMs;
-            long posMs = PositionMs;
 
             if (track != null)
             {
@@ -401,73 +758,30 @@ namespace Wave
                 _mediaSession.SetMetadata(meta);
             }
 
-            PlaybackStateCode stateCode = _isBuffering
-                ? PlaybackStateCode.Buffering
-                : (IsPlaying ? PlaybackStateCode.Playing : PlaybackStateCode.Paused);
-
-            long actions =
-                PlaybackState.ActionPlay |
-                PlaybackState.ActionPause |
-                PlaybackState.ActionPlayPause |
-                PlaybackState.ActionSkipToNext |
-                PlaybackState.ActionSkipToPrevious |
-                PlaybackState.ActionSeekTo |
-                PlaybackState.ActionStop;
-
-            var state = new PlaybackState.Builder()
-                .SetActions(actions)!
-                .SetState(stateCode, posMs, IsPlaying ? 1.0f : 0.0f)!
-                .Build();
-
-            _mediaSession.SetPlaybackState(state);
+            UpdateMediaSessionPlaybackStateOnly();
             _mediaSession.Active = true;
 
-            var nm = GetSystemService(NotificationService) as NotificationManager;
-            nm?.Notify(NotificationId, BuildNotification());
+            bool playing = IsPlaying;
+            string tid = _currentTrackId;
+            if (forceNotify || !_notifInitialized || _lastNotifTrackId != tid || _lastNotifPlaying != playing || _lastNotifBuffering != _isBuffering)
+            {
+                _notifInitialized = true;
+                _lastNotifTrackId = tid;
+                _lastNotifPlaying = playing;
+                _lastNotifBuffering = _isBuffering;
+                _nm?.Notify(NotificationId, BuildNotification());
+            }
         }
 
         private Notification BuildNotification()
         {
-            var openIntent = new Intent(this, typeof(MainActivity));
-            openIntent.AddFlags(ActivityFlags.SingleTop | ActivityFlags.ClearTop);
-            var openPi = PendingIntent.GetActivity(this, 0, openIntent, GetImmutableFlags());
-
-            var prevPi = CreateServicePendingIntent(ActionPrev, 1);
-            var playPausePi = CreateServicePendingIntent(ActionPlayPause, 2);
-            var nextPi = CreateServicePendingIntent(ActionNext, 3);
-
-            int playPauseIcon = IsPlaying
-                ? Android.Resource.Drawable.IcMediaPause
-                : Android.Resource.Drawable.IcMediaPlay;
-            string playPauseLabel = IsPlaying ? "Пауза" : "Играть";
-
-            var prevAction = new Notification.Action.Builder(
-                Android.Graphics.Drawables.Icon.CreateWithResource(this, Android.Resource.Drawable.IcMediaPrevious),
-                "Назад",
-                prevPi).Build()!;
-
-            var playAction = new Notification.Action.Builder(
-                Android.Graphics.Drawables.Icon.CreateWithResource(this, playPauseIcon),
-                playPauseLabel,
-                playPausePi).Build()!;
-
-            var nextAction = new Notification.Action.Builder(
-                Android.Graphics.Drawables.Icon.CreateWithResource(this, Android.Resource.Drawable.IcMediaNext),
-                "Далее",
-                nextPi).Build()!;
-
-            var style = new Notification.MediaStyle();
-            if (_mediaSession != null)
-            {
-                style.SetMediaSession(_mediaSession.SessionToken);
-            }
-            style.SetShowActionsInCompactView(0, 1, 2);
-
             var track = CurrentTrack;
             string title = track?.Title ?? "Wave";
             string artist = _isBuffering
                 ? $"Загрузка: {track?.Artist ?? "сервер"}"
                 : (track?.Artist ?? "Готов к воспроизведению");
+
+            bool ongoing = IsPlaying || _isBuffering;
 
 #pragma warning disable CA1416, CA1422
             Notification.Builder builder = Build.VERSION.SdkInt >= BuildVersionCodes.O
@@ -475,26 +789,38 @@ namespace Wave
                 : new Notification.Builder(this);
 #pragma warning restore CA1416, CA1422
 
-            return builder
+            builder
                 .SetSmallIcon(Android.Resource.Drawable.IcMediaPlay)
                 .SetContentTitle(title)
                 .SetContentText(artist)
-                .SetContentIntent(openPi)
+                .SetContentIntent(_openPi)
                 .SetVisibility(NotificationVisibility.Public)
                 .SetCategory(Notification.CategoryTransport)
                 .SetOnlyAlertOnce(true)
-                .SetOngoing(IsPlaying || _isBuffering)
-                .AddAction(prevAction)
-                .AddAction(playAction)
-                .AddAction(nextAction)
-                .SetStyle(style)
-                .Build()!;
+                .SetOngoing(ongoing)
+                .AddAction(_prevAction!)
+                .AddAction(IsPlaying ? _pauseAction! : _playAction!)
+                .AddAction(_nextAction!)
+                .SetStyle(_mediaStyle);
+
+            if (!ongoing && _stopPi != null)
+            {
+                builder.SetDeleteIntent(_stopPi);
+            }
+
+            return builder.Build()!;
         }
 
         private PendingIntent CreateServicePendingIntent(string action, int requestCode)
         {
             var intent = new Intent(this, typeof(WavePlaybackService));
             intent.SetAction(action);
+            if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
+            {
+#pragma warning disable CA1416
+                return PendingIntent.GetForegroundService(this, requestCode, intent, GetImmutableFlags())!;
+#pragma warning restore CA1416
+            }
             return PendingIntent.GetService(this, requestCode, intent, GetImmutableFlags())!;
         }
 
@@ -507,15 +833,26 @@ namespace Wave
 
         private void BindWifiIfNeeded(string baseUrl)
         {
-            if (string.IsNullOrWhiteSpace(baseUrl)) return;
-            if (!System.Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri)) return;
-            string host = uri.Host;
-            if (!host.StartsWith("192.168.", StringComparison.Ordinal) &&
-                !host.StartsWith("10.", StringComparison.Ordinal) &&
-                !host.StartsWith("172.", StringComparison.Ordinal))
+            if (!OperatingSystem.IsAndroidVersionAtLeast(23)) return;
+            if (string.IsNullOrWhiteSpace(baseUrl) || !System.Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri))
             {
+                UnbindNetwork();
                 return;
             }
+
+            string host = uri.Host;
+            bool isLan = host.StartsWith("192.168.", StringComparison.Ordinal) ||
+                         host.StartsWith("10.", StringComparison.Ordinal) ||
+                         host.StartsWith("172.", StringComparison.Ordinal) ||
+                         host.EndsWith(".local", StringComparison.OrdinalIgnoreCase);
+
+            if (!isLan)
+            {
+                UnbindNetwork();
+                return;
+            }
+
+            if (string.Equals(_boundWifiHost, host, StringComparison.OrdinalIgnoreCase)) return;
 
             try
             {
@@ -531,6 +868,7 @@ namespace Wave
                     if (caps != null && caps.HasTransport(Android.Net.TransportType.Wifi))
                     {
                         cm.BindProcessToNetwork(net);
+                        _boundWifiHost = host;
                         break;
                     }
                 }
@@ -538,10 +876,42 @@ namespace Wave
             catch { }
         }
 
-        private void NotifyUiChanged()
+        private void UnbindNetwork()
         {
-            StateChanged?.Invoke();
+            if (string.IsNullOrEmpty(_boundWifiHost) || !OperatingSystem.IsAndroidVersionAtLeast(23)) return;
+            try
+            {
+                if (GetSystemService(ConnectivityService) is Android.Net.ConnectivityManager cm)
+                {
+                    cm.BindProcessToNetwork(null);
+                }
+            }
+            catch { }
+            _boundWifiHost = "";
         }
+
+        private void RegisterNoisyReceiver()
+        {
+            if (_noisyRegistered || _noisyReceiver == null) return;
+            try
+            {
+                var filter = new IntentFilter(AudioManager.ActionAudioBecomingNoisy);
+                if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu)
+                {
+#pragma warning disable CA1416
+                    RegisterReceiver(_noisyReceiver, filter, ReceiverFlags.NotExported);
+#pragma warning restore CA1416
+                }
+                else
+                {
+                    RegisterReceiver(_noisyReceiver, filter);
+                }
+                _noisyRegistered = true;
+            }
+            catch { }
+        }
+
+        private void NotifyUiChanged() => StateChanged?.Invoke();
 
         private void ReleasePlayer()
         {
@@ -561,7 +931,18 @@ namespace Wave
 
         public override void OnDestroy()
         {
+            CancelIdleReleaseTimer();
+            CancelBufferingTimeout();
             ReleasePlayer();
+            AbandonAudioFocus();
+            UnbindNetwork();
+
+            if (_noisyRegistered && _noisyReceiver != null)
+            {
+                try { UnregisterReceiver(_noisyReceiver); } catch { }
+                _noisyRegistered = false;
+            }
+
             if (_mediaSession != null)
             {
                 _mediaSession.Active = false;

@@ -10,6 +10,21 @@
       <methods>
         <method name="onSizeChanged" method="n_onSizeChanged:(IIII)V:GetOnSizeChanged_IIIIHandler" jni_signature="(IIII)V" params="int p0, int p1, int p2, int p3" retval="void" is_dynamically_registered="True" super_call="p0, p1, p2, p3" activate_call="p0, p1, p2, p3" />
         <method name="onDraw" method="n_onDraw:(Landroid/graphics/Canvas;)V:GetOnDraw_Landroid_graphics_Canvas_Handler" jni_signature="(Landroid/graphics/Canvas;)V" params="android.graphics.Canvas p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
+        <method name="onDetachedFromWindow" method="n_onDetachedFromWindow:()V:GetOnDetachedFromWindowHandler" jni_signature="()V" retval="void" is_dynamically_registered="True" />
+      </methods>
+    </type>
+    <type name="MiniSoundWaveView" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.view.View" partial_assembly_qualified_name="Wave.MiniSoundWaveView, Wave">
+      <constructors>
+        <constructor name="MiniSoundWaveView" method="n_.ctor:(Landroid/content/Context;Landroid/util/AttributeSet;II)V:" jni_signature="(Landroid/content/Context;Landroid/util/AttributeSet;II)V" managed_parameters="Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android:System.Int32, System.Private.CoreLib:System.Int32, System.Private.CoreLib" params="android.content.Context p0, android.util.AttributeSet p1, int p2, int p3" retval="void" is_dynamically_registered="True" super_call="p0, p1, p2, p3" activate_call="p0, p1, p2, p3" />
+        <constructor name="MiniSoundWaveView" method="n_.ctor:(Landroid/content/Context;Landroid/util/AttributeSet;I)V:" jni_signature="(Landroid/content/Context;Landroid/util/AttributeSet;I)V" managed_parameters="Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android:System.Int32, System.Private.CoreLib" params="android.content.Context p0, android.util.AttributeSet p1, int p2" retval="void" is_dynamically_registered="True" super_call="p0, p1, p2" activate_call="p0, p1, p2" />
+        <constructor name="MiniSoundWaveView" method="n_.ctor:(Landroid/content/Context;Landroid/util/AttributeSet;)V:" jni_signature="(Landroid/content/Context;Landroid/util/AttributeSet;)V" managed_parameters="Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android" params="android.content.Context p0, android.util.AttributeSet p1" retval="void" is_dynamically_registered="True" super_call="p0, p1" activate_call="p0, p1" />
+        <constructor name="MiniSoundWaveView" method="n_.ctor:(Landroid/content/Context;)V:" jni_signature="(Landroid/content/Context;)V" managed_parameters="Android.Content.Context, Mono.Android" params="android.content.Context p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
+      </constructors>
+      <methods>
+        <method name="onAttachedToWindow" method="n_onAttachedToWindow:()V:GetOnAttachedToWindowHandler" jni_signature="()V" retval="void" is_dynamically_registered="True" />
+        <method name="onDetachedFromWindow" method="n_onDetachedFromWindow:()V:GetOnDetachedFromWindowHandler" jni_signature="()V" retval="void" is_dynamically_registered="True" />
+        <method name="onVisibilityChanged" method="n_onVisibilityChanged:(Landroid/view/View;I)V:GetOnVisibilityChanged_Landroid_view_View_IHandler" jni_signature="(Landroid/view/View;I)V" params="android.view.View p0, int p1" retval="void" is_dynamically_registered="True" super_call="p0, p1" activate_call="p0, p1" />
+        <method name="onDraw" method="n_onDraw:(Landroid/graphics/Canvas;)V:GetOnDraw_Landroid_graphics_Canvas_Handler" jni_signature="(Landroid/graphics/Canvas;)V" params="android.graphics.Canvas p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
       </methods>
     </type>
     <type name="WaveServiceConnection" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="java.lang.Object" partial_assembly_qualified_name="Wave.WaveServiceConnection, Wave">
@@ -26,6 +41,12 @@
         <method name="onNullBinding" method="n_onNullBinding:(Landroid/content/ComponentName;)V:GetOnNullBinding_Landroid_content_ComponentName_Handler:Android.Content.IServiceConnection, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" jni_signature="(Landroid/content/ComponentName;)V" params="android.content.ComponentName p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
       </methods>
     </type>
+    <type name="TrackViewHolder" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="java.lang.Object" partial_assembly_qualified_name="Wave.TrackViewHolder, Wave">
+      <constructors>
+        <constructor name="TrackViewHolder" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
+        <constructor name="TrackViewHolder" method="n_.ctor:(Lcrc6490d40a648f97dcb7/MiniSoundWaveView;Landroid/widget/TextView;Landroid/widget/TextView;)V:" jni_signature="(Lcrc6490d40a648f97dcb7/MiniSoundWaveView;Landroid/widget/TextView;Landroid/widget/TextView;)V" managed_parameters="Wave.MiniSoundWaveView, Wave:Android.Widget.TextView, Mono.Android:Android.Widget.TextView, Mono.Android" params="crc6490d40a648f97dcb7.MiniSoundWaveView p0, android.widget.TextView p1, android.widget.TextView p2" retval="void" is_dynamically_registered="True" super_call="" activate_call="p0, p1, p2" />
+      </constructors>
+    </type>
     <type name="TrackListAdapter" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.widget.BaseAdapter" partial_assembly_qualified_name="Wave.TrackListAdapter, Wave">
       <constructors>
         <constructor name="TrackListAdapter" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
@@ -36,6 +57,12 @@
         <method name="getItemId" method="n_getItemId:(I)J:GetGetItemId_IHandler" jni_signature="(I)J" params="int p0" retval="long" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
         <method name="getView" method="n_getView:(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;:GetGetView_ILandroid_view_View_Landroid_view_ViewGroup_Handler" jni_signature="(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;" params="int p0, android.view.View p1, android.view.ViewGroup p2" retval="android.view.View" is_dynamically_registered="True" super_call="p0, p1, p2" activate_call="p0, p1, p2" />
       </methods>
+    </type>
+    <type name="ArtistViewHolder" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="java.lang.Object" partial_assembly_qualified_name="Wave.ArtistViewHolder, Wave">
+      <constructors>
+        <constructor name="ArtistViewHolder" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
+        <constructor name="ArtistViewHolder" method="n_.ctor:(Landroid/widget/TextView;Landroid/widget/TextView;)V:" jni_signature="(Landroid/widget/TextView;Landroid/widget/TextView;)V" managed_parameters="Android.Widget.TextView, Mono.Android:Android.Widget.TextView, Mono.Android" params="android.widget.TextView p0, android.widget.TextView p1" retval="void" is_dynamically_registered="True" super_call="" activate_call="p0, p1" />
+      </constructors>
     </type>
     <type name="ArtistListAdapter" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.widget.BaseAdapter" partial_assembly_qualified_name="Wave.ArtistListAdapter, Wave">
       <constructors>
@@ -93,7 +120,18 @@
         <method name="onStop" method="n_onStop:()V:GetOnStopHandler" jni_signature="()V" retval="void" is_dynamically_registered="True" />
       </methods>
     </type>
+    <type name="NoisyAudioReceiver" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.content.BroadcastReceiver" partial_assembly_qualified_name="Wave.NoisyAudioReceiver, Wave">
+      <constructors>
+        <constructor name="NoisyAudioReceiver" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
+      </constructors>
+      <methods>
+        <method name="onReceive" method="n_onReceive:(Landroid/content/Context;Landroid/content/Intent;)V:GetOnReceive_Landroid_content_Context_Landroid_content_Intent_Handler" jni_signature="(Landroid/content/Context;Landroid/content/Intent;)V" params="android.content.Context p0, android.content.Intent p1" retval="void" is_dynamically_registered="True" super_call="p0, p1" activate_call="p0, p1" />
+      </methods>
+    </type>
     <type name="WavePlaybackService" package="crc6490d40a648f97dcb7" application_java_class="android.app.Application" mono_runtime_initialization="mono.MonoPackageManager.LoadApplication (context);" extends_type="android.app.Service" partial_assembly_qualified_name="Wave.WavePlaybackService, Wave">
+      <implemented_interfaces>
+        <interface name="android.media.AudioManager.OnAudioFocusChangeListener" />
+      </implemented_interfaces>
       <constructors>
         <constructor name="WavePlaybackService" method="n_.ctor:()V:" jni_signature="()V" managed_parameters="" retval="void" is_dynamically_registered="True" />
       </constructors>
@@ -103,18 +141,23 @@
         <method name="onStartCommand" method="n_onStartCommand:(Landroid/content/Intent;II)I:GetOnStartCommand_Landroid_content_Intent_IIHandler" jni_signature="(Landroid/content/Intent;II)I" params="android.content.Intent p0, int p1, int p2" retval="int" is_dynamically_registered="True" super_call="p0, p1, p2" activate_call="p0, p1, p2" />
         <method name="onTaskRemoved" method="n_onTaskRemoved:(Landroid/content/Intent;)V:GetOnTaskRemoved_Landroid_content_Intent_Handler" jni_signature="(Landroid/content/Intent;)V" params="android.content.Intent p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
         <method name="onDestroy" method="n_onDestroy:()V:GetOnDestroyHandler" jni_signature="()V" retval="void" is_dynamically_registered="True" />
+        <method name="onAudioFocusChange" method="n_onAudioFocusChange:(I)V:GetOnAudioFocusChange_IHandler:Android.Media.AudioManager+IOnAudioFocusChangeListenerInvoker, Mono.Android, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" jni_signature="(I)V" params="int p0" retval="void" is_dynamically_registered="True" super_call="p0" activate_call="p0" />
       </methods>
     </type>
   </jcw-types>
   <acw-types partial-assembly-name="Wave" module-name="Wave.dll">
     <type assembly-qualified-name="Wave.LiquidBackdropView, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.LiquidBackdropView" java-key="crc6490d40a648f97dcb7.LiquidBackdropView" managed-key="Wave.LiquidBackdropView" partial-assembly-qualified-name="Wave.LiquidBackdropView, Wave" />
+    <type assembly-qualified-name="Wave.MiniSoundWaveView, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.MiniSoundWaveView" java-key="crc6490d40a648f97dcb7.MiniSoundWaveView" managed-key="Wave.MiniSoundWaveView" partial-assembly-qualified-name="Wave.MiniSoundWaveView, Wave" />
     <type assembly-qualified-name="Wave.WaveServiceConnection, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.WaveServiceConnection" java-key="crc6490d40a648f97dcb7.WaveServiceConnection" managed-key="Wave.WaveServiceConnection" partial-assembly-qualified-name="Wave.WaveServiceConnection, Wave" />
+    <type assembly-qualified-name="Wave.TrackViewHolder, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.TrackViewHolder" java-key="crc6490d40a648f97dcb7.TrackViewHolder" managed-key="Wave.TrackViewHolder" partial-assembly-qualified-name="Wave.TrackViewHolder, Wave" />
     <type assembly-qualified-name="Wave.TrackListAdapter, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.TrackListAdapter" java-key="crc6490d40a648f97dcb7.TrackListAdapter" managed-key="Wave.TrackListAdapter" partial-assembly-qualified-name="Wave.TrackListAdapter, Wave" />
+    <type assembly-qualified-name="Wave.ArtistViewHolder, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.ArtistViewHolder" java-key="crc6490d40a648f97dcb7.ArtistViewHolder" managed-key="Wave.ArtistViewHolder" partial-assembly-qualified-name="Wave.ArtistViewHolder, Wave" />
     <type assembly-qualified-name="Wave.ArtistListAdapter, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.ArtistListAdapter" java-key="crc6490d40a648f97dcb7.ArtistListAdapter" managed-key="Wave.ArtistListAdapter" partial-assembly-qualified-name="Wave.ArtistListAdapter, Wave" />
     <type assembly-qualified-name="Wave.SystemBarInsetsListener, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.SystemBarInsetsListener" java-key="crc6490d40a648f97dcb7.SystemBarInsetsListener" managed-key="Wave.SystemBarInsetsListener" partial-assembly-qualified-name="Wave.SystemBarInsetsListener, Wave" />
     <type assembly-qualified-name="Wave.MainActivity, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.MainActivity" java-key="crc6490d40a648f97dcb7.MainActivity" managed-key="Wave.MainActivity" partial-assembly-qualified-name="Wave.MainActivity, Wave" />
     <type assembly-qualified-name="Wave.WaveServiceBinder, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.WaveServiceBinder" java-key="crc6490d40a648f97dcb7.WaveServiceBinder" managed-key="Wave.WaveServiceBinder" partial-assembly-qualified-name="Wave.WaveServiceBinder, Wave" />
     <type assembly-qualified-name="Wave.WaveMediaSessionCallback, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.WaveMediaSessionCallback" java-key="crc6490d40a648f97dcb7.WaveMediaSessionCallback" managed-key="Wave.WaveMediaSessionCallback" partial-assembly-qualified-name="Wave.WaveMediaSessionCallback, Wave" />
+    <type assembly-qualified-name="Wave.NoisyAudioReceiver, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.NoisyAudioReceiver" java-key="crc6490d40a648f97dcb7.NoisyAudioReceiver" managed-key="Wave.NoisyAudioReceiver" partial-assembly-qualified-name="Wave.NoisyAudioReceiver, Wave" />
     <type assembly-qualified-name="Wave.WavePlaybackService, Wave, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null" compat-jni-name="wave.WavePlaybackService" java-key="crc6490d40a648f97dcb7.WavePlaybackService" managed-key="Wave.WavePlaybackService" partial-assembly-qualified-name="Wave.WavePlaybackService, Wave" />
   </acw-types>
 </api>

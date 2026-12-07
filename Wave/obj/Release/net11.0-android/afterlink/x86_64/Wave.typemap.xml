@@ -1,15 +1,19 @@
-<api type="release" assembly-name="Wave" mvid="1b1e7beca081421da34634e5f68de516">
-  <module assembly-name="Wave" mvid="1b1e7beca081421da34634e5f68de516" mvid-bytes="7HseG4GgHUKjRjTl9o3lFg==">
+<api type="release" assembly-name="Wave" mvid="2db470c8dcc94890befb266363e5ca23">
+  <module assembly-name="Wave" mvid="2db470c8dcc94890befb266363e5ca23" mvid-bytes="yHC0LcnckEi++yZjY+XKIw==">
     <types-scratch>
       <entry key="crc6490d40a648f97dcb7/LiquidBackdropView" java-name="crc6490d40a648f97dcb7/LiquidBackdropView" managed-type-name="Wave.LiquidBackdropView" token="33554437" />
-      <entry key="crc6490d40a648f97dcb7/WaveServiceConnection" java-name="crc6490d40a648f97dcb7/WaveServiceConnection" managed-type-name="Wave.WaveServiceConnection" token="33554438" />
-      <entry key="crc6490d40a648f97dcb7/TrackListAdapter" java-name="crc6490d40a648f97dcb7/TrackListAdapter" managed-type-name="Wave.TrackListAdapter" token="33554439" />
-      <entry key="crc6490d40a648f97dcb7/ArtistListAdapter" java-name="crc6490d40a648f97dcb7/ArtistListAdapter" managed-type-name="Wave.ArtistListAdapter" token="33554440" />
-      <entry key="crc6490d40a648f97dcb7/SystemBarInsetsListener" java-name="crc6490d40a648f97dcb7/SystemBarInsetsListener" managed-type-name="Wave.SystemBarInsetsListener" token="33554441" />
-      <entry key="crc6490d40a648f97dcb7/MainActivity" java-name="crc6490d40a648f97dcb7/MainActivity" managed-type-name="Wave.MainActivity" token="33554442" />
-      <entry key="crc6490d40a648f97dcb7/WaveServiceBinder" java-name="crc6490d40a648f97dcb7/WaveServiceBinder" managed-type-name="Wave.WaveServiceBinder" token="33554450" />
-      <entry key="crc6490d40a648f97dcb7/WaveMediaSessionCallback" java-name="crc6490d40a648f97dcb7/WaveMediaSessionCallback" managed-type-name="Wave.WaveMediaSessionCallback" token="33554451" />
-      <entry key="crc6490d40a648f97dcb7/WavePlaybackService" java-name="crc6490d40a648f97dcb7/WavePlaybackService" managed-type-name="Wave.WavePlaybackService" token="33554452" />
+      <entry key="crc6490d40a648f97dcb7/MiniSoundWaveView" java-name="crc6490d40a648f97dcb7/MiniSoundWaveView" managed-type-name="Wave.MiniSoundWaveView" token="33554438" />
+      <entry key="crc6490d40a648f97dcb7/WaveServiceConnection" java-name="crc6490d40a648f97dcb7/WaveServiceConnection" managed-type-name="Wave.WaveServiceConnection" token="33554439" />
+      <entry key="crc6490d40a648f97dcb7/TrackViewHolder" java-name="crc6490d40a648f97dcb7/TrackViewHolder" managed-type-name="Wave.TrackViewHolder" token="33554440" />
+      <entry key="crc6490d40a648f97dcb7/TrackListAdapter" java-name="crc6490d40a648f97dcb7/TrackListAdapter" managed-type-name="Wave.TrackListAdapter" token="33554441" />
+      <entry key="crc6490d40a648f97dcb7/ArtistViewHolder" java-name="crc6490d40a648f97dcb7/ArtistViewHolder" managed-type-name="Wave.ArtistViewHolder" token="33554442" />
+      <entry key="crc6490d40a648f97dcb7/ArtistListAdapter" java-name="crc6490d40a648f97dcb7/ArtistListAdapter" managed-type-name="Wave.ArtistListAdapter" token="33554443" />
+      <entry key="crc6490d40a648f97dcb7/SystemBarInsetsListener" java-name="crc6490d40a648f97dcb7/SystemBarInsetsListener" managed-type-name="Wave.SystemBarInsetsListener" token="33554444" />
+      <entry key="crc6490d40a648f97dcb7/MainActivity" java-name="crc6490d40a648f97dcb7/MainActivity" managed-type-name="Wave.MainActivity" token="33554445" />
+      <entry key="crc6490d40a648f97dcb7/WaveServiceBinder" java-name="crc6490d40a648f97dcb7/WaveServiceBinder" managed-type-name="Wave.WaveServiceBinder" token="33554452" />
+      <entry key="crc6490d40a648f97dcb7/WaveMediaSessionCallback" java-name="crc6490d40a648f97dcb7/WaveMediaSessionCallback" managed-type-name="Wave.WaveMediaSessionCallback" token="33554453" />
+      <entry key="crc6490d40a648f97dcb7/NoisyAudioReceiver" java-name="crc6490d40a648f97dcb7/NoisyAudioReceiver" managed-type-name="Wave.NoisyAudioReceiver" token="33554454" />
+      <entry key="crc6490d40a648f97dcb7/WavePlaybackService" java-name="crc6490d40a648f97dcb7/WavePlaybackService" managed-type-name="Wave.WavePlaybackService" token="33554455" />
     </types-scratch>
   </module>
 </api>

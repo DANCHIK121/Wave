@@ -12,6 +12,7 @@ public class LiquidBackdropView
 		__md_methods = 
 			"n_onSizeChanged:(IIII)V:GetOnSizeChanged_IIIIHandler\n" +
 			"n_onDraw:(Landroid/graphics/Canvas;)V:GetOnDraw_Landroid_graphics_Canvas_Handler\n" +
+			"n_onDetachedFromWindow:()V:GetOnDetachedFromWindowHandler\n" +
 			"";
 		mono.android.Runtime.register ("Wave.LiquidBackdropView, Wave", LiquidBackdropView.class, __md_methods);
 	}
@@ -61,6 +62,13 @@ public class LiquidBackdropView
 	}
 
 	private native void n_onDraw (android.graphics.Canvas p0);
+
+	public void onDetachedFromWindow ()
+	{
+		n_onDetachedFromWindow ();
+	}
+
+	private native void n_onDetachedFromWindow ();
 
 	private java.util.ArrayList refList;
 	public void monodroidAddReference (java.lang.Object obj)

@@ -319,3 +319,7 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_64\System.IO.Compression.Brotli.jlo.xml
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_64\System.IO.Compression.Brotli.typemap.xml
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\LiquidBackdropView.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\ArtistViewHolder.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\NoisyAudioReceiver.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\TrackViewHolder.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MiniSoundWaveView.java
