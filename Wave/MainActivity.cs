@@ -716,9 +716,11 @@ namespace Wave
 
             ApplyLiquidButton(_btnMenu, isPrimary: false, radiusDp: 14f);
             ApplyLiquidButton(_btnCloseDrawer, isPrimary: false, radiusDp: 14f);
-            ApplyLiquidButton(_btnPlayPause, isPrimary: true, radiusDp: 20f);
-            ApplyLiquidButton(_btnPrev, isPrimary: false, radiusDp: 16f);
-            ApplyLiquidButton(_btnNext, isPrimary: false, radiusDp: 16f);
+
+            ApplyLiquidPlayerButton(_btnPlayPause, isPrimary: true, radiusDp: 20f);
+            ApplyLiquidPlayerButton(_btnPrev, isPrimary: false, radiusDp: 16f);
+            ApplyLiquidPlayerButton(_btnNext, isPrimary: false, radiusDp: 16f);
+
             ApplyLiquidButton(_btnDrawerFindArtist, isPrimary: true, radiusDp: 14f);
             ApplyLiquidButton(_btnDrawerResetArtist, isPrimary: false, radiusDp: 14f);
             ApplyLiquidButton(_btnDrawerPlayer, isPrimary: false, radiusDp: 14f);
@@ -750,6 +752,61 @@ namespace Wave
             body.SetCornerRadius(r);
             body.SetStroke(strokePx, _isLightTheme ? Color.Argb(205, 255, 255, 255) : Color.Argb(86, 255, 255, 255));
             view.Background = body;
+        }
+
+        private void ApplyLiquidPlayerButton(Button btn, bool isPrimary, float radiusDp)
+        {
+            btn.BackgroundTintList = null;
+            if (OperatingSystem.IsAndroidVersionAtLeast(21))
+            {
+                btn.StateListAnimator = null;
+                btn.Elevation = 0f;
+            }
+
+            float r = radiusDp * _density;
+            int strokePx = (int)Math.Max(1, (isPrimary ? 1.25f : 1.0f) * _density);
+
+            int[] fillColors;
+            Color strokeColor;
+            Color textColor;
+
+            if (_isLightTheme)
+            {
+                if (isPrimary)
+                {
+                    fillColors = new[] { Color.Argb(112, 24, 34, 58).ToArgb(), Color.Argb(76, 16, 22, 40).ToArgb() };
+                    strokeColor = Color.Argb(165, 255, 255, 255);
+                    textColor = Color.Rgb(255, 255, 255);
+                }
+                else
+                {
+                    fillColors = new[] { Color.Argb(68, 255, 255, 255).ToArgb(), Color.Argb(32, 232, 240, 255).ToArgb() };
+                    strokeColor = Color.Argb(165, 255, 255, 255);
+                    textColor = Color.Rgb(18, 22, 34);
+                }
+            }
+            else
+            {
+                if (isPrimary)
+                {
+                    fillColors = new[] { Color.Argb(96, 255, 255, 255).ToArgb(), Color.Argb(46, 205, 224, 255).ToArgb() };
+                    strokeColor = Color.Argb(185, 255, 255, 255);
+                    textColor = Color.Rgb(255, 255, 255);
+                }
+                else
+                {
+                    fillColors = new[] { Color.Argb(34, 255, 255, 255).ToArgb(), Color.Argb(12, 255, 255, 255).ToArgb() };
+                    strokeColor = Color.Argb(86, 255, 255, 255);
+                    textColor = Color.Rgb(245, 247, 255);
+                }
+            }
+
+            var body = new GradientDrawable(GradientDrawable.Orientation.TopBottom, fillColors);
+            body.SetCornerRadius(r);
+            body.SetStroke(strokePx, strokeColor);
+
+            btn.Background = body;
+            btn.SetTextColor(textColor);
         }
 
         private void ApplyLiquidButton(Button btn, bool isPrimary, float radiusDp)
@@ -1204,7 +1261,7 @@ namespace Wave
         private void UpdateModeButtons()
         {
             _btnShuffle.Text = _isShuffle ? "Перемеш.: Вкл" : "Перемеш.: Выкл";
-            ApplyLiquidButton(_btnShuffle, isPrimary: _isShuffle, radiusDp: 13f);
+            ApplyLiquidPlayerButton(_btnShuffle, isPrimary: _isShuffle, radiusDp: 13f);
 
             bool repeatActive = _repeatMode != RepeatMode.Off;
             _btnRepeat.Text = _repeatMode switch
@@ -1213,7 +1270,7 @@ namespace Wave
                 RepeatMode.One => "Повтор: 1 трек",
                 _ => "Повтор: Выкл"
             };
-            ApplyLiquidButton(_btnRepeat, isPrimary: repeatActive, radiusDp: 13f);
+            ApplyLiquidPlayerButton(_btnRepeat, isPrimary: repeatActive, radiusDp: 13f);
         }
 
         private static string NormalizeServerUrl(string raw)

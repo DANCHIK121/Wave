@@ -3,7 +3,7 @@
   <PropertyGroup>
     <SelectedDevice>HONOR REA-NX9</SelectedDevice>
     <SelectedPlatformGroup>PhysicalDevice</SelectedPlatformGroup>
-    <ActiveDebugProfile>HONOR BKQ-N49</ActiveDebugProfile>
+    <ActiveDebugProfile>HONOR REA-NX9 (Android 15.0 — API 35)</ActiveDebugProfile>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
     <DebuggerFlavor>ProjectDebugger</DebuggerFlavor>

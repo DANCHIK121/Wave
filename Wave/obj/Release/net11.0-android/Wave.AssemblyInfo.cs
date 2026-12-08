@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Wave")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+f35bb7f79dff8542b224a4b5a7452f021ec3bc95")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+39f51f066c8c9d32127b3932c0a95244072d13d0")]
 [assembly: System.Reflection.AssemblyProductAttribute("Wave")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Wave")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
