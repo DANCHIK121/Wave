@@ -4,6 +4,7 @@ using Android.Content;
 using Android.Graphics;
 using Android.Graphics.Drawables;
 
+using Wave.Code;
 using Wave.GeneralStructedClasses;
 
 namespace Wave.Code.TrackCode
@@ -13,46 +14,84 @@ namespace Wave.Code.TrackCode
         private readonly Context _context;
         private readonly IList<StreamTrack> _items;
         private readonly float _density;
-        private readonly Drawable.ConstantState _darkNormal;
-        private readonly Drawable.ConstantState _darkActive;
-        private readonly Drawable.ConstantState _lightNormal;
-        private readonly Drawable.ConstantState _lightActive;
+        private readonly LiquidBackdropController? _glassController;
+
+        private readonly Drawable.ConstantState _darkGlassNormal;
+        private readonly Drawable.ConstantState _darkGlassActive;
+        private readonly Drawable.ConstantState _lightGlassNormal;
+        private readonly Drawable.ConstantState _lightGlassActive;
+
+        private readonly Drawable.ConstantState _darkSolidNormal;
+        private readonly Drawable.ConstantState _darkSolidActive;
+        private readonly Drawable.ConstantState _lightSolidNormal;
+        private readonly Drawable.ConstantState _lightSolidActive;
 
         private string _activeTrackId = "";
         private bool _isPlaying;
         private bool _isUiActive = true;
         private bool _isLight;
+        private bool _isGlassEnabled = true;
         private MiniSoundWaveView? _activeWaveView;
 
-        public TrackListAdapter(Context context, IList<StreamTrack> items, float density)
+        public TrackListAdapter(
+            Context context,
+            IList<StreamTrack> items,
+            float density,
+            LiquidBackdropController? glassController = null)
         {
             _context = context;
             _items = items;
             _density = density;
+            _glassController = glassController;
 
-            _darkNormal = BuildRowDrawable(false, false).GetConstantState()!;
-            _darkActive = BuildRowDrawable(false, true).GetConstantState()!;
-            _lightNormal = BuildRowDrawable(true, false).GetConstantState()!;
-            _lightActive = BuildRowDrawable(true, true).GetConstantState()!;
+            _darkGlassNormal = BuildRowDrawable(false, false, true).GetConstantState()!;
+            _darkGlassActive = BuildRowDrawable(false, true, true).GetConstantState()!;
+            _lightGlassNormal = BuildRowDrawable(true, false, true).GetConstantState()!;
+            _lightGlassActive = BuildRowDrawable(true, true, true).GetConstantState()!;
+
+            _darkSolidNormal = BuildRowDrawable(false, false, false).GetConstantState()!;
+            _darkSolidActive = BuildRowDrawable(false, true, false).GetConstantState()!;
+            _lightSolidNormal = BuildRowDrawable(true, false, false).GetConstantState()!;
+            _lightSolidActive = BuildRowDrawable(true, true, false).GetConstantState()!;
         }
 
-        private GradientDrawable BuildRowDrawable(bool isLight, bool isActive)
+        private GradientDrawable BuildRowDrawable(bool isLight, bool isActive, bool isGlass)
         {
-            int[] colors = isLight
-                ? (isActive
-                    ? new[] { Color.Argb(128, 255, 255, 255).ToArgb(), Color.Argb(88, 214, 232, 255).ToArgb() }
-                    : new[] { Color.Argb(74, 255, 255, 255).ToArgb(), Color.Argb(42, 236, 244, 255).ToArgb() })
-                : (isActive
-                    ? new[] { Color.Argb(54, 255, 255, 255).ToArgb(), Color.Argb(24, 170, 206, 255).ToArgb() }
-                    : new[] { Color.Argb(22, 255, 255, 255).ToArgb(), Color.Argb(8, 255, 255, 255).ToArgb() });
+            int[] colors;
+            Color stroke;
+
+            if (isGlass)
+            {
+                colors = isLight
+                    ? (isActive
+                        ? new[] { Color.Argb(128, 255, 255, 255).ToArgb(), Color.Argb(88, 214, 232, 255).ToArgb() }
+                        : new[] { Color.Argb(74, 255, 255, 255).ToArgb(), Color.Argb(42, 236, 244, 255).ToArgb() })
+                    : (isActive
+                        ? new[] { Color.Argb(54, 255, 255, 255).ToArgb(), Color.Argb(24, 170, 206, 255).ToArgb() }
+                        : new[] { Color.Argb(22, 255, 255, 255).ToArgb(), Color.Argb(8, 255, 255, 255).ToArgb() });
+
+                stroke = isLight
+                    ? (isActive ? Color.Argb(165, 82, 116, 198) : Color.Argb(148, 255, 255, 255))
+                    : (isActive ? Color.Argb(132, 212, 230, 255) : Color.Argb(44, 255, 255, 255));
+            }
+            else
+            {
+                colors = isLight
+                    ? (isActive
+                        ? new[] { Color.Rgb(234, 242, 255).ToArgb(), Color.Rgb(220, 232, 252).ToArgb() }
+                        : new[] { Color.Rgb(255, 255, 255).ToArgb(), Color.Rgb(245, 248, 253).ToArgb() })
+                    : (isActive
+                        ? new[] { Color.Rgb(42, 49, 72).ToArgb(), Color.Rgb(32, 38, 56).ToArgb() }
+                        : new[] { Color.Rgb(24, 27, 38).ToArgb(), Color.Rgb(19, 22, 32).ToArgb() });
+
+                stroke = isLight
+                    ? (isActive ? Color.Rgb(120, 150, 215) : Color.Rgb(218, 226, 240))
+                    : (isActive ? Color.Rgb(92, 112, 158) : Color.Rgb(40, 46, 66));
+            }
 
             var body = new GradientDrawable(GradientDrawable.Orientation.TopBottom, colors);
             body.SetCornerRadius(16f * _density);
-            body.SetStroke(
-                (int)Math.Max(1, _density),
-                isLight
-                    ? (isActive ? Color.Argb(165, 82, 116, 198) : Color.Argb(148, 255, 255, 255))
-                    : (isActive ? Color.Argb(132, 212, 230, 255) : Color.Argb(44, 255, 255, 255)));
+            body.SetStroke((int)Math.Max(1, _density), stroke);
             return body;
         }
 
@@ -60,6 +99,13 @@ namespace Wave.Code.TrackCode
         {
             if (_isLight == isLight) return;
             _isLight = isLight;
+            NotifyDataSetChanged();
+        }
+
+        public void SetGlassEnabled(bool enabled)
+        {
+            if (_isGlassEnabled == enabled) return;
+            _isGlassEnabled = enabled;
             NotifyDataSetChanged();
         }
 
@@ -146,6 +192,12 @@ namespace Wave.Code.TrackCode
                 row.AddView(txtSub);
 
                 holder = new TrackViewHolder(waveView, txtTitle, txtSub);
+                if (_glassController != null)
+                {
+                    var trackGlass = new LiquidTrackGlassDrawable(row, _glassController, _density, 16f);
+                    row.Background = trackGlass;
+                    holder.Glass = trackGlass;
+                }
                 row.Tag = holder;
             }
 
@@ -174,23 +226,38 @@ namespace Wave.Code.TrackCode
                 holder.Wave.Visibility = ViewStates.Gone;
             }
 
-            if (!holder.HasBound || holder.LastActive != isActive || holder.LastLight != _isLight)
+            if (!holder.HasBound || holder.LastActive != isActive || holder.LastLight != _isLight || holder.LastGlass != _isGlassEnabled)
             {
                 holder.HasBound = true;
                 holder.LastActive = isActive;
                 holder.LastLight = _isLight;
+                holder.LastGlass = _isGlassEnabled;
 
                 if (_isLight)
                 {
                     holder.Title.SetTextColor(isActive ? Color.Rgb(12, 16, 28) : Color.Rgb(22, 26, 40));
                     holder.Sub.SetTextColor(isActive ? Color.Rgb(52, 60, 84) : Color.Rgb(76, 84, 108));
-                    row.Background = (isActive ? _lightActive : _lightNormal).NewDrawable(_context.Resources);
                 }
                 else
                 {
                     holder.Title.SetTextColor(Color.Rgb(255, 255, 255));
                     holder.Sub.SetTextColor(isActive ? Color.Rgb(224, 230, 248) : Color.Rgb(192, 198, 220));
-                    row.Background = (isActive ? _darkActive : _darkNormal).NewDrawable(_context.Resources);
+                }
+
+                if (holder.Glass != null)
+                {
+                    holder.Glass.SetState(_isLight, isActive, _isGlassEnabled);
+                }
+                else
+                {
+                    var state = _isLight
+                        ? (_isGlassEnabled
+                            ? (isActive ? _lightGlassActive : _lightGlassNormal)
+                            : (isActive ? _lightSolidActive : _lightSolidNormal))
+                        : (_isGlassEnabled
+                            ? (isActive ? _darkGlassActive : _darkGlassNormal)
+                            : (isActive ? _darkSolidActive : _darkSolidNormal));
+                    row.Background = state.NewDrawable(_context.Resources);
                 }
             }
 

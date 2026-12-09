@@ -1,22 +1,23 @@
-<api type="release" assembly-name="Wave" mvid="f2a461d4f33d4270aca464d6e196606f">
-  <module assembly-name="Wave" mvid="f2a461d4f33d4270aca464d6e196606f" mvid-bytes="1GGk8j3zcEKspGTW4ZZgbw==">
+<api type="release" assembly-name="Wave" mvid="156f805c80ae4d4099b8c183b0c21c96">
+  <module assembly-name="Wave" mvid="156f805c80ae4d4099b8c183b0c21c96" mvid-bytes="XIBvFa6AQE2ZuMGDsMIclg==">
     <types-scratch>
       <entry key="crc6490d40a648f97dcb7/MainActivity" java-name="crc6490d40a648f97dcb7/MainActivity" managed-type-name="Wave.MainActivity" token="33554435" />
       <entry key="crc6490d40a648f97dcb7/MainActivity_DrawerAnimUpdateListener" java-name="crc6490d40a648f97dcb7/MainActivity_DrawerAnimUpdateListener" managed-type-name="Wave.MainActivity/DrawerAnimUpdateListener" token="33554436" />
-      <entry key="crc64fe227da975346f16/LiquidBackdropView" java-name="crc64fe227da975346f16/LiquidBackdropView" managed-type-name="Wave.Code.LiquidBackdropView" token="33554446" />
-      <entry key="crc64fe227da975346f16/LiquidBackdropController" java-name="crc64fe227da975346f16/LiquidBackdropController" managed-type-name="Wave.Code.LiquidBackdropController" token="33554448" />
-      <entry key="crc64fe227da975346f16/LiquidGlassDrawable" java-name="crc64fe227da975346f16/LiquidGlassDrawable" managed-type-name="Wave.Code.LiquidGlassDrawable" token="33554449" />
-      <entry key="crc64fe227da975346f16/MiniSoundWaveView" java-name="crc64fe227da975346f16/MiniSoundWaveView" managed-type-name="Wave.Code.MiniSoundWaveView" token="33554450" />
-      <entry key="crc64ab839d45c90b5243/WaveServiceBinder" java-name="crc64ab839d45c90b5243/WaveServiceBinder" managed-type-name="Wave.Code.WaveService.WaveServiceBinder" token="33554451" />
-      <entry key="crc64ab839d45c90b5243/WaveMediaSessionCallback" java-name="crc64ab839d45c90b5243/WaveMediaSessionCallback" managed-type-name="Wave.Code.WaveService.WaveMediaSessionCallback" token="33554452" />
-      <entry key="crc64ab839d45c90b5243/NoisyAudioReceiver" java-name="crc64ab839d45c90b5243/NoisyAudioReceiver" managed-type-name="Wave.Code.WaveService.NoisyAudioReceiver" token="33554453" />
-      <entry key="crc64ab839d45c90b5243/WavePlaybackService" java-name="crc64ab839d45c90b5243/WavePlaybackService" managed-type-name="Wave.Code.WaveService.WavePlaybackService" token="33554454" />
-      <entry key="crc64ab839d45c90b5243/WaveServiceConnection" java-name="crc64ab839d45c90b5243/WaveServiceConnection" managed-type-name="Wave.Code.WaveService.WaveServiceConnection" token="33554456" />
-      <entry key="crc6401c8198bfcb5b697/TrackViewHolder" java-name="crc6401c8198bfcb5b697/TrackViewHolder" managed-type-name="Wave.Code.TrackCode.TrackViewHolder" token="33554457" />
-      <entry key="crc6401c8198bfcb5b697/TrackListAdapter" java-name="crc6401c8198bfcb5b697/TrackListAdapter" managed-type-name="Wave.Code.TrackCode.TrackListAdapter" token="33554458" />
-      <entry key="crc6462e1a4495c66822b/SystemBarInsetsListener" java-name="crc6462e1a4495c66822b/SystemBarInsetsListener" managed-type-name="Wave.Code.SystemBarCode.SystemBarInsetsListener" token="33554459" />
-      <entry key="crc648d16e676755fb231/ArtistListAdapter" java-name="crc648d16e676755fb231/ArtistListAdapter" managed-type-name="Wave.Code.ArtistCode.ArtistListAdapter" token="33554460" />
-      <entry key="crc648d16e676755fb231/ArtistViewHolder" java-name="crc648d16e676755fb231/ArtistViewHolder" managed-type-name="Wave.Code.ArtistCode.ArtistViewHolder" token="33554461" />
+      <entry key="crc64fe227da975346f16/LiquidBackdropView" java-name="crc64fe227da975346f16/LiquidBackdropView" managed-type-name="Wave.Code.LiquidBackdropView" token="33554448" />
+      <entry key="crc64fe227da975346f16/LiquidBackdropController" java-name="crc64fe227da975346f16/LiquidBackdropController" managed-type-name="Wave.Code.LiquidBackdropController" token="33554451" />
+      <entry key="crc64fe227da975346f16/LiquidGlassDrawable" java-name="crc64fe227da975346f16/LiquidGlassDrawable" managed-type-name="Wave.Code.LiquidGlassDrawable" token="33554452" />
+      <entry key="crc64fe227da975346f16/LiquidTrackGlassDrawable" java-name="crc64fe227da975346f16/LiquidTrackGlassDrawable" managed-type-name="Wave.Code.LiquidTrackGlassDrawable" token="33554453" />
+      <entry key="crc64fe227da975346f16/MiniSoundWaveView" java-name="crc64fe227da975346f16/MiniSoundWaveView" managed-type-name="Wave.Code.MiniSoundWaveView" token="33554454" />
+      <entry key="crc64ab839d45c90b5243/WaveServiceBinder" java-name="crc64ab839d45c90b5243/WaveServiceBinder" managed-type-name="Wave.Code.WaveService.WaveServiceBinder" token="33554455" />
+      <entry key="crc64ab839d45c90b5243/WaveMediaSessionCallback" java-name="crc64ab839d45c90b5243/WaveMediaSessionCallback" managed-type-name="Wave.Code.WaveService.WaveMediaSessionCallback" token="33554456" />
+      <entry key="crc64ab839d45c90b5243/NoisyAudioReceiver" java-name="crc64ab839d45c90b5243/NoisyAudioReceiver" managed-type-name="Wave.Code.WaveService.NoisyAudioReceiver" token="33554457" />
+      <entry key="crc64ab839d45c90b5243/WavePlaybackService" java-name="crc64ab839d45c90b5243/WavePlaybackService" managed-type-name="Wave.Code.WaveService.WavePlaybackService" token="33554458" />
+      <entry key="crc64ab839d45c90b5243/WaveServiceConnection" java-name="crc64ab839d45c90b5243/WaveServiceConnection" managed-type-name="Wave.Code.WaveService.WaveServiceConnection" token="33554460" />
+      <entry key="crc6401c8198bfcb5b697/TrackViewHolder" java-name="crc6401c8198bfcb5b697/TrackViewHolder" managed-type-name="Wave.Code.TrackCode.TrackViewHolder" token="33554461" />
+      <entry key="crc6401c8198bfcb5b697/TrackListAdapter" java-name="crc6401c8198bfcb5b697/TrackListAdapter" managed-type-name="Wave.Code.TrackCode.TrackListAdapter" token="33554462" />
+      <entry key="crc6462e1a4495c66822b/SystemBarInsetsListener" java-name="crc6462e1a4495c66822b/SystemBarInsetsListener" managed-type-name="Wave.Code.SystemBarCode.SystemBarInsetsListener" token="33554463" />
+      <entry key="crc648d16e676755fb231/ArtistListAdapter" java-name="crc648d16e676755fb231/ArtistListAdapter" managed-type-name="Wave.Code.ArtistCode.ArtistListAdapter" token="33554464" />
+      <entry key="crc648d16e676755fb231/ArtistViewHolder" java-name="crc648d16e676755fb231/ArtistViewHolder" managed-type-name="Wave.Code.ArtistCode.ArtistViewHolder" token="33554465" />
     </types-scratch>
   </module>
 </api>

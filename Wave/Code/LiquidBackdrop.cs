@@ -11,11 +11,17 @@ namespace Wave.Code
         private readonly Paint _blitPaint = new Paint(PaintFlags.FilterBitmap | PaintFlags.Dither);
         private readonly Rect _dstRect = new Rect();
         private Bitmap? _cachedBitmap;
+        private int _backdropVersion;
         private int _w;
         private int _h;
         private bool _isLight;
 
         public LiquidBackdropView(Context context) : base(context) { }
+
+        public Bitmap? CachedBitmap =>
+            (_cachedBitmap != null && !_cachedBitmap.IsRecycled) ? _cachedBitmap : null;
+
+        public int BackdropVersion => _backdropVersion;
 
         public void SetLightTheme(bool isLight)
         {
@@ -39,14 +45,12 @@ namespace Wave.Code
         {
             if (_w <= 0 || _h <= 0) return;
 
-            RecycleBitmap();
-
             int bw = 192;
             int bh = Math.Clamp((int)(192f * _h / Math.Max(_w, 1)), 128, 384);
-            _cachedBitmap = Bitmap.CreateBitmap(bw, bh, Bitmap.Config.Argb8888!);
-            if (_cachedBitmap == null) return;
+            var bmp = Bitmap.CreateBitmap(bw, bh, Bitmap.Config.Argb8888!);
+            if (bmp == null) return;
 
-            using var c = new Canvas(_cachedBitmap);
+            using var c = new Canvas(bmp);
             c.DrawColor(_isLight ? Color.Rgb(234, 240, 250) : Color.Rgb(4, 5, 10));
 
             float maxDim = Math.Max(bw, bh);
@@ -87,6 +91,9 @@ namespace Wave.Code
             orb1.Dispose();
             orb2.Dispose();
             orb3.Dispose();
+
+            _cachedBitmap = bmp;
+            _backdropVersion++;
         }
 
         private void DrawOrb(Canvas c, RadialGradient grad, float cx, float cy, float radius)
@@ -100,9 +107,10 @@ namespace Wave.Code
 
         protected override void OnDraw(Canvas canvas)
         {
-            if (_cachedBitmap != null && !_cachedBitmap.IsRecycled)
+            var bmp = CachedBitmap;
+            if (bmp != null)
             {
-                canvas.DrawBitmap(_cachedBitmap, null, _dstRect, _blitPaint);
+                canvas.DrawBitmap(bmp, null, _dstRect, _blitPaint);
             }
             else
             {
@@ -110,19 +118,9 @@ namespace Wave.Code
             }
         }
 
-        private void RecycleBitmap()
-        {
-            if (_cachedBitmap != null)
-            {
-                if (!_cachedBitmap.IsRecycled) _cachedBitmap.Recycle();
-                _cachedBitmap.Dispose();
-                _cachedBitmap = null;
-            }
-        }
-
         protected override void OnDetachedFromWindow()
         {
-            RecycleBitmap();
+            _cachedBitmap = null;
             base.OnDetachedFromWindow();
         }
     }

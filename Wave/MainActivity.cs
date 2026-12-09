@@ -40,6 +40,7 @@ namespace Wave
         private const string KeyShuffle = "shuffle_enabled";
         private const string KeyRepeat = "repeat_mode";
         private const string KeyIsLightTheme = "is_light_theme";
+        private const string KeyGlassEnabled = "glass_enabled";
 
         private const string LocalNetworkPermission = "android.permission.ACCESS_LOCAL_NETWORK";
         private const string PostNotificationsPermission = "android.permission.POST_NOTIFICATIONS";
@@ -85,7 +86,6 @@ namespace Wave
         private Button _btnDrawerFindArtist = null!;
         private Button _btnDrawerResetArtist = null!;
         private ListView _listArtists = null!;
-        private Button _btnDrawerTheme = null!;
         private Button _btnDrawerPlayer = null!;
         private Button _btnDrawerSettings = null!;
         private DrawerAnimUpdateListener? _drawerAnimListener;
@@ -110,6 +110,9 @@ namespace Wave
         private TextView _txtThemeLabel = null!;
         private Button _btnThemeDark = null!;
         private Button _btnThemeLight = null!;
+        private TextView _txtGlassLabel = null!;
+        private Button _btnGlassOn = null!;
+        private Button _btnGlassOff = null!;
         private TextView _txtServerUrlLabel = null!;
         private EditText _edtServerUrl = null!;
         private CheckBox _chkAutoConnect = null!;
@@ -123,7 +126,6 @@ namespace Wave
         private LiquidGlassDrawable _queryGlass = null!;
         private LiquidGlassDrawable _searchBtnGlass = null!;
         private LiquidGlassDrawable _drawerGlass = null!;
-        private LiquidGlassDrawable _settingsStatusGlass = null!;
 
         private readonly List<StreamTrack> _allTracks = new();
         private readonly List<StreamTrack> _visibleTracks = new();
@@ -154,6 +156,7 @@ namespace Wave
         private bool _isShuffle;
         private RepeatMode _repeatMode = RepeatMode.Off;
         private bool _isLightTheme;
+        private bool _isGlassEnabled = true;
 
         private int _lastShownPosSec = -1;
         private int _lastShownDurSec = -1;
@@ -209,7 +212,6 @@ namespace Wave
             _btnDrawerFindArtist = FindViewById<Button>(Resource.Id.btnDrawerFindArtist)!;
             _btnDrawerResetArtist = FindViewById<Button>(Resource.Id.btnDrawerResetArtist)!;
             _listArtists = FindViewById<ListView>(Resource.Id.listArtists)!;
-            _btnDrawerTheme = FindViewById<Button>(Resource.Id.btnDrawerTheme)!;
             _btnDrawerPlayer = FindViewById<Button>(Resource.Id.btnDrawerPlayer)!;
             _btnDrawerSettings = FindViewById<Button>(Resource.Id.btnDrawerSettings)!;
 
@@ -231,6 +233,9 @@ namespace Wave
             _txtThemeLabel = FindViewById<TextView>(Resource.Id.txtThemeLabel)!;
             _btnThemeDark = FindViewById<Button>(Resource.Id.btnThemeDark)!;
             _btnThemeLight = FindViewById<Button>(Resource.Id.btnThemeLight)!;
+            _txtGlassLabel = FindViewById<TextView>(Resource.Id.txtGlassLabel)!;
+            _btnGlassOn = FindViewById<Button>(Resource.Id.btnGlassOn)!;
+            _btnGlassOff = FindViewById<Button>(Resource.Id.btnGlassOff)!;
             _txtServerUrlLabel = FindViewById<TextView>(Resource.Id.txtServerUrlLabel)!;
             _edtServerUrl = FindViewById<EditText>(Resource.Id.edtServerUrl)!;
             _chkAutoConnect = FindViewById<CheckBox>(Resource.Id.chkAutoConnect)!;
@@ -260,7 +265,7 @@ namespace Wave
             _topOverlay.LayoutChange += (_, _) => SyncScrollPadding();
             _playerDock.LayoutChange += (_, _) => SyncScrollPadding();
 
-            _trackAdapter = new TrackListAdapter(this, _visibleTracks, _density);
+            _trackAdapter = new TrackListAdapter(this, _visibleTracks, _density, _glassController);
             _listTracks.Adapter = _trackAdapter;
             _listTracks.Scroll += (_, _) => _glassController.InvalidateGlass();
 
@@ -343,12 +348,6 @@ namespace Wave
                 CloseDrawer();
             };
 
-            _btnDrawerTheme.Click += (_, _) =>
-            {
-                AnimateLiquidTap(_btnDrawerTheme);
-                SetAppTheme(!_isLightTheme);
-            };
-
             _btnThemeDark.Click += (_, _) =>
             {
                 AnimateLiquidTap(_btnThemeDark);
@@ -359,6 +358,18 @@ namespace Wave
             {
                 AnimateLiquidTap(_btnThemeLight);
                 SetAppTheme(true);
+            };
+
+            _btnGlassOn.Click += (_, _) =>
+            {
+                AnimateLiquidTap(_btnGlassOn);
+                SetGlassEnabled(true);
+            };
+
+            _btnGlassOff.Click += (_, _) =>
+            {
+                AnimateLiquidTap(_btnGlassOff);
+                SetGlassEnabled(false);
             };
 
             _btnDrawerPlayer.Click += (_, _) =>
@@ -389,24 +400,34 @@ namespace Wave
 
             _btnSaveConnect.Click += async (_, _) =>
             {
-                AnimateLiquidTap(_btnSaveConnect);
-                string raw = (_edtServerUrl.Text ?? "").Trim();
-                if (string.IsNullOrWhiteSpace(raw))
+                try
                 {
-                    _txtSettingsStatus.Text = "Введите адрес сервера, например https://wave.cloudpub.ru/";
-                    return;
+                    HideKeyboard();
+                    AnimateLiquidTap(_btnSaveConnect);
+                    string raw = (_edtServerUrl.Text ?? "").Trim();
+                    if (string.IsNullOrWhiteSpace(raw))
+                    {
+                        _txtSettingsStatus.Text = "Введите адрес сервера, например https://wave.cloudpub.ru/";
+                        return;
+                    }
+
+                    string normalized = NormalizeServerUrl(raw);
+                    _edtServerUrl.Text = normalized;
+                    SaveServerSettings(normalized, _chkAutoConnect.Checked);
+                    _activeServerUrl = normalized;
+
+                    await StartConnectFlowAsync(normalized, switchToPlayerOnSuccess: true);
                 }
-
-                string normalized = NormalizeServerUrl(raw);
-                _edtServerUrl.Text = normalized;
-                SaveServerSettings(normalized, _chkAutoConnect.Checked);
-                _activeServerUrl = normalized;
-
-                await StartConnectFlowAsync(normalized, switchToPlayerOnSuccess: true);
+                catch (Exception ex)
+                {
+                    _btnSaveConnect.Enabled = true;
+                    _txtSettingsStatus.Text = $"Ошибка сохранения: {ex.GetType().Name}: {ex.Message}";
+                }
             };
 
             _btnSearch.Click += (_, _) =>
             {
+                HideKeyboard();
                 AnimateLiquidTap(_btnSearch);
                 CancelQueryDebounce();
                 ApplyFilter();
@@ -416,6 +437,7 @@ namespace Wave
             {
                 if (e.ActionId == ImeAction.Search || e.ActionId == ImeAction.Done)
                 {
+                    HideKeyboard();
                     CancelQueryDebounce();
                     ApplyFilter();
                     e.Handled = true;
@@ -486,6 +508,7 @@ namespace Wave
                 ? (RepeatMode)savedRepeat
                 : RepeatMode.Off;
             _isLightTheme = prefs?.GetBoolean(KeyIsLightTheme, false) ?? false;
+            _isGlassEnabled = prefs?.GetBoolean(KeyGlassEnabled, true) ?? true;
 
             _chkAutoConnect.Checked = autoConnect;
             ApplyLiquidGlassTheme();
@@ -516,12 +539,15 @@ namespace Wave
         private void InitLiquidGlassSurfaces()
         {
             _headerGlass = AttachGlass(_headerBar, 24f, 24f, blurDp: 18f, style: LiquidGlassStyle.Clear, elevationDp: 12f);
-            _playerGlass = AttachGlass(_playerBar, 28f, 28f, blurDp: 14f, style: LiquidGlassStyle.Player, elevationDp: 18f);
-            _queryGlass = AttachGlass(_edtQuery, 16f, 16f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 6f);
+            _playerGlass = AttachGlass(_playerBar, 30f, 30f, blurDp: 28f, style: LiquidGlassStyle.Player, elevationDp: 0f, clipToOutline: false);
+            _queryGlass = AttachGlass(_edtQuery, 16f, 16f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 0f);
             _btnSearch.BackgroundTintList = null;
-            _searchBtnGlass = AttachGlass(_btnSearch, 14f, 14f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 6f);
+            if (OperatingSystem.IsAndroidVersionAtLeast(21))
+            {
+                _btnSearch.StateListAnimator = null;
+            }
+            _searchBtnGlass = AttachGlass(_btnSearch, 14f, 14f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 0f);
             _drawerGlass = AttachGlass(_drawerPanel, 0f, 26f, blurDp: 16f, style: LiquidGlassStyle.Dense, elevationDp: 22f, forDrawer: true);
-            _settingsStatusGlass = AttachGlass(_txtSettingsStatus, 18f, 18f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 4f);
         }
 
         private LiquidGlassDrawable AttachGlass(
@@ -531,7 +557,8 @@ namespace Wave
             float blurDp,
             LiquidGlassStyle style,
             float elevationDp,
-            bool forDrawer = false)
+            bool forDrawer = false,
+            bool clipToOutline = true)
         {
             var glass = new LiquidGlassDrawable(
                 view,
@@ -547,10 +574,33 @@ namespace Wave
             if (OperatingSystem.IsAndroidVersionAtLeast(21))
             {
                 view.Elevation = elevationDp * _density;
-                view.OutlineProvider = ViewOutlineProvider.Background;
-                view.ClipToOutline = true;
+                if (clipToOutline)
+                {
+                    view.OutlineProvider = ViewOutlineProvider.Background;
+                    view.ClipToOutline = true;
+                }
+                else
+                {
+                    view.OutlineProvider = null;
+                    view.ClipToOutline = false;
+                }
             }
             return glass;
+        }
+
+        private void HideKeyboard()
+        {
+            try
+            {
+                var imm = GetSystemService(InputMethodService) as InputMethodManager;
+                var token = CurrentFocus?.WindowToken ?? _rootFrame?.WindowToken;
+                if (imm != null && token != null)
+                {
+                    imm.HideSoftInputFromWindow(token, HideSoftInputFlags.None);
+                }
+                CurrentFocus?.ClearFocus();
+            }
+            catch { }
         }
 
         protected override void OnResume()
@@ -620,6 +670,15 @@ namespace Wave
             ApplyLiquidGlassTheme();
         }
 
+        private void SetGlassEnabled(bool enabled)
+        {
+            _isGlassEnabled = enabled;
+            var editor = GetSharedPreferences(PrefsName, FileCreationMode.Private)?.Edit();
+            editor?.PutBoolean(KeyGlassEnabled, enabled);
+            editor?.Apply();
+            ApplyLiquidGlassTheme();
+        }
+
         private void UpdateSystemBarsAppearance(bool isLight)
         {
             if (!OperatingSystem.IsAndroidVersionAtLeast(30)) return;
@@ -662,10 +721,20 @@ namespace Wave
         {
             UpdateSystemBarsAppearance(_isLightTheme);
             _backdrop.SetLightTheme(_isLightTheme);
+            _glassController.SetGlassEnabled(_isGlassEnabled);
             _trackAdapter.SetLightTheme(_isLightTheme);
+            _trackAdapter.SetGlassEnabled(_isGlassEnabled);
             _artistAdapter.SetLightTheme(_isLightTheme);
+            _artistAdapter.SetGlassEnabled(_isGlassEnabled);
 
-            _drawerScrim.SetBackgroundColor(_isLightTheme ? Color.Argb(34, 20, 28, 46) : Color.Argb(44, 4, 5, 10));
+            if (_isGlassEnabled)
+            {
+                _drawerScrim.SetBackgroundColor(_isLightTheme ? Color.Argb(34, 20, 28, 46) : Color.Argb(44, 4, 5, 10));
+            }
+            else
+            {
+                _drawerScrim.SetBackgroundColor(_isLightTheme ? Color.Argb(96, 20, 28, 46) : Color.Argb(150, 4, 5, 10));
+            }
 
             Color primaryText = _isLightTheme ? Color.Rgb(18, 22, 34) : Color.Rgb(255, 255, 255);
             Color secondaryText = _isLightTheme ? Color.Rgb(72, 80, 104) : Color.Rgb(198, 204, 224);
@@ -679,6 +748,7 @@ namespace Wave
             _txtSettingsHeading.SetTextColor(primaryText);
             _txtSettingsDesc.SetTextColor(secondaryText);
             _txtThemeLabel.SetTextColor(primaryText);
+            _txtGlassLabel.SetTextColor(primaryText);
             _txtServerUrlLabel.SetTextColor(primaryText);
             _chkAutoConnect.SetTextColor(primaryText);
             _txtSettingsStatus.SetTextColor(primaryText);
@@ -709,31 +779,32 @@ namespace Wave
             _queryGlass.SetLightTheme(_isLightTheme);
             _searchBtnGlass.SetLightTheme(_isLightTheme);
             _drawerGlass.SetLightTheme(_isLightTheme);
-            _settingsStatusGlass.SetLightTheme(_isLightTheme);
 
             ApplyLiquidGlassField(_edtDrawerArtist, 16f);
             ApplyLiquidGlassField(_edtServerUrl, 16f);
+            ApplyLiquidGlassField(_txtSettingsStatus, 18f);
 
             ApplyLiquidButton(_btnMenu, isPrimary: false, radiusDp: 14f);
             ApplyLiquidButton(_btnCloseDrawer, isPrimary: false, radiusDp: 14f);
 
-            ApplyLiquidPlayerButton(_btnPlayPause, isPrimary: true, radiusDp: 20f);
-            ApplyLiquidPlayerButton(_btnPrev, isPrimary: false, radiusDp: 16f);
-            ApplyLiquidPlayerButton(_btnNext, isPrimary: false, radiusDp: 16f);
+            ApplyLiquidButton(_btnPlayPause, isPrimary: true, radiusDp: 20f, softBorder: true);
+            ApplyLiquidButton(_btnPrev, isPrimary: false, radiusDp: 16f, softBorder: true);
+            ApplyLiquidButton(_btnNext, isPrimary: false, radiusDp: 16f, softBorder: true);
 
             ApplyLiquidButton(_btnDrawerFindArtist, isPrimary: true, radiusDp: 14f);
             ApplyLiquidButton(_btnDrawerResetArtist, isPrimary: false, radiusDp: 14f);
             ApplyLiquidButton(_btnDrawerPlayer, isPrimary: false, radiusDp: 14f);
             ApplyLiquidButton(_btnDrawerSettings, isPrimary: false, radiusDp: 14f);
+
             ApplyLiquidButton(_btnSaveConnect, isPrimary: true, radiusDp: 16f);
             ApplyLiquidButton(_btnUseAdbLocal, isPrimary: false, radiusDp: 14f);
             ApplyLiquidButton(_btnBackToPlayer, isPrimary: false, radiusDp: 14f);
 
-            _btnDrawerTheme.Text = _isLightTheme ? "Тема: Светлая" : "Тема: Тёмная";
-            ApplyLiquidButton(_btnDrawerTheme, isPrimary: false, radiusDp: 14f);
-
             ApplyLiquidButton(_btnThemeDark, isPrimary: !_isLightTheme, radiusDp: 14f);
             ApplyLiquidButton(_btnThemeLight, isPrimary: _isLightTheme, radiusDp: 14f);
+
+            ApplyLiquidButton(_btnGlassOn, isPrimary: _isGlassEnabled, radiusDp: 14f);
+            ApplyLiquidButton(_btnGlassOff, isPrimary: !_isGlassEnabled, radiusDp: 14f);
 
             UpdateModeButtons();
             _glassController.InvalidateGlass();
@@ -744,17 +815,30 @@ namespace Wave
             float r = radiusDp * _density;
             int strokePx = (int)Math.Max(1, _density);
 
-            var body = new GradientDrawable(
-                GradientDrawable.Orientation.TopBottom,
-                _isLightTheme
-                    ? new[] { Color.Argb(172, 255, 255, 255).ToArgb(), Color.Argb(142, 235, 241, 255).ToArgb() }
-                    : new[] { Color.Argb(115, 36, 42, 64).ToArgb(), Color.Argb(95, 18, 22, 36).ToArgb() });
+            int[] colors;
+            Color stroke;
+            if (_isGlassEnabled)
+            {
+                colors = _isLightTheme
+                    ? new[] { Color.Argb(92, 255, 255, 255).ToArgb(), Color.Argb(56, 235, 241, 255).ToArgb() }
+                    : new[] { Color.Argb(58, 255, 255, 255).ToArgb(), Color.Argb(24, 255, 255, 255).ToArgb() };
+                stroke = _isLightTheme ? Color.Argb(180, 255, 255, 255) : Color.Argb(86, 255, 255, 255);
+            }
+            else
+            {
+                colors = _isLightTheme
+                    ? new[] { Color.Rgb(255, 255, 255).ToArgb(), Color.Rgb(244, 248, 253).ToArgb() }
+                    : new[] { Color.Rgb(28, 32, 46).ToArgb(), Color.Rgb(22, 26, 38).ToArgb() };
+                stroke = _isLightTheme ? Color.Rgb(206, 216, 234) : Color.Rgb(52, 60, 84);
+            }
+
+            var body = new GradientDrawable(GradientDrawable.Orientation.TopBottom, colors);
             body.SetCornerRadius(r);
-            body.SetStroke(strokePx, _isLightTheme ? Color.Argb(205, 255, 255, 255) : Color.Argb(86, 255, 255, 255));
+            body.SetStroke(strokePx, stroke);
             view.Background = body;
         }
 
-        private void ApplyLiquidPlayerButton(Button btn, bool isPrimary, float radiusDp)
+        private void ApplyLiquidButton(Button btn, bool isPrimary, float radiusDp, bool softBorder = false)
         {
             btn.BackgroundTintList = null;
             if (OperatingSystem.IsAndroidVersionAtLeast(21))
@@ -764,89 +848,78 @@ namespace Wave
             }
 
             float r = radiusDp * _density;
-            int strokePx = (int)Math.Max(1, (isPrimary ? 1.25f : 1.0f) * _density);
+            int strokePx = softBorder
+                ? (int)Math.Max(1, 0.8f * _density)
+                : (int)Math.Max(1, (isPrimary ? 1.25f : 1.0f) * _density);
 
             int[] fillColors;
             Color strokeColor;
             Color textColor;
 
-            if (_isLightTheme)
+            if (_isGlassEnabled)
             {
-                if (isPrimary)
+                if (_isLightTheme)
                 {
-                    fillColors = new[] { Color.Argb(112, 24, 34, 58).ToArgb(), Color.Argb(76, 16, 22, 40).ToArgb() };
-                    strokeColor = Color.Argb(165, 255, 255, 255);
-                    textColor = Color.Rgb(255, 255, 255);
+                    if (isPrimary)
+                    {
+                        fillColors = new[] { Color.Argb(112, 24, 34, 58).ToArgb(), Color.Argb(76, 16, 22, 40).ToArgb() };
+                        strokeColor = Color.Argb(softBorder ? 110 : 165, 255, 255, 255);
+                        textColor = Color.Rgb(255, 255, 255);
+                    }
+                    else
+                    {
+                        fillColors = new[] { Color.Argb(68, 255, 255, 255).ToArgb(), Color.Argb(32, 232, 240, 255).ToArgb() };
+                        strokeColor = Color.Argb(softBorder ? 105 : 165, 255, 255, 255);
+                        textColor = Color.Rgb(18, 22, 34);
+                    }
                 }
                 else
                 {
-                    fillColors = new[] { Color.Argb(68, 255, 255, 255).ToArgb(), Color.Argb(32, 232, 240, 255).ToArgb() };
-                    strokeColor = Color.Argb(165, 255, 255, 255);
-                    textColor = Color.Rgb(18, 22, 34);
+                    if (isPrimary)
+                    {
+                        fillColors = new[] { Color.Argb(96, 255, 255, 255).ToArgb(), Color.Argb(46, 205, 224, 255).ToArgb() };
+                        strokeColor = Color.Argb(softBorder ? 115 : 185, 255, 255, 255);
+                        textColor = Color.Rgb(255, 255, 255);
+                    }
+                    else
+                    {
+                        fillColors = new[] { Color.Argb(36, 255, 255, 255).ToArgb(), Color.Argb(14, 255, 255, 255).ToArgb() };
+                        strokeColor = Color.Argb(softBorder ? 48 : 90, 255, 255, 255);
+                        textColor = Color.Rgb(245, 247, 255);
+                    }
                 }
             }
             else
             {
-                if (isPrimary)
+                if (_isLightTheme)
                 {
-                    fillColors = new[] { Color.Argb(96, 255, 255, 255).ToArgb(), Color.Argb(46, 205, 224, 255).ToArgb() };
-                    strokeColor = Color.Argb(185, 255, 255, 255);
-                    textColor = Color.Rgb(255, 255, 255);
+                    if (isPrimary)
+                    {
+                        fillColors = new[] { Color.Rgb(34, 44, 72).ToArgb(), Color.Rgb(22, 28, 48).ToArgb() };
+                        strokeColor = Color.Rgb(58, 72, 112);
+                        textColor = Color.Rgb(255, 255, 255);
+                    }
+                    else
+                    {
+                        fillColors = new[] { Color.Rgb(240, 244, 252).ToArgb(), Color.Rgb(226, 233, 246).ToArgb() };
+                        strokeColor = Color.Rgb(198, 209, 228);
+                        textColor = Color.Rgb(20, 24, 38);
+                    }
                 }
                 else
                 {
-                    fillColors = new[] { Color.Argb(34, 255, 255, 255).ToArgb(), Color.Argb(12, 255, 255, 255).ToArgb() };
-                    strokeColor = Color.Argb(86, 255, 255, 255);
-                    textColor = Color.Rgb(245, 247, 255);
-                }
-            }
-
-            var body = new GradientDrawable(GradientDrawable.Orientation.TopBottom, fillColors);
-            body.SetCornerRadius(r);
-            body.SetStroke(strokePx, strokeColor);
-
-            btn.Background = body;
-            btn.SetTextColor(textColor);
-        }
-
-        private void ApplyLiquidButton(Button btn, bool isPrimary, float radiusDp)
-        {
-            btn.BackgroundTintList = null;
-            float r = radiusDp * _density;
-            int strokePx = (int)Math.Max(1, _density);
-
-            int[] fillColors;
-            Color strokeColor;
-            Color textColor;
-
-            if (_isLightTheme)
-            {
-                if (isPrimary)
-                {
-                    fillColors = new[] { Color.Argb(232, 38, 44, 66).ToArgb(), Color.Argb(220, 18, 22, 34).ToArgb() };
-                    strokeColor = Color.Argb(120, 255, 255, 255);
-                    textColor = Color.Rgb(255, 255, 255);
-                }
-                else
-                {
-                    fillColors = new[] { Color.Argb(170, 255, 255, 255).ToArgb(), Color.Argb(130, 230, 238, 252).ToArgb() };
-                    strokeColor = Color.Argb(215, 255, 255, 255);
-                    textColor = Color.Rgb(20, 24, 38);
-                }
-            }
-            else
-            {
-                if (isPrimary)
-                {
-                    fillColors = new[] { Color.Argb(238, 255, 255, 255).ToArgb(), Color.Argb(215, 224, 233, 248).ToArgb() };
-                    strokeColor = Color.Argb(235, 255, 255, 255);
-                    textColor = Color.Rgb(15, 18, 28);
-                }
-                else
-                {
-                    fillColors = new[] { Color.Argb(108, 255, 255, 255).ToArgb(), Color.Argb(52, 255, 255, 255).ToArgb() };
-                    strokeColor = Color.Argb(115, 255, 255, 255);
-                    textColor = Color.Rgb(245, 247, 255);
+                    if (isPrimary)
+                    {
+                        fillColors = new[] { Color.Rgb(62, 76, 116).ToArgb(), Color.Rgb(46, 56, 88).ToArgb() };
+                        strokeColor = Color.Rgb(104, 124, 178);
+                        textColor = Color.Rgb(255, 255, 255);
+                    }
+                    else
+                    {
+                        fillColors = new[] { Color.Rgb(34, 39, 56).ToArgb(), Color.Rgb(26, 30, 44).ToArgb() };
+                        strokeColor = Color.Rgb(58, 66, 92);
+                        textColor = Color.Rgb(240, 244, 255);
+                    }
                 }
             }
 
@@ -1002,23 +1075,31 @@ namespace Wave
 
         private async Task StartConnectFlowAsync(string baseUrl, bool switchToPlayerOnSuccess)
         {
-            int targetSdk = (int)(ApplicationInfo?.TargetSdkVersion ?? 0);
-            if (OperatingSystem.IsAndroidVersionAtLeast(37) &&
-                targetSdk >= 37 &&
-                IsPrivateLanUrl(baseUrl) &&
-                CheckSelfPermission(LocalNetworkPermission) != Android.Content.PM.Permission.Granted)
+            try
             {
-                _pendingConnectUrl = baseUrl;
-                _pendingSwitchToPlayer = switchToPlayerOnSuccess;
-                _txtSettingsStatus.Text = "Запрос разрешения на доступ к локальной сети...";
-                RequestPermissions(new[] { LocalNetworkPermission }, ReqLocalNetwork);
-                return;
-            }
+                int targetSdk = (int)(ApplicationInfo?.TargetSdkVersion ?? 0);
+                if (OperatingSystem.IsAndroidVersionAtLeast(37) &&
+                    targetSdk >= 37 &&
+                    IsPrivateLanUrl(baseUrl) &&
+                    CheckSelfPermission(LocalNetworkPermission) != Android.Content.PM.Permission.Granted)
+                {
+                    _pendingConnectUrl = baseUrl;
+                    _pendingSwitchToPlayer = switchToPlayerOnSuccess;
+                    _txtSettingsStatus.Text = "Запрос разрешения на доступ к локальной сети...";
+                    RequestPermissions(new[] { LocalNetworkPermission }, ReqLocalNetwork);
+                    return;
+                }
 
-            await LoadServerTracksAsync(baseUrl, switchToPlayerOnSuccess);
+                await LoadServerTracksAsync(baseUrl, switchToPlayerOnSuccess);
+            }
+            catch (Exception ex)
+            {
+                _btnSaveConnect.Enabled = true;
+                _txtSettingsStatus.Text = $"Ошибка запуска подключения: {ex.GetType().Name}: {ex.Message}";
+            }
         }
 
-        public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Android.Content.PM.Permission[] grantResults)
+        public override async void OnRequestPermissionsResult(int requestCode, string[] permissions, Android.Content.PM.Permission[] grantResults)
         {
             base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
 
@@ -1027,7 +1108,15 @@ namespace Wave
                 string url = _pendingConnectUrl;
                 bool sw = _pendingSwitchToPlayer;
                 _pendingConnectUrl = "";
-                _ = LoadServerTracksAsync(url, sw);
+                try
+                {
+                    await LoadServerTracksAsync(url, sw);
+                }
+                catch (Exception ex)
+                {
+                    _btnSaveConnect.Enabled = true;
+                    _txtSettingsStatus.Text = $"Ошибка подключения: {ex.GetType().Name}: {ex.Message}";
+                }
             }
         }
 
@@ -1090,7 +1179,9 @@ namespace Wave
 
         private void OpenDrawer()
         {
+            if (_isDrawerOpen) return;
             _isDrawerOpen = true;
+            HideKeyboard();
             _drawerOverlay.Visibility = ViewStates.Visible;
             _drawerPanel.RequestApplyInsets();
 
@@ -1137,7 +1228,9 @@ namespace Wave
 
         private void CloseDrawer()
         {
+            if (!_isDrawerOpen) return;
             _isDrawerOpen = false;
+            HideKeyboard();
             float widthPx = _drawerPanel.Width > 0 ? _drawerPanel.Width : 294f * _density;
 
             _drawerPanel.Animate()?.Cancel();
@@ -1194,6 +1287,7 @@ namespace Wave
 
         private void ShowPlayerTab(bool animate = true)
         {
+            HideKeyboard();
             bool wasHidden = _tabPlayer.Visibility != ViewStates.Visible;
             _tabPlayer.Visibility = ViewStates.Visible;
             _playerSearchSection.Visibility = ViewStates.Visible;
@@ -1212,6 +1306,7 @@ namespace Wave
 
         private void ShowSettingsTab(bool animate = true)
         {
+            HideKeyboard();
             bool wasHidden = _tabSettings.Visibility != ViewStates.Visible;
             _tabPlayer.Visibility = ViewStates.Gone;
             _playerSearchSection.Visibility = ViewStates.Gone;
@@ -1239,6 +1334,7 @@ namespace Wave
                 .TranslationY(0f)
                 .SetDuration(200)
                 .SetInterpolator(new DecelerateInterpolator(1.6f))
+                .WithEndAction(new Java.Lang.Runnable(() => _glassController.InvalidateGlass()))
                 .Start();
         }
 
@@ -1261,7 +1357,7 @@ namespace Wave
         private void UpdateModeButtons()
         {
             _btnShuffle.Text = _isShuffle ? "Перемеш.: Вкл" : "Перемеш.: Выкл";
-            ApplyLiquidPlayerButton(_btnShuffle, isPrimary: _isShuffle, radiusDp: 13f);
+            ApplyLiquidButton(_btnShuffle, isPrimary: _isShuffle, radiusDp: 13f, softBorder: true);
 
             bool repeatActive = _repeatMode != RepeatMode.Off;
             _btnRepeat.Text = _repeatMode switch
@@ -1270,7 +1366,7 @@ namespace Wave
                 RepeatMode.One => "Повтор: 1 трек",
                 _ => "Повтор: Выкл"
             };
-            ApplyLiquidPlayerButton(_btnRepeat, isPrimary: repeatActive, radiusDp: 13f);
+            ApplyLiquidButton(_btnRepeat, isPrimary: repeatActive, radiusDp: 13f, softBorder: true);
         }
 
         private static string NormalizeServerUrl(string raw)
@@ -1529,7 +1625,8 @@ namespace Wave
         private void StartProgressLoop()
         {
             StopProgressLoop();
-            _progressRunnable = () =>
+            Action loop = null!;
+            loop = () =>
             {
                 if (!_isResumed || _tabPlayer.Visibility != ViewStates.Visible ||
                     _service == null || !_service.IsPrepared || !_service.IsPlaying)
@@ -1544,9 +1641,10 @@ namespace Wave
 
                 int delayMs = 1000 - (pos % 1000);
                 if (delayMs < 200) delayMs += 1000;
-                _handler?.PostDelayed(_progressRunnable, delayMs);
+                _handler?.PostDelayed(loop, delayMs);
             };
-            _handler?.Post(_progressRunnable);
+            _progressRunnable = loop;
+            _handler?.Post(loop);
         }
 
         private void StopProgressLoop()
@@ -1574,7 +1672,6 @@ namespace Wave
             _queryGlass?.Dispose();
             _searchBtnGlass?.Dispose();
             _drawerGlass?.Dispose();
-            _settingsStatusGlass?.Dispose();
 
             if (_service != null)
             {

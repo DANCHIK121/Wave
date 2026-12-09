@@ -11,6 +11,83 @@ namespace Wave.Code
         Dense = 2
     }
 
+    internal static class LiquidGlassShaders
+    {
+        public const string LiquidGlassAgsl = @"
+uniform shader backdrop;
+uniform float4 uBounds;
+uniform float2 uRadii;
+uniform float uRefractionHeight;
+uniform float uRefractionAmount;
+uniform float uDispersion;
+uniform float uVibrancy;
+uniform float4 uTintColor;
+uniform float uHighlightStrength;
+uniform float uBorderWidth;
+uniform float uEdgeSoftness;
+uniform float uInnerGlowWidth;
+
+float sdRoundedRect(float2 p, float2 halfSize, float radius) {
+    float2 q = abs(p) - halfSize + radius;
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - radius;
+}
+
+float2 sdNormal(float2 p, float2 halfSize, float radius) {
+    float2 q = abs(p) - halfSize + radius;
+    float2 s = float2(p.x >= 0.0 ? 1.0 : -1.0, p.y >= 0.0 ? 1.0 : -1.0);
+    if (q.x > 0.0 && q.y > 0.0) {
+        return normalize(q) * s;
+    } else if (q.x > q.y) {
+        return float2(s.x, 0.0);
+    } else {
+        return float2(0.0, s.y);
+    }
+}
+
+half4 main(float2 coord) {
+    float2 size = uBounds.zw - uBounds.xy;
+    float2 halfSize = size * 0.5;
+    float2 center = uBounds.xy + halfSize;
+    float2 p = coord - center;
+
+    float radius = clamp((p.x < 0.0) ? uRadii.x : uRadii.y, 0.0, min(halfSize.x, halfSize.y));
+    float sd = sdRoundedRect(p, halfSize, radius);
+    if (sd > 0.75) {
+        return half4(0.0);
+    }
+
+    float depth = max(-sd, 0.0);
+    float2 normal = sdNormal(p, halfSize, radius);
+
+    float t = clamp(1.0 - depth / max(uRefractionHeight, 1.0), 0.0, 1.0);
+    float lensCurve = pow(max(t, 0.0001), 1.65);
+    float2 offset = normal * (lensCurve * uRefractionAmount);
+
+    float3 refracted = float3(
+        float(backdrop.eval(coord - offset * (1.0 + uDispersion)).r),
+        float(backdrop.eval(coord - offset).g),
+        float(backdrop.eval(coord - offset * (1.0 - uDispersion)).b)
+    );
+
+    float lum = dot(refracted, float3(0.2126, 0.7152, 0.0722));
+    float3 vibrant = mix(float3(lum), refracted, uVibrancy);
+    float3 glass = mix(vibrant, uTintColor.rgb, uTintColor.a);
+
+    float topSheen = clamp(1.0 - (coord.y - uBounds.y) / max(size.y, 1.0), 0.0, 1.0);
+    glass += float3(pow(topSheen, 2.2) * 0.055 * uHighlightStrength);
+
+    float outerFade = smoothstep(0.0, max(uEdgeSoftness * 1.15, 1.0), depth);
+    float softBevel = (1.0 - smoothstep(0.0, max(uInnerGlowWidth, 1.0), depth)) * outerFade;
+    float fineRim = (1.0 - smoothstep(0.0, max(uBorderWidth, 1.0), depth)) * outerFade;
+    float dirLight = pow(max(abs(dot(normal, normalize(float2(-0.58, -0.81)))), 0.0001), 1.5);
+    float specular = (softBevel * (0.28 + 0.72 * dirLight) * 0.55 + fineRim * (0.14 + 0.86 * dirLight) * 0.45) * uHighlightStrength;
+    glass = clamp(glass + float3(specular), 0.0, 1.0);
+
+    float aa = 1.0 - smoothstep(-max(uEdgeSoftness, 0.6), 0.5, sd);
+    return half4(glass * aa, aa);
+}";
+    }
+
     internal sealed class LiquidBackdropController : Java.Lang.Object, ViewTreeObserver.IOnPreDrawListener
     {
         private readonly View _rootView;
@@ -18,19 +95,16 @@ namespace Wave.Code
         private readonly View _tabPlayer;
         private readonly View _listTracks;
         private readonly View _tabSettings;
-        private readonly View _mainContent;
-        private readonly View _drawerOverlay;
         private readonly List<LiquidGlassDrawable> _targets = new();
         private readonly int[] _rootLoc = new int[2];
         private readonly int[] _childLoc = new int[2];
 
         private RenderNode? _backdropNode;
-        private RenderNode? _drawerBackdropNode;
         private int _lastW;
         private int _lastH;
         private bool _isAttached;
         private bool _isCapturingBackdrop;
-        private bool _isCapturingDrawer;
+        private bool _glassEnabled = true;
 
         public LiquidBackdropController(
             View rootView,
@@ -41,18 +115,18 @@ namespace Wave.Code
             View mainContent,
             View drawerOverlay)
         {
+            _ = mainContent;
+            _ = drawerOverlay;
+
             _rootView = rootView;
             _backdropView = backdropView;
             _tabPlayer = tabPlayer;
             _listTracks = listTracks;
             _tabSettings = tabSettings;
-            _mainContent = mainContent;
-            _drawerOverlay = drawerOverlay;
 
             if (OperatingSystem.IsAndroidVersionAtLeast(29))
             {
                 _backdropNode = new RenderNode("WaveLiquidBackdrop");
-                _drawerBackdropNode = new RenderNode("WaveLiquidDrawerBackdrop");
             }
 
             _rootView.ViewTreeObserver?.AddOnPreDrawListener(this);
@@ -61,9 +135,36 @@ namespace Wave.Code
 
         public View RootView => _rootView;
         public bool IsCapturingBackdrop => _isCapturingBackdrop;
-        public bool IsCapturingDrawer => _isCapturingDrawer;
+        public bool IsGlassEnabled => _glassEnabled;
         public bool HasBackdrop =>
-            OperatingSystem.IsAndroidVersionAtLeast(33) && _backdropNode != null && _lastW > 0 && _lastH > 0;
+            _glassEnabled &&
+            OperatingSystem.IsAndroidVersionAtLeast(33) &&
+            _backdropNode != null &&
+            _backdropNode.HasDisplayList &&
+            _lastW > 0 &&
+            _lastH > 0;
+
+        public Bitmap? GetBackdropBitmap(out int version)
+        {
+            if (_backdropView is LiquidBackdropView lbv)
+            {
+                version = lbv.BackdropVersion;
+                return lbv.CachedBitmap;
+            }
+            version = 0;
+            return null;
+        }
+
+        public void SetGlassEnabled(bool enabled)
+        {
+            if (_glassEnabled == enabled) return;
+            _glassEnabled = enabled;
+            foreach (var target in _targets)
+            {
+                target.SetGlassEnabled(enabled);
+            }
+            InvalidateGlass();
+        }
 
         public void Register(LiquidGlassDrawable drawable)
         {
@@ -79,16 +180,26 @@ namespace Wave.Code
             {
                 target.InvalidateHost();
             }
+
+            if (_tabPlayer.Visibility == ViewStates.Visible && _listTracks is ViewGroup vg)
+            {
+                int count = vg.ChildCount;
+                for (int i = 0; i < count; i++)
+                {
+                    vg.GetChildAt(i)?.Invalidate();
+                }
+            }
         }
 
         public RenderNode? GetBackdropNode(bool forDrawer)
         {
-            return forDrawer ? _drawerBackdropNode : _backdropNode;
+            _ = forDrawer;
+            return _backdropNode;
         }
 
         public bool OnPreDraw()
         {
-            if (!OperatingSystem.IsAndroidVersionAtLeast(33) || _isCapturingBackdrop || _isCapturingDrawer)
+            if (!_glassEnabled || !OperatingSystem.IsAndroidVersionAtLeast(33) || _isCapturingBackdrop)
             {
                 return true;
             }
@@ -102,10 +213,14 @@ namespace Wave.Code
             _rootView.GetLocationInWindow(_rootLoc);
 
             _isCapturingBackdrop = true;
+            bool isRecordingBackdrop = false;
             try
             {
                 _backdropNode.SetPosition(0, 0, w, h);
                 var rc = _backdropNode.BeginRecording(w, h);
+                isRecordingBackdrop = true;
+
+                // Захватываем только элементы БЕЗ LiquidGlassDrawable (RenderNode), чтобы исключить цикл.
                 DrawViewAtOffset(rc, _backdropView);
                 if (_tabPlayer.Visibility == ViewStates.Visible)
                 {
@@ -115,30 +230,15 @@ namespace Wave.Code
                 {
                     DrawViewAtOffset(rc, _tabSettings);
                 }
-                _backdropNode.EndRecording();
             }
             catch { }
             finally
             {
+                if (isRecordingBackdrop)
+                {
+                    try { _backdropNode.EndRecording(); } catch { }
+                }
                 _isCapturingBackdrop = false;
-            }
-
-            if (_drawerOverlay.Visibility == ViewStates.Visible && _drawerBackdropNode != null)
-            {
-                _isCapturingDrawer = true;
-                try
-                {
-                    _drawerBackdropNode.SetPosition(0, 0, w, h);
-                    var drc = _drawerBackdropNode.BeginRecording(w, h);
-                    DrawViewAtOffset(drc, _backdropView);
-                    DrawViewAtOffset(drc, _mainContent);
-                    _drawerBackdropNode.EndRecording();
-                }
-                catch { }
-                finally
-                {
-                    _isCapturingDrawer = false;
-                }
             }
 
             return true;
@@ -182,10 +282,6 @@ namespace Wave.Code
                     _backdropNode?.DiscardDisplayList();
                     _backdropNode?.Dispose();
                     _backdropNode = null;
-
-                    _drawerBackdropNode?.DiscardDisplayList();
-                    _drawerBackdropNode?.Dispose();
-                    _drawerBackdropNode = null;
                 }
             }
             base.Dispose(disposing);
@@ -194,73 +290,6 @@ namespace Wave.Code
 
     internal sealed class LiquidGlassDrawable : Drawable
     {
-        private const string LiquidGlassAgsl = @"
-uniform shader backdrop;
-uniform float4 uBounds;
-uniform float2 uRadii;
-uniform float uRefractionHeight;
-uniform float uRefractionAmount;
-uniform float uDispersion;
-uniform float uVibrancy;
-uniform float4 uTintColor;
-uniform float uHighlightStrength;
-uniform float uBorderWidth;
-
-float sdRoundedRect(float2 p, float2 halfSize, float radius) {
-    float2 q = abs(p) - halfSize + radius;
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - radius;
-}
-
-float2 sdNormal(float2 p, float2 halfSize, float radius) {
-    float2 q = abs(p) - halfSize + radius;
-    float2 s = float2(p.x >= 0.0 ? 1.0 : -1.0, p.y >= 0.0 ? 1.0 : -1.0);
-    if (q.x > 0.0 && q.y > 0.0) {
-        return normalize(q) * s;
-    } else if (q.x > q.y) {
-        return float2(s.x, 0.0);
-    } else {
-        return float2(0.0, s.y);
-    }
-}
-
-half4 main(float2 coord) {
-    float2 size = uBounds.zw - uBounds.xy;
-    float2 halfSize = size * 0.5;
-    float2 center = uBounds.xy + halfSize;
-    float2 p = coord - center;
-
-    float radius = clamp((p.x < 0.0) ? uRadii.x : uRadii.y, 0.0, min(halfSize.x, halfSize.y));
-    float sd = sdRoundedRect(p, halfSize, radius);
-    if (sd > 1.0) {
-        return half4(0.0);
-    }
-
-    float depth = max(-sd, 0.0);
-    float2 normal = sdNormal(p, halfSize, radius);
-
-    float t = clamp(1.0 - depth / max(uRefractionHeight, 1.0), 0.0, 1.0);
-    float lensCurve = pow(max(t, 0.0001), 1.75);
-    float2 offset = normal * (lensCurve * uRefractionAmount);
-
-    float3 refracted = float3(
-        float(backdrop.eval(coord - offset * (1.0 + uDispersion)).r),
-        float(backdrop.eval(coord - offset).g),
-        float(backdrop.eval(coord - offset * (1.0 - uDispersion)).b)
-    );
-
-    float lum = dot(refracted, float3(0.2126, 0.7152, 0.0722));
-    float3 vibrant = mix(float3(lum), refracted, uVibrancy);
-    float3 glass = mix(vibrant, uTintColor.rgb, uTintColor.a);
-
-    float rimMask = smoothstep(uBorderWidth, 0.0, depth);
-    float dirLight = pow(max(abs(dot(normal, normalize(float2(-0.62, -0.78)))), 0.0001), 1.6);
-    float specular = rimMask * (0.24 + 0.76 * dirLight) * uHighlightStrength;
-    glass = clamp(glass + float3(specular), 0.0, 1.0);
-
-    float aa = clamp(0.5 - sd, 0.0, 1.0);
-    return half4(glass * aa, aa);
-}";
-
         private readonly View _hostView;
         private readonly LiquidBackdropController _controller;
         private readonly float _density;
@@ -275,8 +304,10 @@ half4 main(float2 coord) {
         private RenderNode? _glassNode;
         private RuntimeShader? _shader;
         private GradientDrawable? _fallbackDrawable;
+        private GradientDrawable? _opaqueDrawable;
 
         private bool _isLight;
+        private bool _glassEnabled = true;
         private int _lastW = -1;
         private int _lastH = -1;
         private bool _effectDirty = true;
@@ -300,6 +331,7 @@ half4 main(float2 coord) {
             _blurDp = blurDp;
             _style = style;
             _forDrawer = forDrawer;
+            _glassEnabled = controller.IsGlassEnabled;
 
             _controller.Register(this);
 
@@ -308,7 +340,7 @@ half4 main(float2 coord) {
                 try
                 {
                     _glassNode = new RenderNode("WaveGlassSurface");
-                    _shader = new RuntimeShader(LiquidGlassAgsl);
+                    _shader = new RuntimeShader(LiquidGlassShaders.LiquidGlassAgsl);
                 }
                 catch
                 {
@@ -329,6 +361,13 @@ half4 main(float2 coord) {
             InvalidateSelf();
         }
 
+        public void SetGlassEnabled(bool enabled)
+        {
+            if (_glassEnabled == enabled) return;
+            _glassEnabled = enabled;
+            InvalidateSelf();
+        }
+
         public void InvalidateHost()
         {
             if (_hostView.Visibility == ViewStates.Visible)
@@ -341,27 +380,41 @@ half4 main(float2 coord) {
         {
             float leftR = _radiusLeftDp * _density;
             float rightR = _radiusRightDp * _density;
-            int strokePx = (int)Math.Max(1, 1.1f * _density);
+            int strokePx = _style == LiquidGlassStyle.Player
+                ? (int)Math.Max(1, 0.75f * _density)
+                : (int)Math.Max(1, 1.1f * _density);
 
-            int[] colors = _style switch
+            int[] glassColors = _style switch
             {
                 LiquidGlassStyle.Dense => _isLight
                     ? new[] { Color.Argb(172, 255, 255, 255).ToArgb(), Color.Argb(148, 236, 243, 255).ToArgb() }
                     : new[] { Color.Argb(156, 20, 24, 38).ToArgb(), Color.Argb(142, 11, 14, 24).ToArgb() },
                 LiquidGlassStyle.Player => _isLight
-                    ? new[] { Color.Argb(118, 255, 255, 255).ToArgb(), Color.Argb(90, 235, 241, 255).ToArgb() }
-                    : new[] { Color.Argb(104, 24, 28, 44).ToArgb(), Color.Argb(86, 12, 15, 24).ToArgb() },
+                    ? new[] { Color.Argb(108, 255, 255, 255).ToArgb(), Color.Argb(78, 234, 241, 255).ToArgb() }
+                    : new[] { Color.Argb(92, 24, 29, 46).ToArgb(), Color.Argb(72, 12, 15, 25).ToArgb() },
                 _ => _isLight
                     ? new[] { Color.Argb(172, 255, 255, 255).ToArgb(), Color.Argb(142, 235, 241, 255).ToArgb() }
                     : new[] { Color.Argb(146, 28, 33, 50).ToArgb(), Color.Argb(128, 14, 17, 28).ToArgb() }
             };
 
-            var gd = new GradientDrawable(GradientDrawable.Orientation.TopBottom, colors);
+            Color glassStroke = _style == LiquidGlassStyle.Player
+                ? (_isLight ? Color.Argb(96, 255, 255, 255) : Color.Argb(44, 255, 255, 255))
+                : (_isLight ? Color.Argb(200, 255, 255, 255) : Color.Argb(95, 255, 255, 255));
+
+            var gd = new GradientDrawable(GradientDrawable.Orientation.TopBottom, glassColors);
             gd.SetCornerRadii(new[] { leftR, leftR, rightR, rightR, rightR, rightR, leftR, leftR });
-            gd.SetStroke(
-                strokePx,
-                _isLight ? Color.Argb(220, 255, 255, 255) : Color.Argb(115, 255, 255, 255));
+            gd.SetStroke(strokePx, glassStroke);
             _fallbackDrawable = gd;
+
+            int[] opaqueColors = _isLight
+                ? new[] { Color.Rgb(255, 255, 255).ToArgb(), Color.Rgb(242, 246, 252).ToArgb() }
+                : new[] { Color.Rgb(28, 32, 46).ToArgb(), Color.Rgb(20, 23, 35).ToArgb() };
+            var od = new GradientDrawable(GradientDrawable.Orientation.TopBottom, opaqueColors);
+            od.SetCornerRadii(new[] { leftR, leftR, rightR, rightR, rightR, rightR, leftR, leftR });
+            od.SetStroke(
+                strokePx,
+                _isLight ? Color.Rgb(210, 220, 236) : Color.Rgb(48, 55, 78));
+            _opaqueDrawable = od;
         }
 
         public override void GetOutline(Outline outline)
@@ -379,9 +432,15 @@ half4 main(float2 coord) {
 
         public override void Draw(Canvas canvas)
         {
-            if ((!_forDrawer && _controller.IsCapturingBackdrop) ||
-                (_forDrawer && _controller.IsCapturingDrawer))
+            if (!_glassEnabled)
             {
+                DrawDrawable(canvas, _opaqueDrawable);
+                return;
+            }
+
+            if (_controller.IsCapturingBackdrop)
+            {
+                DrawDrawable(canvas, _fallbackDrawable);
                 return;
             }
 
@@ -396,17 +455,18 @@ half4 main(float2 coord) {
                 !canvas.IsHardwareAccelerated ||
                 !_controller.HasBackdrop ||
                 backdropNode == null ||
+                !backdropNode.HasDisplayList ||
                 _glassNode == null ||
                 _shader == null)
             {
-                DrawFallback(canvas);
+                DrawDrawable(canvas, _fallbackDrawable);
                 return;
             }
 
             try
             {
-                float blurPx = Math.Clamp(_blurDp * _density, 6f, 68f);
-                int pad = (int)Math.Ceiling(blurPx * 1.15f);
+                float blurPx = Math.Clamp(_blurDp * _density, 6f, 100f);
+                int pad = (int)Math.Ceiling(blurPx * 1.25f);
                 int nodeW = w + pad * 2;
                 int nodeH = h + pad * 2;
 
@@ -424,23 +484,31 @@ half4 main(float2 coord) {
                     float leftR = _radiusLeftDp * _density;
                     float rightR = _radiusRightDp * _density;
 
-                    float refHeight = _style == LiquidGlassStyle.Player ? 26f : (_style == LiquidGlassStyle.Dense ? 24f : 18f);
-                    float refAmount = _style == LiquidGlassStyle.Player ? 36f : (_style == LiquidGlassStyle.Dense ? 34f : 24f);
-                    float dispersion = _style == LiquidGlassStyle.Player ? 0.30f : (_style == LiquidGlassStyle.Dense ? 0.28f : 0.22f);
+                    float refHeight = _style == LiquidGlassStyle.Player ? 38f : (_style == LiquidGlassStyle.Dense ? 24f : 18f);
+                    float refAmount = _style == LiquidGlassStyle.Player ? 46f : (_style == LiquidGlassStyle.Dense ? 34f : 24f);
+                    float dispersion = _style == LiquidGlassStyle.Player ? 0.34f : (_style == LiquidGlassStyle.Dense ? 0.28f : 0.22f);
                     float highlight = _style == LiquidGlassStyle.Player
-                        ? (_isLight ? 0.72f : 0.58f)
+                        ? (_isLight ? 0.56f : 0.44f)
                         : (_style == LiquidGlassStyle.Dense
-                            ? (_isLight ? 0.70f : 0.56f)
-                            : (_isLight ? 0.62f : 0.44f));
+                            ? (_isLight ? 0.64f : 0.50f)
+                            : (_isLight ? 0.58f : 0.42f));
+
+                    float borderWidthDp = _style == LiquidGlassStyle.Player ? 1.4f : 1.8f;
+                    float edgeSoftnessDp = _style == LiquidGlassStyle.Player ? 2.4f : 0.85f;
+                    float innerGlowDp = _style == LiquidGlassStyle.Player ? 14.0f : 5.0f;
 
                     _shader.SetFloatUniform("uBounds", pad, pad, pad + w, pad + h);
                     _shader.SetFloatUniform("uRadii", leftR, rightR);
                     _shader.SetFloatUniform("uRefractionHeight", refHeight * _density);
                     _shader.SetFloatUniform("uRefractionAmount", refAmount * _density);
                     _shader.SetFloatUniform("uDispersion", dispersion);
-                    _shader.SetFloatUniform("uVibrancy", _isLight ? 1.42f : 1.56f);
+                    _shader.SetFloatUniform("uVibrancy", _style == LiquidGlassStyle.Player
+                        ? (_isLight ? 1.48f : 1.65f)
+                        : (_isLight ? 1.42f : 1.56f));
                     _shader.SetFloatUniform("uHighlightStrength", highlight);
-                    _shader.SetFloatUniform("uBorderWidth", 2.0f * _density);
+                    _shader.SetFloatUniform("uBorderWidth", borderWidthDp * _density);
+                    _shader.SetFloatUniform("uEdgeSoftness", edgeSoftnessDp * _density);
+                    _shader.SetFloatUniform("uInnerGlowWidth", innerGlowDp * _density);
 
                     if (_style == LiquidGlassStyle.Dense)
                     {
@@ -449,8 +517,8 @@ half4 main(float2 coord) {
                     }
                     else if (_style == LiquidGlassStyle.Player)
                     {
-                        if (_isLight) _shader.SetFloatUniform("uTintColor", 1.00f, 1.00f, 1.00f, 0.22f);
-                        else _shader.SetFloatUniform("uTintColor", 0.07f, 0.09f, 0.16f, 0.15f);
+                        if (_isLight) _shader.SetFloatUniform("uTintColor", 1.00f, 1.00f, 1.00f, 0.18f);
+                        else _shader.SetFloatUniform("uTintColor", 0.07f, 0.09f, 0.16f, 0.13f);
                     }
                     else
                     {
@@ -464,31 +532,49 @@ half4 main(float2 coord) {
                 }
 
                 _glassNode.SetPosition(0, 0, nodeW, nodeH);
-                var rc = _glassNode.BeginRecording(nodeW, nodeH);
-                rc.Save();
-                rc.Translate(pad - relX, pad - relY);
-                rc.DrawRenderNode(backdropNode);
-                rc.Restore();
-                _glassNode.EndRecording();
+                bool isRecording = false;
+                try
+                {
+                    var rc = _glassNode.BeginRecording(nodeW, nodeH);
+                    isRecording = true;
+                    rc.Save();
+                    rc.Translate(pad - relX, pad - relY);
+                    rc.DrawRenderNode(backdropNode);
+                    rc.Restore();
+                }
+                finally
+                {
+                    if (isRecording)
+                    {
+                        try { _glassNode.EndRecording(); } catch { }
+                    }
+                }
 
-                canvas.Save();
-                canvas.Translate(-pad, -pad);
-                canvas.DrawRenderNode(_glassNode);
-                canvas.Restore();
+                if (_glassNode.HasDisplayList)
+                {
+                    canvas.Save();
+                    canvas.Translate(-pad, -pad);
+                    canvas.DrawRenderNode(_glassNode);
+                    canvas.Restore();
+                }
+                else
+                {
+                    DrawDrawable(canvas, _fallbackDrawable);
+                }
             }
             catch
             {
                 _shaderFailed = true;
-                DrawFallback(canvas);
+                DrawDrawable(canvas, _fallbackDrawable);
             }
         }
 
-        private void DrawFallback(Canvas canvas)
+        private void DrawDrawable(Canvas canvas, Drawable? drawable)
         {
-            if (_fallbackDrawable != null)
+            if (drawable != null)
             {
-                _fallbackDrawable.Bounds = Bounds;
-                _fallbackDrawable.Draw(canvas);
+                drawable.Bounds = Bounds;
+                drawable.Draw(canvas);
             }
         }
 
@@ -496,7 +582,7 @@ half4 main(float2 coord) {
         public override void SetColorFilter(ColorFilter? colorFilter) { }
 
 #pragma warning disable CS0672, CA1422
-        public override int Opacity => (int)Format.Translucent;
+        public override int Opacity => _glassEnabled ? (int)Format.Translucent : (int)Format.Opaque;
 #pragma warning restore CS0672, CA1422
 
         protected override void Dispose(bool disposing)
@@ -516,6 +602,243 @@ half4 main(float2 coord) {
                 }
                 _fallbackDrawable?.Dispose();
                 _fallbackDrawable = null;
+                _opaqueDrawable?.Dispose();
+                _opaqueDrawable = null;
+            }
+            base.Dispose(disposing);
+        }
+    }
+
+    // Лёгкий Liquid Glass для карточек треков без RenderNode/RenderEffect (без циклов и просадок при скролле)
+    internal sealed class LiquidTrackGlassDrawable : Drawable
+    {
+        private readonly View _hostView;
+        private readonly LiquidBackdropController _controller;
+        private readonly float _density;
+        private readonly float _radiusDp;
+        private readonly int[] _rootLoc = new int[2];
+        private readonly int[] _hostLoc = new int[2];
+        private readonly Matrix _shaderMatrix = new Matrix();
+        private readonly Paint _paint = new Paint(PaintFlags.AntiAlias | PaintFlags.FilterBitmap);
+
+        private RuntimeShader? _shader;
+        private BitmapShader? _backdropShader;
+        private int _lastBackdropVersion = -1;
+        private int _lastW = -1;
+        private int _lastH = -1;
+        private bool _isLight;
+        private bool _isActive;
+        private bool _glassEnabled = true;
+        private bool _effectDirty = true;
+        private bool _shaderFailed;
+
+        private GradientDrawable? _fallbackDrawable;
+        private GradientDrawable? _opaqueDrawable;
+
+        public LiquidTrackGlassDrawable(
+            View hostView,
+            LiquidBackdropController controller,
+            float density,
+            float radiusDp = 16f)
+        {
+            _hostView = hostView;
+            _controller = controller;
+            _density = density;
+            _radiusDp = radiusDp;
+            _glassEnabled = controller.IsGlassEnabled;
+
+            if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            {
+                try
+                {
+                    _shader = new RuntimeShader(LiquidGlassShaders.LiquidGlassAgsl);
+                }
+                catch
+                {
+                    _shaderFailed = true;
+                    _shader = null;
+                }
+            }
+
+            RebuildFallbackDrawables();
+        }
+
+        public void SetState(bool isLight, bool isActive, bool isGlassEnabled)
+        {
+            if (_isLight == isLight && _isActive == isActive && _glassEnabled == isGlassEnabled) return;
+            _isLight = isLight;
+            _isActive = isActive;
+            _glassEnabled = isGlassEnabled;
+            _effectDirty = true;
+            RebuildFallbackDrawables();
+            InvalidateSelf();
+        }
+
+        private void RebuildFallbackDrawables()
+        {
+            float r = _radiusDp * _density;
+            int strokePx = (int)Math.Max(1, 0.75f * _density);
+
+            int[] glassColors = _isLight
+                ? (_isActive
+                    ? new[] { Color.Argb(132, 255, 255, 255).ToArgb(), Color.Argb(92, 214, 232, 255).ToArgb() }
+                    : new[] { Color.Argb(78, 255, 255, 255).ToArgb(), Color.Argb(44, 236, 244, 255).ToArgb() })
+                : (_isActive
+                    ? new[] { Color.Argb(62, 165, 202, 255).ToArgb(), Color.Argb(28, 120, 165, 235).ToArgb() }
+                    : new[] { Color.Argb(26, 255, 255, 255).ToArgb(), Color.Argb(10, 255, 255, 255).ToArgb() });
+
+            Color glassStroke = _isLight
+                ? (_isActive ? Color.Argb(115, 82, 116, 198) : Color.Argb(90, 255, 255, 255))
+                : (_isActive ? Color.Argb(95, 200, 224, 255) : Color.Argb(34, 255, 255, 255));
+
+            var gd = new GradientDrawable(GradientDrawable.Orientation.TopBottom, glassColors);
+            gd.SetCornerRadius(r);
+            gd.SetStroke(strokePx, glassStroke);
+            _fallbackDrawable = gd;
+
+            int[] opaqueColors = _isLight
+                ? (_isActive
+                    ? new[] { Color.Rgb(234, 242, 255).ToArgb(), Color.Rgb(220, 232, 250).ToArgb() }
+                    : new[] { Color.Rgb(255, 255, 255).ToArgb(), Color.Rgb(245, 248, 253).ToArgb() })
+                : (_isActive
+                    ? new[] { Color.Rgb(42, 49, 72).ToArgb(), Color.Rgb(32, 38, 56).ToArgb() }
+                    : new[] { Color.Rgb(24, 27, 38).ToArgb(), Color.Rgb(19, 22, 32).ToArgb() });
+
+            Color opaqueStroke = _isLight
+                ? (_isActive ? Color.Rgb(120, 150, 215) : Color.Rgb(218, 226, 240))
+                : (_isActive ? Color.Rgb(92, 112, 158) : Color.Rgb(40, 46, 66));
+
+            var od = new GradientDrawable(GradientDrawable.Orientation.TopBottom, opaqueColors);
+            od.SetCornerRadius(r);
+            od.SetStroke(strokePx, opaqueStroke);
+            _opaqueDrawable = od;
+        }
+
+        public override void Draw(Canvas canvas)
+        {
+            if (!_glassEnabled)
+            {
+                DrawDrawable(canvas, _opaqueDrawable);
+                return;
+            }
+
+            int w = Bounds.Width();
+            int h = Bounds.Height();
+            if (w <= 0 || h <= 0) return;
+
+            var bmp = _controller.GetBackdropBitmap(out int bmpVersion);
+            int rootW = _controller.RootView.Width;
+            int rootH = _controller.RootView.Height;
+
+            if (!OperatingSystem.IsAndroidVersionAtLeast(33) ||
+                _shaderFailed ||
+                !canvas.IsHardwareAccelerated ||
+                _shader == null ||
+                bmp == null ||
+                rootW <= 0 ||
+                rootH <= 0)
+            {
+                DrawDrawable(canvas, _fallbackDrawable);
+                return;
+            }
+
+            try
+            {
+                if (_backdropShader == null || _lastBackdropVersion != bmpVersion)
+                {
+                    _backdropShader?.Dispose();
+                    _backdropShader = new BitmapShader(bmp, Shader.TileMode.Clamp!, Shader.TileMode.Clamp!);
+                    _lastBackdropVersion = bmpVersion;
+                }
+
+                _controller.RootView.GetLocationInWindow(_rootLoc);
+                _hostView.GetLocationInWindow(_hostLoc);
+                float relX = _hostLoc[0] - _rootLoc[0];
+                float relY = _hostLoc[1] - _rootLoc[1];
+
+                _shaderMatrix.Reset();
+                _shaderMatrix.SetScale((float)rootW / bmp.Width, (float)rootH / bmp.Height);
+                _shaderMatrix.PostTranslate(-relX, -relY);
+                _backdropShader.SetLocalMatrix(_shaderMatrix);
+                _shader.SetInputShader("backdrop", _backdropShader);
+
+                if (_lastW != w || _lastH != h || _effectDirty)
+                {
+                    _lastW = w;
+                    _lastH = h;
+                    _effectDirty = false;
+
+                    float r = _radiusDp * _density;
+                    float highlight = _isLight
+                        ? (_isActive ? 0.64f : 0.46f)
+                        : (_isActive ? 0.54f : 0.36f);
+
+                    _shader.SetFloatUniform("uBounds", 0f, 0f, w, h);
+                    _shader.SetFloatUniform("uRadii", r, r);
+                    _shader.SetFloatUniform("uRefractionHeight", 18f * _density);
+                    _shader.SetFloatUniform("uRefractionAmount", 24f * _density);
+                    _shader.SetFloatUniform("uDispersion", 0.28f);
+                    _shader.SetFloatUniform("uVibrancy", _isLight ? 1.46f : 1.72f);
+                    _shader.SetFloatUniform("uHighlightStrength", highlight);
+                    _shader.SetFloatUniform("uBorderWidth", 1.3f * _density);
+                    _shader.SetFloatUniform("uEdgeSoftness", 2.0f * _density);
+                    _shader.SetFloatUniform("uInnerGlowWidth", 10.0f * _density);
+
+                    if (_isLight)
+                    {
+                        if (_isActive) _shader.SetFloatUniform("uTintColor", 0.86f, 0.92f, 1.00f, 0.46f);
+                        else _shader.SetFloatUniform("uTintColor", 1.00f, 1.00f, 1.00f, 0.32f);
+                    }
+                    else
+                    {
+                        if (_isActive) _shader.SetFloatUniform("uTintColor", 0.16f, 0.24f, 0.42f, 0.34f);
+                        else _shader.SetFloatUniform("uTintColor", 0.08f, 0.10f, 0.18f, 0.24f);
+                    }
+                }
+
+                _paint.SetShader(_shader);
+                canvas.DrawRect(0f, 0f, w, h, _paint);
+            }
+            catch
+            {
+                _shaderFailed = true;
+                DrawDrawable(canvas, _fallbackDrawable);
+            }
+        }
+
+        private void DrawDrawable(Canvas canvas, Drawable? drawable)
+        {
+            if (drawable != null)
+            {
+                drawable.Bounds = Bounds;
+                drawable.Draw(canvas);
+            }
+        }
+
+        public override void SetAlpha(int alpha) { }
+        public override void SetColorFilter(ColorFilter? colorFilter) { }
+
+#pragma warning disable CS0672, CA1422
+        public override int Opacity => _glassEnabled ? (int)Format.Translucent : (int)Format.Opaque;
+#pragma warning restore CS0672, CA1422
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _paint.SetShader(null);
+                _paint.Dispose();
+                if (OperatingSystem.IsAndroidVersionAtLeast(33))
+                {
+                    _shader?.Dispose();
+                    _shader = null;
+                }
+                _backdropShader?.Dispose();
+                _backdropShader = null;
+                _fallbackDrawable?.Dispose();
+                _fallbackDrawable = null;
+                _opaqueDrawable?.Dispose();
+                _opaqueDrawable = null;
             }
             base.Dispose(disposing);
         }

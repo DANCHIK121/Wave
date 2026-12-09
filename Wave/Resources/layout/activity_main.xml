@@ -157,7 +157,7 @@
                             android:text="Играть"
                             android:textAllCaps="false"
                             android:textStyle="bold"
-                            android:textColor="#11131A" />
+                            android:textColor="#FFFFFF" />
 
 						<Button
                             android:id="@+id/btnNext"
@@ -206,7 +206,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Воспроизведение работает только с вашего сервера. Адрес и тема сохраняются автоматически."
+                    android:text="Воспроизведение работает только с вашего сервера. Адрес, тема и прозрачность сохраняются автоматически."
                     android:textSize="13sp"
                     android:textColor="#C2C6D6" />
 
@@ -243,6 +243,43 @@
                         android:layout_weight="1"
                         android:layout_marginLeft="6dp"
                         android:text="Светлая"
+                        android:textAllCaps="false"
+                        android:textStyle="bold" />
+				</LinearLayout>
+
+				<TextView
+                    android:id="@+id/txtGlassLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Эффект прозрачности"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="#F0F2FA" />
+
+				<LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="8dp">
+
+					<Button
+                        android:id="@+id/btnGlassOn"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:layout_marginRight="6dp"
+                        android:text="Вкл"
+                        android:textAllCaps="false"
+                        android:textStyle="bold" />
+
+					<Button
+                        android:id="@+id/btnGlassOff"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:layout_marginLeft="6dp"
+                        android:text="Выкл"
                         android:textAllCaps="false"
                         android:textStyle="bold" />
 				</LinearLayout>
@@ -289,7 +326,7 @@
                     android:text="Сохранить и подключиться"
                     android:textAllCaps="false"
                     android:textStyle="bold"
-                    android:textColor="#11131A" />
+                    android:textColor="#FFFFFF" />
 
 				<Button
                     android:id="@+id/btnUseAdbLocal"
@@ -405,7 +442,7 @@
                         android:text="Найти"
                         android:textAllCaps="false"
                         android:textStyle="bold"
-                        android:textColor="#11131A" />
+                        android:textColor="#FFFFFF" />
 				</LinearLayout>
 			</LinearLayout>
 		</LinearLayout>
@@ -502,7 +539,7 @@
                     android:text="Найти"
                     android:textAllCaps="false"
                     android:textStyle="bold"
-                    android:textColor="#11131A" />
+                    android:textColor="#FFFFFF" />
 
 				<Button
                     android:id="@+id/btnDrawerResetArtist"
@@ -528,19 +565,10 @@
                 android:overScrollMode="never" />
 
 			<Button
-                android:id="@+id/btnDrawerTheme"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="10dp"
-                android:text="Тема: Тёмная"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF" />
-
-			<Button
                 android:id="@+id/btnDrawerPlayer"
                 android:layout_width="match_parent"
                 android:layout_height="42dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:text="Плеер"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF" />

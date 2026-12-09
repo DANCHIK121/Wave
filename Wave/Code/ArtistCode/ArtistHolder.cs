@@ -7,6 +7,7 @@
         public bool HasBound { get; set; }
         public bool LastSelected { get; set; }
         public bool LastLight { get; set; }
+        public bool LastGlass { get; set; }
 
         public ArtistViewHolder(TextView name, TextView count)
         {
