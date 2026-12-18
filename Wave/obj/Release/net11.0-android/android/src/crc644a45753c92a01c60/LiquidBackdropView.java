@@ -1,4 +1,4 @@
-package crc64fe227da975346f16;
+package crc644a45753c92a01c60;
 
 
 public class LiquidBackdropView
@@ -14,14 +14,14 @@ public class LiquidBackdropView
 			"n_onDraw:(Landroid/graphics/Canvas;)V:GetOnDraw_Landroid_graphics_Canvas_Handler\n" +
 			"n_onDetachedFromWindow:()V:GetOnDetachedFromWindowHandler\n" +
 			"";
-		mono.android.Runtime.register ("Wave.Code.LiquidBackdropView, Wave", LiquidBackdropView.class, __md_methods);
+		mono.android.Runtime.register ("Wave.Code.LiquidGlassCode.LiquidBackdropView, Wave", LiquidBackdropView.class, __md_methods);
 	}
 
 	public LiquidBackdropView (android.content.Context p0, android.util.AttributeSet p1, int p2, int p3)
 	{
 		super (p0, p1, p2, p3);
 		if (getClass () == LiquidBackdropView.class) {
-			mono.android.TypeManager.Activate ("Wave.Code.LiquidBackdropView, Wave", "Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android:System.Int32, System.Private.CoreLib:System.Int32, System.Private.CoreLib", this, new java.lang.Object[] { p0, p1, p2, p3 });
+			mono.android.TypeManager.Activate ("Wave.Code.LiquidGlassCode.LiquidBackdropView, Wave", "Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android:System.Int32, System.Private.CoreLib:System.Int32, System.Private.CoreLib", this, new java.lang.Object[] { p0, p1, p2, p3 });
 		}
 	}
 
@@ -29,7 +29,7 @@ public class LiquidBackdropView
 	{
 		super (p0, p1, p2);
 		if (getClass () == LiquidBackdropView.class) {
-			mono.android.TypeManager.Activate ("Wave.Code.LiquidBackdropView, Wave", "Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android:System.Int32, System.Private.CoreLib", this, new java.lang.Object[] { p0, p1, p2 });
+			mono.android.TypeManager.Activate ("Wave.Code.LiquidGlassCode.LiquidBackdropView, Wave", "Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android:System.Int32, System.Private.CoreLib", this, new java.lang.Object[] { p0, p1, p2 });
 		}
 	}
 
@@ -37,7 +37,7 @@ public class LiquidBackdropView
 	{
 		super (p0, p1);
 		if (getClass () == LiquidBackdropView.class) {
-			mono.android.TypeManager.Activate ("Wave.Code.LiquidBackdropView, Wave", "Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android", this, new java.lang.Object[] { p0, p1 });
+			mono.android.TypeManager.Activate ("Wave.Code.LiquidGlassCode.LiquidBackdropView, Wave", "Android.Content.Context, Mono.Android:Android.Util.IAttributeSet, Mono.Android", this, new java.lang.Object[] { p0, p1 });
 		}
 	}
 
@@ -45,7 +45,7 @@ public class LiquidBackdropView
 	{
 		super (p0);
 		if (getClass () == LiquidBackdropView.class) {
-			mono.android.TypeManager.Activate ("Wave.Code.LiquidBackdropView, Wave", "Android.Content.Context, Mono.Android", this, new java.lang.Object[] { p0 });
+			mono.android.TypeManager.Activate ("Wave.Code.LiquidGlassCode.LiquidBackdropView, Wave", "Android.Content.Context, Mono.Android", this, new java.lang.Object[] { p0 });
 		}
 	}
 

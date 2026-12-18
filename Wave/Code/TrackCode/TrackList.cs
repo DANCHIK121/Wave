@@ -1,5 +1,6 @@
 ﻿using Android.Text;
 using Android.Views;
+using Android.Widget;
 using Android.Content;
 using Android.Graphics;
 using Android.Graphics.Drawables;
@@ -116,6 +117,21 @@ namespace Wave.Code.TrackCode
             _activeWaveView?.SetAnimating(_isPlaying && _isUiActive);
         }
 
+        public void ResetRowTransforms(ListView listView)
+        {
+            int count = listView.ChildCount;
+            for (int i = 0; i < count; i++)
+            {
+                var child = listView.GetChildAt(i);
+                if (child == null) continue;
+                child.Animate()?.Cancel();
+                child.Alpha = 1f;
+                child.ScaleX = 1f;
+                child.ScaleY = 1f;
+                child.TranslationY = 0f;
+            }
+        }
+
         public void SetPlaybackState(string trackId, bool isPlaying, bool notify = true)
         {
             bool trackChanged = _activeTrackId != trackId;
@@ -191,7 +207,10 @@ namespace Wave.Code.TrackCode
                 row.AddView(titleRow);
                 row.AddView(txtSub);
 
-                holder = new TrackViewHolder(waveView, txtTitle, txtSub);
+                holder = new TrackViewHolder(waveView, txtTitle, txtSub)
+                {
+                    HostRow = row
+                };
                 if (_glassController != null)
                 {
                     var trackGlass = new LiquidTrackGlassDrawable(row, _glassController, _density, 16f);
@@ -200,6 +219,12 @@ namespace Wave.Code.TrackCode
                 }
                 row.Tag = holder;
             }
+
+            row.Animate()?.Cancel();
+            row.Alpha = 1f;
+            row.ScaleX = 1f;
+            row.ScaleY = 1f;
+            row.TranslationY = 0f;
 
             var item = _items[position];
             bool isActive = !string.IsNullOrEmpty(_activeTrackId) && item.Id == _activeTrackId;

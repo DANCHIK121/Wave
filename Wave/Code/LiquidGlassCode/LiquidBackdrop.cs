@@ -2,7 +2,7 @@
 using Android.Content;
 using Android.Graphics;
 
-namespace Wave.Code
+namespace Wave.Code.LiquidGlassCode
 {
     // Статичный кэшированный стеклянный фон (0 FPS в простое, без real-time blur-шейдера)
     internal sealed class LiquidBackdropView : View

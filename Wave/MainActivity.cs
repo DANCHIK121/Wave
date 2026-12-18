@@ -1,20 +1,19 @@
+using Android.Animation;
+using Android.Content;
+using Android.Content.Res;
+using Android.Graphics;
 using Android.OS;
 using Android.Views;
-using Android.Content;
-using Android.Graphics;
-using Android.Animation;
-using Android.Content.Res;
 using Android.Views.Animations;
 using Android.Views.InputMethods;
-using Android.Graphics.Drawables;
-
+using Android.Widget;
 using System.Text.Json;
-
 using Wave.Code;
-using Wave.Code.TrackCode;
 using Wave.Code.ArtistCode;
-using Wave.Code.WaveService;
+using Wave.Code.LiquidGlassCode;
 using Wave.Code.SystemBarCode;
+using Wave.Code.TrackCode;
+using Wave.Code.WaveService;
 using Wave.GeneralStructedClasses;
 
 namespace Wave
@@ -47,6 +46,7 @@ namespace Wave
         private const int ReqLocalNetwork = 1001;
         private const int ReqNotifications = 1002;
         private const int SearchDebounceMs = 180;
+        private const int ScrollArrowHideDelayMs = 2200;
 
         private static readonly HttpClient Http = new HttpClient(new SocketsHttpHandler
         {
@@ -73,20 +73,25 @@ namespace Wave
 
         private Button _btnMenu = null!;
         private TextView _txtHeaderTitle = null!;
+        private Button _btnClearArtist = null!;
         private FrameLayout _tabPlayer = null!;
         private ScrollView _tabSettings = null!;
 
+        private FrameLayout _scrollJumpContainer = null!;
+        private LiquidScrollArrowView _btnScrollUp = null!;
+        private LiquidScrollArrowView _btnScrollDown = null!;
+        private int _activeScrollArrowDir;
+
         private FrameLayout _drawerOverlay = null!;
         private View _drawerScrim = null!;
-        private LinearLayout _drawerPanel = null!;
+        private FrameLayout _drawerPanel = null!;
+        private LinearLayout _drawerTopOverlay = null!;
+        private LinearLayout _drawerHeaderBar = null!;
         private TextView _txtDrawerTitle = null!;
-        private TextView _txtDrawerSubtitle = null!;
-        private Button _btnCloseDrawer = null!;
         private EditText _edtDrawerArtist = null!;
         private Button _btnDrawerFindArtist = null!;
-        private Button _btnDrawerResetArtist = null!;
         private ListView _listArtists = null!;
-        private Button _btnDrawerPlayer = null!;
+        private FrameLayout _drawerBottomDock = null!;
         private Button _btnDrawerSettings = null!;
         private DrawerAnimUpdateListener? _drawerAnimListener;
         private bool _isDrawerOpen;
@@ -106,7 +111,6 @@ namespace Wave
         private Button _btnNext = null!;
 
         private TextView _txtSettingsHeading = null!;
-        private TextView _txtSettingsDesc = null!;
         private TextView _txtThemeLabel = null!;
         private Button _btnThemeDark = null!;
         private Button _btnThemeLight = null!;
@@ -117,15 +121,18 @@ namespace Wave
         private EditText _edtServerUrl = null!;
         private CheckBox _chkAutoConnect = null!;
         private Button _btnSaveConnect = null!;
-        private Button _btnUseAdbLocal = null!;
         private TextView _txtSettingsStatus = null!;
         private Button _btnBackToPlayer = null!;
 
         private LiquidGlassDrawable _headerGlass = null!;
         private LiquidGlassDrawable _playerGlass = null!;
         private LiquidGlassDrawable _queryGlass = null!;
-        private LiquidGlassDrawable _searchBtnGlass = null!;
         private LiquidGlassDrawable _drawerGlass = null!;
+        private LiquidGlassDrawable _drawerHeaderGlass = null!;
+        private LiquidGlassDrawable _drawerArtistQueryGlass = null!;
+        private LiquidGlassDrawable _serverUrlGlass = null!;
+        private LiquidGlassDrawable _settingsStatusGlass = null!;
+        private readonly Dictionary<View, LiquidGlassDrawable> _buttonGlassMap = new();
 
         private readonly List<StreamTrack> _allTracks = new();
         private readonly List<StreamTrack> _visibleTracks = new();
@@ -143,6 +150,14 @@ namespace Wave
         private Action? _progressRunnable;
         private Action? _queryDebounceRunnable;
         private Action? _artistDebounceRunnable;
+        private Action? _scrollArrowHideRunnable;
+
+        private ValueAnimator? _arrowScrollAnimator;
+        private ArrowScrollUpdateListener? _arrowScrollUpdateListener;
+        private ArrowScrollEndListener? _arrowScrollEndListener;
+        private bool _isProgrammaticArrowScroll;
+        private int _lastTrackFirstVisible = -1;
+        private int _lastTrackFirstTop;
 
         private string _activeServerUrl = "";
         private string _boundWifiHost = "";
@@ -165,15 +180,58 @@ namespace Wave
         private sealed class DrawerAnimUpdateListener : Java.Lang.Object, ValueAnimator.IAnimatorUpdateListener
         {
             private readonly View _target;
+            private readonly LiquidBackdropController _controller;
 
-            public DrawerAnimUpdateListener(View target)
+            public DrawerAnimUpdateListener(View target, LiquidBackdropController controller)
             {
                 _target = target;
+                _controller = controller;
             }
 
             public void OnAnimationUpdate(ValueAnimator animation)
             {
                 _target.Invalidate();
+                _controller.InvalidateGlass();
+            }
+        }
+
+        private sealed class ArrowScrollUpdateListener : Java.Lang.Object, ValueAnimator.IAnimatorUpdateListener
+        {
+            private readonly Action<float> _onFrame;
+
+            public ArrowScrollUpdateListener(Action<float> onFrame)
+            {
+                _onFrame = onFrame;
+            }
+
+            public void OnAnimationUpdate(ValueAnimator animation)
+            {
+                float f = animation.AnimatedValue is Java.Lang.Float jf ? jf.FloatValue() : 1f;
+                _onFrame(f);
+            }
+        }
+
+        private sealed class ArrowScrollEndListener : AnimatorListenerAdapter
+        {
+            private readonly Action _onFinished;
+            private bool _cancelled;
+
+            public ArrowScrollEndListener(Action onFinished)
+            {
+                _onFinished = onFinished;
+            }
+
+            public override void OnAnimationCancel(Animator animation)
+            {
+                _cancelled = true;
+            }
+
+            public override void OnAnimationEnd(Animator animation)
+            {
+                if (!_cancelled)
+                {
+                    _onFinished();
+                }
             }
         }
 
@@ -199,20 +257,22 @@ namespace Wave
 
             _btnMenu = FindViewById<Button>(Resource.Id.btnMenu)!;
             _txtHeaderTitle = FindViewById<TextView>(Resource.Id.txtHeaderTitle)!;
+            _btnClearArtist = FindViewById<Button>(Resource.Id.btnClearArtist)!;
             _tabPlayer = FindViewById<FrameLayout>(Resource.Id.tabPlayer)!;
             _tabSettings = FindViewById<ScrollView>(Resource.Id.tabSettings)!;
 
+            _scrollJumpContainer = FindViewById<FrameLayout>(Resource.Id.scrollJumpContainer)!;
+
             _drawerOverlay = FindViewById<FrameLayout>(Resource.Id.drawerOverlay)!;
             _drawerScrim = FindViewById<View>(Resource.Id.drawerScrim)!;
-            _drawerPanel = FindViewById<LinearLayout>(Resource.Id.drawerPanel)!;
+            _drawerPanel = FindViewById<FrameLayout>(Resource.Id.drawerPanel)!;
+            _drawerTopOverlay = FindViewById<LinearLayout>(Resource.Id.drawerTopOverlay)!;
+            _drawerHeaderBar = FindViewById<LinearLayout>(Resource.Id.drawerHeaderBar)!;
             _txtDrawerTitle = FindViewById<TextView>(Resource.Id.txtDrawerTitle)!;
-            _txtDrawerSubtitle = FindViewById<TextView>(Resource.Id.txtDrawerSubtitle)!;
-            _btnCloseDrawer = FindViewById<Button>(Resource.Id.btnCloseDrawer)!;
             _edtDrawerArtist = FindViewById<EditText>(Resource.Id.edtDrawerArtist)!;
             _btnDrawerFindArtist = FindViewById<Button>(Resource.Id.btnDrawerFindArtist)!;
-            _btnDrawerResetArtist = FindViewById<Button>(Resource.Id.btnDrawerResetArtist)!;
             _listArtists = FindViewById<ListView>(Resource.Id.listArtists)!;
-            _btnDrawerPlayer = FindViewById<Button>(Resource.Id.btnDrawerPlayer)!;
+            _drawerBottomDock = FindViewById<FrameLayout>(Resource.Id.drawerBottomDock)!;
             _btnDrawerSettings = FindViewById<Button>(Resource.Id.btnDrawerSettings)!;
 
             _edtQuery = FindViewById<EditText>(Resource.Id.edtQuery)!;
@@ -229,7 +289,6 @@ namespace Wave
             _btnNext = FindViewById<Button>(Resource.Id.btnNext)!;
 
             _txtSettingsHeading = FindViewById<TextView>(Resource.Id.txtSettingsHeading)!;
-            _txtSettingsDesc = FindViewById<TextView>(Resource.Id.txtSettingsDesc)!;
             _txtThemeLabel = FindViewById<TextView>(Resource.Id.txtThemeLabel)!;
             _btnThemeDark = FindViewById<Button>(Resource.Id.btnThemeDark)!;
             _btnThemeLight = FindViewById<Button>(Resource.Id.btnThemeLight)!;
@@ -240,37 +299,101 @@ namespace Wave
             _edtServerUrl = FindViewById<EditText>(Resource.Id.edtServerUrl)!;
             _chkAutoConnect = FindViewById<CheckBox>(Resource.Id.chkAutoConnect)!;
             _btnSaveConnect = FindViewById<Button>(Resource.Id.btnSaveConnect)!;
-            _btnUseAdbLocal = FindViewById<Button>(Resource.Id.btnUseAdbLocal)!;
             _txtSettingsStatus = FindViewById<TextView>(Resource.Id.txtSettingsStatus)!;
             _btnBackToPlayer = FindViewById<Button>(Resource.Id.btnBackToPlayer)!;
 
             _density = Resources?.DisplayMetrics?.Density ?? 3f;
+
+            _btnScrollUp = new LiquidScrollArrowView(this, ScrollArrowDirection.Up, _density)
+            {
+                Visibility = ViewStates.Gone
+            };
+            _btnScrollDown = new LiquidScrollArrowView(this, ScrollArrowDirection.Down, _density)
+            {
+                Visibility = ViewStates.Gone
+            };
+            _scrollJumpContainer.AddView(_btnScrollUp, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MatchParent,
+                ViewGroup.LayoutParams.MatchParent));
+            _scrollJumpContainer.AddView(_btnScrollDown, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MatchParent,
+                ViewGroup.LayoutParams.MatchParent));
 
             _glassController = new LiquidBackdropController(
                 _rootFrame,
                 _backdrop,
                 _tabPlayer,
                 _listTracks,
-                _tabSettings,
-                _mainContent,
-                _drawerOverlay);
+                _drawerOverlay,
+                _drawerPanel,
+                _listArtists);
 
             InitLiquidGlassSurfaces();
 
             _topOverlay.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_topOverlay, applyTop: true, applyBottom: false));
             _playerDock.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_playerDock, applyTop: false, applyBottom: true, extraBottomPx: (int)(6 * _density)));
-            _settingsInner.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_settingsInner, applyTop: false, applyBottom: true, extraBottomPx: (int)(16 * _density)));
-            _drawerPanel.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_drawerPanel, applyTop: true, applyBottom: true, extraBottomPx: (int)(12 * _density)));
+            _settingsInner.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_settingsInner, applyTop: false, applyBottom: true, extraBottomPx: (int)(18 * _density)));
+            _drawerTopOverlay.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_drawerTopOverlay, applyTop: true, applyBottom: false, extraTopPx: (int)(4 * _density)));
+            _drawerBottomDock.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_drawerBottomDock, applyTop: false, applyBottom: true, extraBottomPx: (int)(8 * _density)));
 
             _topOverlay.LayoutChange += (_, _) => SyncScrollPadding();
             _playerDock.LayoutChange += (_, _) => SyncScrollPadding();
+            _drawerTopOverlay.LayoutChange += (_, _) => SyncDrawerScrollPadding();
+            _drawerBottomDock.LayoutChange += (_, _) => SyncDrawerScrollPadding();
 
             _trackAdapter = new TrackListAdapter(this, _visibleTracks, _density, _glassController);
             _listTracks.Adapter = _trackAdapter;
-            _listTracks.Scroll += (_, _) => _glassController.InvalidateGlass();
+            _listTracks.SetFriction(ViewConfiguration.ScrollFriction * 0.62f);
 
-            _artistAdapter = new ArtistListAdapter(this, _visibleArtists, _density);
+            _listTracks.Touch += (_, e) =>
+            {
+                if (e.Event?.ActionMasked == MotionEventActions.Down && _isProgrammaticArrowScroll)
+                {
+                    CancelArrowScroll();
+                }
+                e.Handled = false;
+            };
+
+            _listTracks.ScrollStateChanged += (_, e) =>
+            {
+                if (e.ScrollState == ScrollState.Idle && !_isProgrammaticArrowScroll)
+                {
+                    ScheduleScrollArrowAutoHide();
+                }
+            };
+
+            _listTracks.Scroll += (_, e) =>
+            {
+                var firstChild = _listTracks.ChildCount > 0 ? _listTracks.GetChildAt(0) : null;
+                int firstPos = e.FirstVisibleItem;
+                int firstTop = firstChild?.Top ?? 0;
+
+                int deltaY = 0;
+                if (_lastTrackFirstVisible >= 0)
+                {
+                    int rowH = firstChild != null ? firstChild.Height + _listTracks.DividerHeight : (int)(72 * _density);
+                    deltaY = (firstPos - _lastTrackFirstVisible) * rowH + (_lastTrackFirstTop - firstTop);
+                }
+                _lastTrackFirstVisible = firstPos;
+                _lastTrackFirstTop = firstTop;
+
+                _glassController.InvalidateGlass();
+
+                if (!_isProgrammaticArrowScroll)
+                {
+                    UpdateScrollArrowOnScroll(deltaY);
+                }
+            };
+
+            _artistAdapter = new ArtistListAdapter(this, _visibleArtists, _density, _glassController);
             _listArtists.Adapter = _artistAdapter;
+            _listArtists.SetFriction(ViewConfiguration.ScrollFriction * 0.70f);
+            _listArtists.Scroll += (_, _) => _glassController.InvalidateGlass();
+
+            if (OperatingSystem.IsAndroidVersionAtLeast(23))
+            {
+                _tabSettings.ScrollChange += (_, _) => _glassController.InvalidateGlass();
+            }
 
             _handler = new Handler(Looper.MainLooper!);
 
@@ -288,12 +411,33 @@ namespace Wave
                 if (_isDrawerOpen) CloseDrawer();
                 else OpenDrawer();
             };
-            _btnCloseDrawer.Click += (_, _) =>
-            {
-                AnimateLiquidTap(_btnCloseDrawer);
-                CloseDrawer();
-            };
             _drawerScrim.Click += (_, _) => CloseDrawer();
+
+            _btnClearArtist.Click += (_, _) =>
+            {
+                AnimateLiquidTap(_btnClearArtist);
+                ClearArtistFilter();
+            };
+
+            _btnScrollUp.Click += (_, _) =>
+            {
+                AnimateLiquidTap(_btnScrollUp);
+                _btnScrollUp.TriggerImpulse();
+                StartSmoothArrowScroll(scrollToTop: true);
+            };
+
+            _btnScrollDown.Click += (_, _) =>
+            {
+                AnimateLiquidTap(_btnScrollDown);
+                _btnScrollDown.TriggerImpulse();
+                StartSmoothArrowScroll(scrollToTop: false);
+            };
+
+            _drawerHeaderBar.Click += (_, _) =>
+            {
+                AnimateLiquidTap(_drawerHeaderBar);
+                SelectArtistBehindDrawerHeader();
+            };
 
             _edtDrawerArtist.TextChanged += (_, _) => ScheduleArtistFilter();
             _edtDrawerArtist.EditorAction += (_, e) =>
@@ -315,37 +459,10 @@ namespace Wave
                 SelectArtistFromSearchInput();
             };
 
-            _btnDrawerResetArtist.Click += (_, _) =>
-            {
-                AnimateLiquidTap(_btnDrawerResetArtist);
-                _selectedArtist = "";
-                _artistExactMatch = false;
-                _edtDrawerArtist.Text = "";
-                _artistAdapter.SetSelectedArtist("");
-                RefreshArtistListFilter();
-                ApplyFilter();
-                ShowPlayerTab();
-                CloseDrawer();
-            };
-
             _listArtists.ItemClick += (_, e) =>
             {
                 if (e.Position < 0 || e.Position >= _visibleArtists.Count) return;
-                var entry = _visibleArtists[e.Position];
-                if (entry.IsAllItem)
-                {
-                    _selectedArtist = "";
-                    _artistExactMatch = false;
-                }
-                else
-                {
-                    _selectedArtist = entry.Name;
-                    _artistExactMatch = true;
-                }
-                _artistAdapter.SetSelectedArtist(_selectedArtist);
-                ApplyFilter();
-                ShowPlayerTab();
-                CloseDrawer();
+                ApplyArtistSelection(_visibleArtists[e.Position]);
             };
 
             _btnThemeDark.Click += (_, _) =>
@@ -372,13 +489,6 @@ namespace Wave
                 SetGlassEnabled(false);
             };
 
-            _btnDrawerPlayer.Click += (_, _) =>
-            {
-                AnimateLiquidTap(_btnDrawerPlayer);
-                ShowPlayerTab();
-                CloseDrawer();
-            };
-
             _btnDrawerSettings.Click += (_, _) =>
             {
                 AnimateLiquidTap(_btnDrawerSettings);
@@ -390,12 +500,6 @@ namespace Wave
             {
                 AnimateLiquidTap(_btnBackToPlayer);
                 ShowPlayerTab();
-            };
-
-            _btnUseAdbLocal.Click += (_, _) =>
-            {
-                AnimateLiquidTap(_btnUseAdbLocal);
-                _edtServerUrl.Text = "http://127.0.0.1:8080";
             };
 
             _btnSaveConnect.Click += async (_, _) =>
@@ -541,13 +645,24 @@ namespace Wave
             _headerGlass = AttachGlass(_headerBar, 24f, 24f, blurDp: 18f, style: LiquidGlassStyle.Clear, elevationDp: 12f);
             _playerGlass = AttachGlass(_playerBar, 30f, 30f, blurDp: 28f, style: LiquidGlassStyle.Player, elevationDp: 0f, clipToOutline: false);
             _queryGlass = AttachGlass(_edtQuery, 16f, 16f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 0f);
-            _btnSearch.BackgroundTintList = null;
-            if (OperatingSystem.IsAndroidVersionAtLeast(21))
-            {
-                _btnSearch.StateListAnimator = null;
-            }
-            _searchBtnGlass = AttachGlass(_btnSearch, 14f, 14f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 0f);
-            _drawerGlass = AttachGlass(_drawerPanel, 0f, 26f, blurDp: 16f, style: LiquidGlassStyle.Dense, elevationDp: 22f, forDrawer: true);
+
+            _drawerGlass = AttachGlass(
+                _drawerPanel,
+                0f,
+                28f,
+                blurDp: 28f,
+                style: LiquidGlassStyle.Dense,
+                elevationDp: 0f,
+                forDrawer: true,
+                clipToOutline: false,
+                bottomLeftRadiusDp: 0f,
+                bottomRightRadiusDp: 28f,
+                dockEdges: LiquidGlassDockEdges.Left);
+
+            _drawerHeaderGlass = AttachGlass(_drawerHeaderBar, 20f, 20f, blurDp: 18f, style: LiquidGlassStyle.Clear, elevationDp: 0f, forDrawer: true);
+            _drawerArtistQueryGlass = AttachGlass(_edtDrawerArtist, 16f, 16f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 0f, forDrawer: true);
+            _serverUrlGlass = AttachGlass(_edtServerUrl, 16f, 16f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 0f);
+            _settingsStatusGlass = AttachGlass(_txtSettingsStatus, 18f, 18f, blurDp: 16f, style: LiquidGlassStyle.Clear, elevationDp: 0f);
         }
 
         private LiquidGlassDrawable AttachGlass(
@@ -558,7 +673,12 @@ namespace Wave
             LiquidGlassStyle style,
             float elevationDp,
             bool forDrawer = false,
-            bool clipToOutline = true)
+            bool clipToOutline = true,
+            bool isPrimary = false,
+            float? bottomLeftRadiusDp = null,
+            float? bottomRightRadiusDp = null,
+            LiquidGlassDockEdges dockEdges = LiquidGlassDockEdges.None,
+            bool uniformContour = false)
         {
             var glass = new LiquidGlassDrawable(
                 view,
@@ -568,7 +688,12 @@ namespace Wave
                 rightRadiusDp,
                 blurDp,
                 style,
-                forDrawer);
+                forDrawer,
+                isPrimary,
+                bottomLeftRadiusDp,
+                bottomRightRadiusDp,
+                dockEdges,
+                uniformContour);
 
             view.Background = glass;
             if (OperatingSystem.IsAndroidVersionAtLeast(21))
@@ -616,6 +741,7 @@ namespace Wave
         protected override void OnPause()
         {
             _isResumed = false;
+            CancelArrowScroll();
             _trackAdapter.SetUiActive(false);
             StopProgressLoop();
             base.OnPause();
@@ -624,12 +750,13 @@ namespace Wave
         private void ScheduleQueryFilter()
         {
             CancelQueryDebounce();
-            _queryDebounceRunnable = () =>
+            Action runnable = () =>
             {
                 _queryDebounceRunnable = null;
                 ApplyFilter();
             };
-            _handler?.PostDelayed(_queryDebounceRunnable, SearchDebounceMs);
+            _queryDebounceRunnable = runnable;
+            _handler?.PostDelayed(runnable, SearchDebounceMs);
         }
 
         private void CancelQueryDebounce()
@@ -644,12 +771,13 @@ namespace Wave
         private void ScheduleArtistFilter()
         {
             CancelArtistDebounce();
-            _artistDebounceRunnable = () =>
+            Action runnable = () =>
             {
                 _artistDebounceRunnable = null;
                 RefreshArtistListFilter();
             };
-            _handler?.PostDelayed(_artistDebounceRunnable, SearchDebounceMs);
+            _artistDebounceRunnable = runnable;
+            _handler?.PostDelayed(runnable, SearchDebounceMs);
         }
 
         private void CancelArtistDebounce()
@@ -705,6 +833,16 @@ namespace Wave
                 _listTracks.SetPadding(sidePad, padTop, sidePad, padBot);
             }
 
+            if (_scrollJumpContainer.LayoutParameters is FrameLayout.LayoutParams jumpLp)
+            {
+                int targetBottomMargin = (bottomH > 0 ? bottomH : (int)(220 * _density)) + (int)(12 * _density);
+                if (jumpLp.BottomMargin != targetBottomMargin)
+                {
+                    jumpLp.BottomMargin = targetBottomMargin;
+                    _scrollJumpContainer.LayoutParameters = jumpLp;
+                }
+            }
+
             int settingsTop = _headerBar.Height > 0
                 ? _headerBar.Height + _topOverlay.PaddingTop + (int)(16 * _density)
                 : (int)(96 * _density);
@@ -712,6 +850,22 @@ namespace Wave
             if (_settingsInner.PaddingTop != settingsTop)
             {
                 _settingsInner.SetPadding(settingsH, settingsTop, settingsH, _settingsInner.PaddingBottom);
+            }
+
+            _glassController.InvalidateGlass();
+        }
+
+        private void SyncDrawerScrollPadding()
+        {
+            int topH = _drawerTopOverlay.Height;
+            int botH = _drawerBottomDock.Height;
+            int sidePad = (int)(14 * _density);
+            int padTop = topH > 0 ? topH + (int)(6 * _density) : (int)(172 * _density);
+            int padBot = botH > 0 ? botH + (int)(8 * _density) : (int)(78 * _density);
+
+            if (_listArtists.PaddingTop != padTop || _listArtists.PaddingBottom != padBot)
+            {
+                _listArtists.SetPadding(sidePad, padTop, sidePad, padBot);
             }
 
             _glassController.InvalidateGlass();
@@ -746,7 +900,6 @@ namespace Wave
             _txtTime.SetTextColor(secondaryText);
 
             _txtSettingsHeading.SetTextColor(primaryText);
-            _txtSettingsDesc.SetTextColor(secondaryText);
             _txtThemeLabel.SetTextColor(primaryText);
             _txtGlassLabel.SetTextColor(primaryText);
             _txtServerUrlLabel.SetTextColor(primaryText);
@@ -754,7 +907,6 @@ namespace Wave
             _txtSettingsStatus.SetTextColor(primaryText);
 
             _txtDrawerTitle.SetTextColor(primaryText);
-            _txtDrawerSubtitle.SetTextColor(secondaryText);
 
             _edtQuery.SetTextColor(primaryText);
             _edtQuery.SetHintTextColor(hintText);
@@ -762,7 +914,6 @@ namespace Wave
             _edtDrawerArtist.SetHintTextColor(hintText);
             _edtServerUrl.SetTextColor(primaryText);
             _edtServerUrl.SetHintTextColor(hintText);
-            _btnSearch.SetTextColor(primaryText);
 
             if (OperatingSystem.IsAndroidVersionAtLeast(21))
             {
@@ -777,158 +928,85 @@ namespace Wave
             _headerGlass.SetLightTheme(_isLightTheme);
             _playerGlass.SetLightTheme(_isLightTheme);
             _queryGlass.SetLightTheme(_isLightTheme);
-            _searchBtnGlass.SetLightTheme(_isLightTheme);
             _drawerGlass.SetLightTheme(_isLightTheme);
+            _drawerHeaderGlass.SetLightTheme(_isLightTheme);
+            _drawerArtistQueryGlass.SetLightTheme(_isLightTheme);
+            _serverUrlGlass.SetLightTheme(_isLightTheme);
+            _settingsStatusGlass.SetLightTheme(_isLightTheme);
 
-            ApplyLiquidGlassField(_edtDrawerArtist, 16f);
-            ApplyLiquidGlassField(_edtServerUrl, 16f);
-            ApplyLiquidGlassField(_txtSettingsStatus, 18f);
+            _btnScrollUp.SetTheme(_isLightTheme);
+            _btnScrollDown.SetTheme(_isLightTheme);
+            ApplyLiquidGlassButton(_btnScrollUp, isPrimary: false, radiusDp: 24f, blurDp: 22f);
+            ApplyLiquidGlassButton(_btnScrollDown, isPrimary: false, radiusDp: 24f, blurDp: 22f);
 
-            ApplyLiquidButton(_btnMenu, isPrimary: false, radiusDp: 14f);
-            ApplyLiquidButton(_btnCloseDrawer, isPrimary: false, radiusDp: 14f);
+            ApplyLiquidGlassButton(_btnMenu, isPrimary: false, radiusDp: 14f, blurDp: 16f);
+            ApplyLiquidGlassButton(_btnClearArtist, isPrimary: false, radiusDp: 14f, blurDp: 16f);
+            ApplyLiquidGlassButton(_btnSearch, isPrimary: false, radiusDp: 14f, blurDp: 16f);
 
-            ApplyLiquidButton(_btnPlayPause, isPrimary: true, radiusDp: 20f, softBorder: true);
-            ApplyLiquidButton(_btnPrev, isPrimary: false, radiusDp: 16f, softBorder: true);
-            ApplyLiquidButton(_btnNext, isPrimary: false, radiusDp: 16f, softBorder: true);
+            ApplyLiquidGlassButton(_btnPlayPause, isPrimary: true, radiusDp: 20f, blurDp: 24f);
+            ApplyLiquidGlassButton(_btnPrev, isPrimary: false, radiusDp: 16f, blurDp: 22f);
+            ApplyLiquidGlassButton(_btnNext, isPrimary: false, radiusDp: 16f, blurDp: 22f);
 
-            ApplyLiquidButton(_btnDrawerFindArtist, isPrimary: true, radiusDp: 14f);
-            ApplyLiquidButton(_btnDrawerResetArtist, isPrimary: false, radiusDp: 14f);
-            ApplyLiquidButton(_btnDrawerPlayer, isPrimary: false, radiusDp: 14f);
-            ApplyLiquidButton(_btnDrawerSettings, isPrimary: false, radiusDp: 14f);
+            ApplyLiquidGlassButton(_btnDrawerFindArtist, isPrimary: true, radiusDp: 14f, blurDp: 20f, forDrawer: true);
+            ApplyLiquidGlassButton(_btnDrawerSettings, isPrimary: false, radiusDp: 14f, blurDp: 20f, forDrawer: true);
 
-            ApplyLiquidButton(_btnSaveConnect, isPrimary: true, radiusDp: 16f);
-            ApplyLiquidButton(_btnUseAdbLocal, isPrimary: false, radiusDp: 14f);
-            ApplyLiquidButton(_btnBackToPlayer, isPrimary: false, radiusDp: 14f);
-
-            ApplyLiquidButton(_btnThemeDark, isPrimary: !_isLightTheme, radiusDp: 14f);
-            ApplyLiquidButton(_btnThemeLight, isPrimary: _isLightTheme, radiusDp: 14f);
-
-            ApplyLiquidButton(_btnGlassOn, isPrimary: _isGlassEnabled, radiusDp: 14f);
-            ApplyLiquidButton(_btnGlassOff, isPrimary: !_isGlassEnabled, radiusDp: 14f);
+            ApplyLiquidGlassButton(_btnThemeDark, isPrimary: !_isLightTheme, radiusDp: 14f, blurDp: 24f);
+            ApplyLiquidGlassButton(_btnThemeLight, isPrimary: _isLightTheme, radiusDp: 14f, blurDp: 24f);
+            ApplyLiquidGlassButton(_btnGlassOn, isPrimary: _isGlassEnabled, radiusDp: 14f, blurDp: 24f);
+            ApplyLiquidGlassButton(_btnGlassOff, isPrimary: !_isGlassEnabled, radiusDp: 14f, blurDp: 24f);
+            ApplyLiquidGlassButton(_btnSaveConnect, isPrimary: true, radiusDp: 16f, blurDp: 24f);
+            ApplyLiquidGlassButton(_btnBackToPlayer, isPrimary: false, radiusDp: 14f, blurDp: 24f);
 
             UpdateModeButtons();
             _glassController.InvalidateGlass();
         }
 
-        private void ApplyLiquidGlassField(View view, float radiusDp)
+        private void ApplyLiquidGlassButton(
+            View view,
+            bool isPrimary,
+            float radiusDp,
+            float blurDp = 22f,
+            bool forDrawer = false)
         {
-            float r = radiusDp * _density;
-            int strokePx = (int)Math.Max(1, _density);
-
-            int[] colors;
-            Color stroke;
-            if (_isGlassEnabled)
+            if (view is Button btn)
             {
-                colors = _isLightTheme
-                    ? new[] { Color.Argb(92, 255, 255, 255).ToArgb(), Color.Argb(56, 235, 241, 255).ToArgb() }
-                    : new[] { Color.Argb(58, 255, 255, 255).ToArgb(), Color.Argb(24, 255, 255, 255).ToArgb() };
-                stroke = _isLightTheme ? Color.Argb(180, 255, 255, 255) : Color.Argb(86, 255, 255, 255);
-            }
-            else
-            {
-                colors = _isLightTheme
-                    ? new[] { Color.Rgb(255, 255, 255).ToArgb(), Color.Rgb(244, 248, 253).ToArgb() }
-                    : new[] { Color.Rgb(28, 32, 46).ToArgb(), Color.Rgb(22, 26, 38).ToArgb() };
-                stroke = _isLightTheme ? Color.Rgb(206, 216, 234) : Color.Rgb(52, 60, 84);
+                btn.BackgroundTintList = null;
+                Color textColor = (_isLightTheme && isPrimary) || (!_isLightTheme)
+                    ? Color.Rgb(255, 255, 255)
+                    : Color.Rgb(18, 22, 34);
+                btn.SetTextColor(textColor);
             }
 
-            var body = new GradientDrawable(GradientDrawable.Orientation.TopBottom, colors);
-            body.SetCornerRadius(r);
-            body.SetStroke(strokePx, stroke);
-            view.Background = body;
-        }
-
-        private void ApplyLiquidButton(Button btn, bool isPrimary, float radiusDp, bool softBorder = false)
-        {
-            btn.BackgroundTintList = null;
             if (OperatingSystem.IsAndroidVersionAtLeast(21))
             {
-                btn.StateListAnimator = null;
-                btn.Elevation = 0f;
+                view.StateListAnimator = null;
+                view.Elevation = 0f;
             }
 
-            float r = radiusDp * _density;
-            int strokePx = softBorder
-                ? (int)Math.Max(1, 0.8f * _density)
-                : (int)Math.Max(1, (isPrimary ? 1.25f : 1.0f) * _density);
-
-            int[] fillColors;
-            Color strokeColor;
-            Color textColor;
-
-            if (_isGlassEnabled)
+            if (_buttonGlassMap.TryGetValue(view, out var existing))
             {
-                if (_isLightTheme)
+                existing.SetLightTheme(_isLightTheme);
+                existing.SetPrimary(isPrimary);
+                existing.SetGlassEnabled(_isGlassEnabled);
+                if (view.Background != existing)
                 {
-                    if (isPrimary)
-                    {
-                        fillColors = new[] { Color.Argb(112, 24, 34, 58).ToArgb(), Color.Argb(76, 16, 22, 40).ToArgb() };
-                        strokeColor = Color.Argb(softBorder ? 110 : 165, 255, 255, 255);
-                        textColor = Color.Rgb(255, 255, 255);
-                    }
-                    else
-                    {
-                        fillColors = new[] { Color.Argb(68, 255, 255, 255).ToArgb(), Color.Argb(32, 232, 240, 255).ToArgb() };
-                        strokeColor = Color.Argb(softBorder ? 105 : 165, 255, 255, 255);
-                        textColor = Color.Rgb(18, 22, 34);
-                    }
-                }
-                else
-                {
-                    if (isPrimary)
-                    {
-                        fillColors = new[] { Color.Argb(96, 255, 255, 255).ToArgb(), Color.Argb(46, 205, 224, 255).ToArgb() };
-                        strokeColor = Color.Argb(softBorder ? 115 : 185, 255, 255, 255);
-                        textColor = Color.Rgb(255, 255, 255);
-                    }
-                    else
-                    {
-                        fillColors = new[] { Color.Argb(36, 255, 255, 255).ToArgb(), Color.Argb(14, 255, 255, 255).ToArgb() };
-                        strokeColor = Color.Argb(softBorder ? 48 : 90, 255, 255, 255);
-                        textColor = Color.Rgb(245, 247, 255);
-                    }
+                    view.Background = existing;
                 }
             }
             else
             {
-                if (_isLightTheme)
-                {
-                    if (isPrimary)
-                    {
-                        fillColors = new[] { Color.Rgb(34, 44, 72).ToArgb(), Color.Rgb(22, 28, 48).ToArgb() };
-                        strokeColor = Color.Rgb(58, 72, 112);
-                        textColor = Color.Rgb(255, 255, 255);
-                    }
-                    else
-                    {
-                        fillColors = new[] { Color.Rgb(240, 244, 252).ToArgb(), Color.Rgb(226, 233, 246).ToArgb() };
-                        strokeColor = Color.Rgb(198, 209, 228);
-                        textColor = Color.Rgb(20, 24, 38);
-                    }
-                }
-                else
-                {
-                    if (isPrimary)
-                    {
-                        fillColors = new[] { Color.Rgb(62, 76, 116).ToArgb(), Color.Rgb(46, 56, 88).ToArgb() };
-                        strokeColor = Color.Rgb(104, 124, 178);
-                        textColor = Color.Rgb(255, 255, 255);
-                    }
-                    else
-                    {
-                        fillColors = new[] { Color.Rgb(34, 39, 56).ToArgb(), Color.Rgb(26, 30, 44).ToArgb() };
-                        strokeColor = Color.Rgb(58, 66, 92);
-                        textColor = Color.Rgb(240, 244, 255);
-                    }
-                }
+                var glass = AttachGlass(
+                    view,
+                    radiusDp,
+                    radiusDp,
+                    blurDp: blurDp,
+                    style: LiquidGlassStyle.Button,
+                    elevationDp: 0f,
+                    forDrawer: forDrawer,
+                    clipToOutline: true,
+                    isPrimary: isPrimary);
+                _buttonGlassMap[view] = glass;
             }
-
-            var body = new GradientDrawable(GradientDrawable.Orientation.TopBottom, fillColors);
-            body.SetCornerRadius(r);
-            body.SetStroke(strokePx, strokeColor);
-
-            btn.Background = body;
-            btn.SetTextColor(textColor);
         }
 
         private static void AnimateLiquidTap(View view)
@@ -942,6 +1020,366 @@ namespace Wave
                 .SetDuration(180)
                 .SetInterpolator(new DecelerateInterpolator(1.6f))
                 .Start();
+        }
+
+        private void UpdateScrollArrowOnScroll(int deltaY)
+        {
+            if (_tabPlayer.Visibility != ViewStates.Visible || _visibleTracks.Count == 0)
+            {
+                HideScrollArrows(immediate: true);
+                return;
+            }
+
+            if (Math.Abs(deltaY) < (int)(3 * _density))
+            {
+                if (_activeScrollArrowDir == -1 && !_listTracks.CanScrollVertically(-1))
+                {
+                    HideScrollArrows(immediate: false);
+                }
+                else if (_activeScrollArrowDir == 1 && !_listTracks.CanScrollVertically(1))
+                {
+                    HideScrollArrows(immediate: false);
+                }
+                return;
+            }
+
+            if (deltaY < 0 && _listTracks.CanScrollVertically(-1))
+            {
+                ShowScrollArrow(-1);
+                ScheduleScrollArrowAutoHide();
+            }
+            else if (deltaY > 0 && _listTracks.CanScrollVertically(1))
+            {
+                ShowScrollArrow(1);
+                ScheduleScrollArrowAutoHide();
+            }
+            else
+            {
+                HideScrollArrows(immediate: false);
+            }
+        }
+
+        private void ShowScrollArrow(int dir)
+        {
+            CancelScrollArrowHideTimer();
+
+            View target = dir < 0 ? _btnScrollUp : _btnScrollDown;
+            View other = dir < 0 ? _btnScrollDown : _btnScrollUp;
+
+            if (_activeScrollArrowDir == dir && target.Visibility == ViewStates.Visible)
+            {
+                return;
+            }
+
+            _activeScrollArrowDir = dir;
+
+            other.Animate()?.Cancel();
+            other.Visibility = ViewStates.Gone;
+
+            target.Animate()?.Cancel();
+            if (target.Visibility != ViewStates.Visible)
+            {
+                target.Alpha = 0f;
+                target.ScaleX = 0.76f;
+                target.ScaleY = 0.76f;
+                target.TranslationY = dir < 0 ? 12f * _density : -12f * _density;
+                target.Visibility = ViewStates.Visible;
+            }
+
+            target.Animate()?
+                .Alpha(1f)
+                .ScaleX(1f)
+                .ScaleY(1f)
+                .TranslationY(0f)
+                .SetDuration(220)
+                .SetInterpolator(new DecelerateInterpolator(2.0f))
+                .Start();
+
+            _glassController.InvalidateGlass();
+        }
+
+        private void ScheduleScrollArrowAutoHide()
+        {
+            CancelScrollArrowHideTimer();
+            Action hideAction = () =>
+            {
+                _scrollArrowHideRunnable = null;
+                HideScrollArrows(immediate: false);
+            };
+            _scrollArrowHideRunnable = hideAction;
+            _handler?.PostDelayed(hideAction, ScrollArrowHideDelayMs);
+        }
+
+        private void CancelScrollArrowHideTimer()
+        {
+            if (_scrollArrowHideRunnable != null)
+            {
+                _handler?.RemoveCallbacks(_scrollArrowHideRunnable);
+                _scrollArrowHideRunnable = null;
+            }
+        }
+
+        private void HideScrollArrows(bool immediate)
+        {
+            CancelScrollArrowHideTimer();
+            int prevDir = _activeScrollArrowDir;
+            _activeScrollArrowDir = 0;
+
+            HideSingleArrow(_btnScrollUp, -1, immediate || prevDir != -1);
+            HideSingleArrow(_btnScrollDown, 1, immediate || prevDir != 1);
+        }
+
+        private void HideSingleArrow(View arrow, int dir, bool immediate)
+        {
+            arrow.Animate()?.Cancel();
+            if (arrow.Visibility != ViewStates.Visible) return;
+
+            if (immediate)
+            {
+                arrow.Visibility = ViewStates.Gone;
+                arrow.Alpha = 1f;
+                arrow.ScaleX = 1f;
+                arrow.ScaleY = 1f;
+                arrow.TranslationY = 0f;
+                return;
+            }
+
+            arrow.Animate()?
+                .Alpha(0f)
+                .ScaleX(0.76f)
+                .ScaleY(0.76f)
+                .TranslationY(dir < 0 ? -8f * _density : 8f * _density)
+                .SetDuration(190)
+                .SetInterpolator(new DecelerateInterpolator(1.6f))
+                .WithEndAction(new Java.Lang.Runnable(() =>
+                {
+                    if (_activeScrollArrowDir != dir)
+                    {
+                        arrow.Visibility = ViewStates.Gone;
+                    }
+                }))
+                .Start();
+        }
+
+        private void StartSmoothArrowScroll(bool scrollToTop)
+        {
+            int count = _visibleTracks.Count;
+            if (count <= 0) return;
+
+            CancelArrowScroll();
+            HideScrollArrows(immediate: false);
+
+            if (scrollToTop && !_listTracks.CanScrollVertically(-1)) return;
+            if (!scrollToTop && !_listTracks.CanScrollVertically(1)) return;
+
+            var firstChild = _listTracks.ChildCount > 0 ? _listTracks.GetChildAt(0) : null;
+            int stridePx = firstChild != null
+                ? Math.Max(1, firstChild.Height + _listTracks.DividerHeight)
+                : Math.Max(1, (int)(74 * _density));
+
+            int firstPos = _listTracks.FirstVisiblePosition;
+            int lastPos = _listTracks.LastVisiblePosition;
+            int maxDirectRows = 14;
+
+            if (scrollToTop)
+            {
+                int firstTop = firstChild?.Top ?? _listTracks.PaddingTop;
+                int distToTop = Math.Max(0, firstPos * stridePx + (_listTracks.PaddingTop - firstTop));
+                if (distToTop <= 2) return;
+
+                if (firstPos <= maxDirectRows)
+                {
+                    int dur = Math.Clamp(360 + (int)(distToTop * 0.14f), 380, 600);
+                    RunPixelScrollAnimator(
+                        totalDeltaSigned: -distToTop,
+                        durationMs: dur,
+                        fadeFrom: 1f,
+                        fadeTo: 1f,
+                        onDone: () =>
+                        {
+                            _listTracks.SetSelectionFromTop(0, _listTracks.PaddingTop);
+                            FinishArrowScroll();
+                        });
+                }
+                else
+                {
+                    int launchDelta = -(int)(stridePx * 1.9f);
+                    RunPixelScrollAnimator(
+                        totalDeltaSigned: launchDelta,
+                        durationMs: 135,
+                        fadeFrom: 1f,
+                        fadeTo: 0.40f,
+                        useAccelerate: true,
+                        onDone: () =>
+                        {
+                            int runwayAnchor = Math.Min(12, count - 1);
+                            _listTracks.SetSelectionFromTop(runwayAnchor, _listTracks.PaddingTop);
+                            int runwayDist = runwayAnchor * stridePx;
+                            RunPixelScrollAnimator(
+                                totalDeltaSigned: -runwayDist,
+                                durationMs: 510,
+                                fadeFrom: 0.40f,
+                                fadeTo: 1f,
+                                useAccelerate: false,
+                                onDone: () =>
+                                {
+                                    _listTracks.SetSelectionFromTop(0, _listTracks.PaddingTop);
+                                    FinishArrowScroll();
+                                });
+                        });
+                }
+            }
+            else
+            {
+                int lastIndex = count - 1;
+                var lastChild = _listTracks.ChildCount > 0 ? _listTracks.GetChildAt(_listTracks.ChildCount - 1) : null;
+                int bottomLimit = _listTracks.Height - _listTracks.PaddingBottom;
+                int lastBottom = lastChild?.Bottom ?? bottomLimit;
+                int remainingRows = Math.Max(0, lastIndex - lastPos);
+                int distToBottom = Math.Max(0, remainingRows * stridePx + Math.Max(0, lastBottom - bottomLimit));
+                if (distToBottom <= 2 && !_listTracks.CanScrollVertically(1)) return;
+
+                if (remainingRows <= maxDirectRows)
+                {
+                    int dur = Math.Clamp(360 + (int)(distToBottom * 0.14f), 380, 600);
+                    RunPixelScrollAnimator(
+                        totalDeltaSigned: distToBottom + (int)(12 * _density),
+                        durationMs: dur,
+                        fadeFrom: 1f,
+                        fadeTo: 1f,
+                        onDone: () =>
+                        {
+                            if (_listTracks.CanScrollVertically(1))
+                            {
+                                _listTracks.SetSelection(lastIndex);
+                            }
+                            FinishArrowScroll();
+                        });
+                }
+                else
+                {
+                    int launchDelta = (int)(stridePx * 1.9f);
+                    RunPixelScrollAnimator(
+                        totalDeltaSigned: launchDelta,
+                        durationMs: 135,
+                        fadeFrom: 1f,
+                        fadeTo: 0.40f,
+                        useAccelerate: true,
+                        onDone: () =>
+                        {
+                            int runwayAnchor = Math.Max(0, lastIndex - 12);
+                            _listTracks.SetSelectionFromTop(runwayAnchor, _listTracks.PaddingTop);
+                            int runwayDist = Math.Max(stridePx * 4, (lastIndex - runwayAnchor) * stridePx + _listTracks.Height);
+                            RunPixelScrollAnimator(
+                                totalDeltaSigned: runwayDist,
+                                durationMs: 510,
+                                fadeFrom: 0.40f,
+                                fadeTo: 1f,
+                                useAccelerate: false,
+                                onDone: () =>
+                                {
+                                    if (_listTracks.CanScrollVertically(1))
+                                    {
+                                        _listTracks.SetSelection(lastIndex);
+                                    }
+                                    FinishArrowScroll();
+                                });
+                        });
+                }
+            }
+        }
+
+        private void RunPixelScrollAnimator(
+            int totalDeltaSigned,
+            int durationMs,
+            float fadeFrom,
+            float fadeTo,
+            bool useAccelerate = false,
+            Action? onDone = null)
+        {
+            _arrowScrollAnimator?.Cancel();
+            _isProgrammaticArrowScroll = true;
+
+            int applied = 0;
+            var anim = ValueAnimator.OfFloat(0f, 1f)!;
+            anim.SetDuration(durationMs);
+
+            if (useAccelerate)
+            {
+                anim.SetInterpolator(new AccelerateInterpolator(1.5f));
+            }
+            else if (OperatingSystem.IsAndroidVersionAtLeast(21))
+            {
+                anim.SetInterpolator(new PathInterpolator(0.18f, 1.0f, 0.30f, 1.0f));
+            }
+            else
+            {
+                anim.SetInterpolator(new DecelerateInterpolator(2.4f));
+            }
+
+            _arrowScrollUpdateListener?.Dispose();
+            _arrowScrollUpdateListener = new ArrowScrollUpdateListener(f =>
+            {
+                if (!_isProgrammaticArrowScroll) return;
+
+                int target = (int)MathF.Round(totalDeltaSigned * f);
+                int step = target - applied;
+                if (step != 0)
+                {
+                    applied = target;
+                    _listTracks.ScrollListBy(step);
+                }
+
+                if (MathF.Abs(fadeTo - fadeFrom) > 0.01f)
+                {
+                    float alphaT = fadeTo > fadeFrom ? Math.Clamp(f * 1.9f, 0f, 1f) : f;
+                    _listTracks.Alpha = fadeFrom + (fadeTo - fadeFrom) * alphaT;
+                }
+
+                _glassController.InvalidateGlass();
+            });
+
+            _arrowScrollEndListener?.Dispose();
+            _arrowScrollEndListener = new ArrowScrollEndListener(() =>
+            {
+                if (onDone != null)
+                {
+                    onDone();
+                }
+                else
+                {
+                    FinishArrowScroll();
+                }
+            });
+
+            anim.AddUpdateListener(_arrowScrollUpdateListener);
+            anim.AddListener(_arrowScrollEndListener);
+            _arrowScrollAnimator = anim;
+            anim.Start();
+        }
+
+        private void FinishArrowScroll()
+        {
+            _isProgrammaticArrowScroll = false;
+            _listTracks.Alpha = 1f;
+            _glassController.InvalidateGlass();
+        }
+
+        private void CancelArrowScroll()
+        {
+            if (_arrowScrollAnimator != null)
+            {
+                _arrowScrollAnimator.Cancel();
+                _arrowScrollAnimator.Dispose();
+                _arrowScrollAnimator = null;
+            }
+            _arrowScrollUpdateListener?.Dispose();
+            _arrowScrollUpdateListener = null;
+            _arrowScrollEndListener?.Dispose();
+            _arrowScrollEndListener = null;
+
+            _isProgrammaticArrowScroll = false;
+            _listTracks.Alpha = 1f;
         }
 
         private void BindToPlaybackService()
@@ -1183,7 +1621,8 @@ namespace Wave
             _isDrawerOpen = true;
             HideKeyboard();
             _drawerOverlay.Visibility = ViewStates.Visible;
-            _drawerPanel.RequestApplyInsets();
+            _drawerTopOverlay.RequestApplyInsets();
+            _drawerBottomDock.RequestApplyInsets();
 
             float widthPx = _drawerPanel.Width > 0 ? _drawerPanel.Width : 294f * _density;
             _drawerPanel.Animate()?.Cancel();
@@ -1207,7 +1646,7 @@ namespace Wave
                     .SetInterpolator(new DecelerateInterpolator(1.8f));
                 if (OperatingSystem.IsAndroidVersionAtLeast(19))
                 {
-                    _drawerAnimListener ??= new DrawerAnimUpdateListener(_drawerPanel);
+                    _drawerAnimListener ??= new DrawerAnimUpdateListener(_drawerPanel, _glassController);
                     panelAnim.SetUpdateListener(_drawerAnimListener);
                 }
                 panelAnim.WithEndAction(new Java.Lang.Runnable(() =>
@@ -1251,7 +1690,7 @@ namespace Wave
                     .SetInterpolator(new DecelerateInterpolator(1.6f));
                 if (OperatingSystem.IsAndroidVersionAtLeast(19))
                 {
-                    _drawerAnimListener ??= new DrawerAnimUpdateListener(_drawerPanel);
+                    _drawerAnimListener ??= new DrawerAnimUpdateListener(_drawerPanel, _glassController);
                     panelAnim.SetUpdateListener(_drawerAnimListener);
                 }
                 panelAnim.Start();
@@ -1264,13 +1703,75 @@ namespace Wave
                 .SetInterpolator(new DecelerateInterpolator(1.5f))
                 .Start();
 
-            _handler?.PostDelayed(() =>
+            Action hideDrawer = () =>
             {
                 if (!_isDrawerOpen)
                 {
                     _drawerOverlay.Visibility = ViewStates.Gone;
                 }
-            }, 220);
+            };
+            _handler?.PostDelayed(hideDrawer, 220);
+        }
+
+        private void SelectArtistBehindDrawerHeader()
+        {
+            if (_visibleArtists.Count == 0) return;
+
+            int[] headerLoc = new int[2];
+            int[] childLoc = new int[2];
+            _drawerHeaderBar.GetLocationInWindow(headerLoc);
+            int headerCenterY = headerLoc[1] + _drawerHeaderBar.Height / 2;
+
+            int firstVis = _listArtists.FirstVisiblePosition;
+            int targetPos = Math.Clamp(firstVis, 0, _visibleArtists.Count - 1);
+
+            for (int i = 0; i < _listArtists.ChildCount; i++)
+            {
+                var child = _listArtists.GetChildAt(i);
+                if (child == null) continue;
+                child.GetLocationInWindow(childLoc);
+                int top = childLoc[1];
+                int bottom = top + child.Height;
+                if (headerCenterY >= top && headerCenterY <= bottom)
+                {
+                    int pos = firstVis + i;
+                    if (pos >= 0 && pos < _visibleArtists.Count)
+                    {
+                        targetPos = pos;
+                        break;
+                    }
+                }
+            }
+
+            ApplyArtistSelection(_visibleArtists[targetPos]);
+        }
+
+        private void ApplyArtistSelection(ArtistEntry entry)
+        {
+            if (entry.IsAllItem)
+            {
+                _selectedArtist = "";
+                _artistExactMatch = false;
+            }
+            else
+            {
+                _selectedArtist = entry.Name;
+                _artistExactMatch = true;
+            }
+            _artistAdapter.SetSelectedArtist(_selectedArtist);
+            ApplyFilter();
+            ShowPlayerTab();
+            CloseDrawer();
+        }
+
+        private void ClearArtistFilter()
+        {
+            _selectedArtist = "";
+            _artistExactMatch = false;
+            _edtDrawerArtist.Text = "";
+            _artistAdapter.SetSelectedArtist("");
+            RefreshArtistListFilter();
+            ApplyFilter();
         }
 
         private void SelectArtistFromSearchInput()
@@ -1285,6 +1786,21 @@ namespace Wave
             CloseDrawer();
         }
 
+        private void SyncHeaderTitleAndClearButton()
+        {
+            if (_tabPlayer.Visibility == ViewStates.Visible)
+            {
+                bool hasArtistFilter = !string.IsNullOrEmpty(_selectedArtist);
+                _txtHeaderTitle.Text = hasArtistFilter ? _selectedArtist : "Wave";
+                _btnClearArtist.Visibility = hasArtistFilter ? ViewStates.Visible : ViewStates.Gone;
+            }
+            else
+            {
+                _txtHeaderTitle.Text = "Настройки";
+                _btnClearArtist.Visibility = ViewStates.Gone;
+            }
+        }
+
         private void ShowPlayerTab(bool animate = true)
         {
             HideKeyboard();
@@ -1292,7 +1808,7 @@ namespace Wave
             _tabPlayer.Visibility = ViewStates.Visible;
             _playerSearchSection.Visibility = ViewStates.Visible;
             _tabSettings.Visibility = ViewStates.Gone;
-            _txtHeaderTitle.Text = string.IsNullOrEmpty(_selectedArtist) ? "Wave" : _selectedArtist;
+            SyncHeaderTitleAndClearButton();
             SyncScrollPadding();
             _trackAdapter.SetUiActive(_isResumed);
             UpdateProgressLoopState();
@@ -1307,11 +1823,13 @@ namespace Wave
         private void ShowSettingsTab(bool animate = true)
         {
             HideKeyboard();
+            CancelArrowScroll();
+            HideScrollArrows(immediate: true);
             bool wasHidden = _tabSettings.Visibility != ViewStates.Visible;
             _tabPlayer.Visibility = ViewStates.Gone;
             _playerSearchSection.Visibility = ViewStates.Gone;
             _tabSettings.Visibility = ViewStates.Visible;
-            _txtHeaderTitle.Text = "Настройки";
+            SyncHeaderTitleAndClearButton();
             _settingsInner.RequestApplyInsets();
             SyncScrollPadding();
             _trackAdapter.SetUiActive(false);
@@ -1357,7 +1875,7 @@ namespace Wave
         private void UpdateModeButtons()
         {
             _btnShuffle.Text = _isShuffle ? "Перемеш.: Вкл" : "Перемеш.: Выкл";
-            ApplyLiquidButton(_btnShuffle, isPrimary: _isShuffle, radiusDp: 13f, softBorder: true);
+            ApplyLiquidGlassButton(_btnShuffle, isPrimary: _isShuffle, radiusDp: 13f, blurDp: 20f);
 
             bool repeatActive = _repeatMode != RepeatMode.Off;
             _btnRepeat.Text = _repeatMode switch
@@ -1366,7 +1884,7 @@ namespace Wave
                 RepeatMode.One => "Повтор: 1 трек",
                 _ => "Повтор: Выкл"
             };
-            ApplyLiquidButton(_btnRepeat, isPrimary: repeatActive, radiusDp: 13f, softBorder: true);
+            ApplyLiquidGlassButton(_btnRepeat, isPrimary: repeatActive, radiusDp: 13f, blurDp: 20f);
         }
 
         private static string NormalizeServerUrl(string raw)
@@ -1502,6 +2020,9 @@ namespace Wave
 
         private void ApplyFilter()
         {
+            CancelArrowScroll();
+            HideScrollArrows(immediate: true);
+
             string q = (_edtQuery.Text ?? "").Trim();
             _visibleTracks.Clear();
 
@@ -1523,15 +2044,14 @@ namespace Wave
                 }
             }
 
+            _trackAdapter.ResetRowTransforms(_listTracks);
+            _lastTrackFirstVisible = -1;
             _trackAdapter.SetPlaybackState(_service?.CurrentTrackId ?? "", _service?.IsPlaying ?? false, notify: false);
             _trackAdapter.NotifyDataSetChanged();
             _service?.SetPlaylist(_visibleTracks, _activeServerUrl);
             _rootFrame.Post(() => _glassController.InvalidateGlass());
 
-            if (_tabPlayer.Visibility == ViewStates.Visible)
-            {
-                _txtHeaderTitle.Text = string.IsNullOrEmpty(_selectedArtist) ? "Wave" : _selectedArtist;
-            }
+            SyncHeaderTitleAndClearButton();
         }
 
         private static List<StreamTrack> ParseServerTracks(JsonElement root, string baseUrl)
@@ -1661,17 +2181,28 @@ namespace Wave
             StopProgressLoop();
             CancelQueryDebounce();
             CancelArtistDebounce();
+            CancelScrollArrowHideTimer();
+            CancelArrowScroll();
             UnbindWifi();
 
             _drawerAnimListener?.Dispose();
             _drawerAnimListener = null;
 
+            foreach (var g in _buttonGlassMap.Values)
+            {
+                g.Dispose();
+            }
+            _buttonGlassMap.Clear();
+
             _glassController?.Dispose();
             _headerGlass?.Dispose();
             _playerGlass?.Dispose();
             _queryGlass?.Dispose();
-            _searchBtnGlass?.Dispose();
             _drawerGlass?.Dispose();
+            _drawerHeaderGlass?.Dispose();
+            _drawerArtistQueryGlass?.Dispose();
+            _serverUrlGlass?.Dispose();
+            _settingsStatusGlass?.Dispose();
 
             if (_service != null)
             {

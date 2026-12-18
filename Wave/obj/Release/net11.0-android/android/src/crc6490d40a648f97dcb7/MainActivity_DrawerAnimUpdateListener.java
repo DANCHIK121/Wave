@@ -24,11 +24,11 @@ public class MainActivity_DrawerAnimUpdateListener
 		}
 	}
 
-	public MainActivity_DrawerAnimUpdateListener (android.view.View p0)
+	public MainActivity_DrawerAnimUpdateListener (android.view.View p0, crc64fe227da975346f16.LiquidBackdropController p1)
 	{
 		super ();
 		if (getClass () == MainActivity_DrawerAnimUpdateListener.class) {
-			mono.android.TypeManager.Activate ("Wave.MainActivity+DrawerAnimUpdateListener, Wave", "Android.Views.View, Mono.Android", this, new java.lang.Object[] { p0 });
+			mono.android.TypeManager.Activate ("Wave.MainActivity+DrawerAnimUpdateListener, Wave", "Android.Views.View, Mono.Android:Wave.Code.LiquidBackdropController, Wave", this, new java.lang.Object[] { p0, p1 });
 		}
 	}
 

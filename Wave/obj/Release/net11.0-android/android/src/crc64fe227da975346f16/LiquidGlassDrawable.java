@@ -27,14 +27,6 @@ public class LiquidGlassDrawable
 		}
 	}
 
-	public LiquidGlassDrawable (android.view.View p0, crc64fe227da975346f16.LiquidBackdropController p1, float p2, float p3, float p4, float p5, int p6, boolean p7)
-	{
-		super ();
-		if (getClass () == LiquidGlassDrawable.class) {
-			mono.android.TypeManager.Activate ("Wave.Code.LiquidGlassDrawable, Wave", "Android.Views.View, Mono.Android:Wave.Code.LiquidBackdropController, Wave:System.Single, System.Private.CoreLib:System.Single, System.Private.CoreLib:System.Single, System.Private.CoreLib:System.Single, System.Private.CoreLib:Wave.Code.LiquidGlassStyle, Wave:System.Boolean, System.Private.CoreLib", this, new java.lang.Object[] { p0, p1, p2, p3, p4, p5, p6, p7 });
-		}
-	}
-
 	public void getOutline (android.graphics.Outline p0)
 	{
 		n_getOutline (p0);

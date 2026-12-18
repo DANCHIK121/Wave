@@ -34,6 +34,17 @@
                 android:dividerHeight="8dp"
                 android:overScrollMode="never" />
 
+			<!-- Кнопка быстрой прокрутки вверх / вниз -->
+			<FrameLayout
+                android:id="@+id/scrollJumpContainer"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom|end"
+                android:layout_marginRight="14dp"
+                android:layout_marginBottom="220dp"
+                android:clipChildren="false"
+                android:clipToPadding="false" />
+
 			<!-- Плавающая стеклянная капсула плеера снизу -->
 			<FrameLayout
                 android:id="@+id/playerDock"
@@ -42,7 +53,10 @@
                 android:layout_gravity="bottom"
                 android:paddingLeft="5dp"
                 android:paddingRight="5dp"
-                android:paddingBottom="6dp">
+                android:paddingBottom="6dp"
+                android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
 				<LinearLayout
                     android:id="@+id/playerBar"
@@ -52,7 +66,10 @@
                     android:paddingLeft="16dp"
                     android:paddingRight="16dp"
                     android:paddingTop="14dp"
-                    android:paddingBottom="14dp">
+                    android:paddingBottom="14dp"
+                    android:clickable="true"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
 					<TextView
                         android:id="@+id/txtNowTitle"
@@ -104,7 +121,8 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center"
-                        android:layout_marginTop="6dp">
+                        android:layout_marginTop="6dp"
+                        android:clipChildren="false">
 
 						<Button
                             android:id="@+id/btnShuffle"
@@ -134,7 +152,8 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center"
-                        android:layout_marginTop="8dp">
+                        android:layout_marginTop="8dp"
+                        android:clipChildren="false">
 
 						<Button
                             android:id="@+id/btnPrev"
@@ -180,7 +199,8 @@
             android:layout_height="match_parent"
             android:fillViewport="true"
             android:visibility="gone"
-            android:overScrollMode="never">
+            android:overScrollMode="never"
+            android:clipChildren="false">
 
 			<LinearLayout
                 android:id="@+id/settingsInner"
@@ -190,7 +210,9 @@
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
                 android:paddingTop="96dp"
-                android:paddingBottom="32dp">
+                android:paddingBottom="32dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
 				<TextView
                     android:id="@+id/txtSettingsHeading"
@@ -202,19 +224,10 @@
                     android:textColor="#FFFFFF" />
 
 				<TextView
-                    android:id="@+id/txtSettingsDesc"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Воспроизведение работает только с вашего сервера. Адрес, тема и прозрачность сохраняются автоматически."
-                    android:textSize="13sp"
-                    android:textColor="#C2C6D6" />
-
-				<TextView
                     android:id="@+id/txtThemeLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="16dp"
                     android:text="Тема оформления"
                     android:textSize="13sp"
                     android:textStyle="bold"
@@ -224,7 +237,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="8dp"
+                    android:clipChildren="false">
 
 					<Button
                         android:id="@+id/btnThemeDark"
@@ -261,7 +275,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="8dp"
+                    android:clipChildren="false">
 
 					<Button
                         android:id="@+id/btnGlassOn"
@@ -328,15 +343,6 @@
                     android:textStyle="bold"
                     android:textColor="#FFFFFF" />
 
-				<Button
-                    android:id="@+id/btnUseAdbLocal"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="10dp"
-                    android:text="Подставить 127.0.0.1:8080 (USB ADB)"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF" />
-
 				<TextView
                     android:id="@+id/txtSettingsStatus"
                     android:layout_width="match_parent"
@@ -367,7 +373,10 @@
             android:orientation="vertical"
             android:paddingLeft="12dp"
             android:paddingRight="12dp"
-            android:paddingTop="8dp">
+            android:paddingTop="8dp"
+            android:clickable="true"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
 			<LinearLayout
                 android:id="@+id/headerBar"
@@ -378,7 +387,9 @@
                 android:paddingLeft="10dp"
                 android:paddingRight="10dp"
                 android:paddingTop="8dp"
-                android:paddingBottom="8dp">
+                android:paddingBottom="8dp"
+                android:clickable="true"
+                android:clipChildren="false">
 
 				<Button
                     android:id="@+id/btnMenu"
@@ -402,6 +413,18 @@
                     android:textColor="#FFFFFF"
                     android:singleLine="true"
                     android:ellipsize="end" />
+
+				<Button
+                    android:id="@+id/btnClearArtist"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginLeft="8dp"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    android:text="✕"
+                    android:textSize="15sp"
+                    android:textColor="#FFFFFF"
+                    android:visibility="gone" />
 			</LinearLayout>
 
 			<LinearLayout
@@ -409,13 +432,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="8dp"
+                android:clipChildren="false">
 
 				<LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:clipChildren="false">
 
 					<EditText
                         android:id="@+id/edtQuery"
@@ -461,126 +486,126 @@
             android:layout_height="match_parent"
             android:background="#6604050A" />
 
-		<LinearLayout
+		<FrameLayout
             android:id="@+id/drawerPanel"
             android:layout_width="294dp"
             android:layout_height="match_parent"
             android:layout_gravity="start"
-            android:orientation="vertical"
-            android:paddingLeft="14dp"
-            android:paddingRight="14dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="24dp"
-            android:clickable="true">
-
-			<LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-				<TextView
-                    android:id="@+id/txtDrawerTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Исполнители"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF" />
-
-				<Button
-                    android:id="@+id/btnCloseDrawer"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:minWidth="0dp"
-                    android:padding="0dp"
-                    android:text="✕"
-                    android:textSize="15sp"
-                    android:textColor="#FFFFFF" />
-			</LinearLayout>
-
-			<TextView
-                android:id="@+id/txtDrawerSubtitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Поиск по конкретному артисту"
-                android:textSize="12sp"
-                android:textColor="#C2C6D6" />
-
-			<EditText
-                android:id="@+id/edtDrawerArtist"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="6dp"
-                android:hint="Имя артиста..."
-                android:textColor="#FFFFFF"
-                android:textColorHint="#9AA0B4"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp"
-                android:textSize="14sp"
-                android:singleLine="true"
-                android:imeOptions="actionSearch"
-                android:inputType="text" />
-
-			<LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="8dp">
-
-				<Button
-                    android:id="@+id/btnDrawerFindArtist"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_weight="1"
-                    android:layout_marginRight="6dp"
-                    android:text="Найти"
-                    android:textAllCaps="false"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF" />
-
-				<Button
-                    android:id="@+id/btnDrawerResetArtist"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_weight="1"
-                    android:layout_marginLeft="6dp"
-                    android:text="Все треки"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF" />
-			</LinearLayout>
+            android:clickable="true"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
 			<ListView
                 android:id="@+id/listArtists"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="10dp"
+                android:layout_height="match_parent"
                 android:background="@android:color/transparent"
                 android:cacheColorHint="@android:color/transparent"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:paddingTop="170dp"
+                android:paddingBottom="80dp"
+                android:clipToPadding="false"
                 android:divider="@android:color/transparent"
                 android:dividerHeight="5dp"
                 android:overScrollMode="never" />
 
-			<Button
-                android:id="@+id/btnDrawerPlayer"
+			<!-- Плавающая шапка и поиск во вкладке исполнителей -->
+			<LinearLayout
+                android:id="@+id/drawerTopOverlay"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="10dp"
-                android:text="Плеер"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF" />
+                android:layout_height="wrap_content"
+                android:layout_gravity="top"
+                android:orientation="vertical"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="8dp"
+                android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
-			<Button
-                android:id="@+id/btnDrawerSettings"
+				<LinearLayout
+                    android:id="@+id/drawerHeaderBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingLeft="14dp"
+                    android:paddingRight="14dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
+                    android:clickable="true">
+
+					<TextView
+                        android:id="@+id/txtDrawerTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Исполнители"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="#FFFFFF" />
+				</LinearLayout>
+
+				<LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="8dp"
+                    android:clipChildren="false">
+
+					<EditText
+                        android:id="@+id/edtDrawerArtist"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:hint="Имя артиста..."
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#9AA0B4"
+                        android:paddingLeft="14dp"
+                        android:paddingRight="14dp"
+                        android:textSize="14sp"
+                        android:singleLine="true"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text" />
+
+					<Button
+                        android:id="@+id/btnDrawerFindArtist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginLeft="8dp"
+                        android:paddingLeft="14dp"
+                        android:paddingRight="14dp"
+                        android:text="Найти"
+                        android:textAllCaps="false"
+                        android:textStyle="bold"
+                        android:textColor="#FFFFFF" />
+				</LinearLayout>
+			</LinearLayout>
+
+			<!-- Плавающая кнопка настроек внизу вкладки исполнителей -->
+			<FrameLayout
+                android:id="@+id/drawerBottomDock"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="8dp"
-                android:text="Настройки сервера"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF" />
-		</LinearLayout>
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="14dp"
+                android:clickable="true"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+				<Button
+                    android:id="@+id/btnDrawerSettings"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="Настройки сервера"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF" />
+			</FrameLayout>
+		</FrameLayout>
 	</FrameLayout>
 </FrameLayout>

@@ -4,6 +4,7 @@ using Android.Content;
 using Android.Graphics;
 using Android.Graphics.Drawables;
 using Wave.GeneralStructedClasses;
+using Wave.Code.LiquidGlassCode;
 
 namespace Wave.Code.ArtistCode
 {
@@ -12,6 +13,7 @@ namespace Wave.Code.ArtistCode
         private readonly Context _context;
         private readonly IList<ArtistEntry> _items;
         private readonly float _density;
+        private readonly LiquidBackdropController? _glassController;
 
         private readonly Drawable.ConstantState _darkGlassNormal;
         private readonly Drawable.ConstantState _darkGlassSelected;
@@ -27,11 +29,16 @@ namespace Wave.Code.ArtistCode
         private bool _isLight;
         private bool _isGlassEnabled = true;
 
-        public ArtistListAdapter(Context context, IList<ArtistEntry> items, float density)
+        public ArtistListAdapter(
+            Context context,
+            IList<ArtistEntry> items,
+            float density,
+            LiquidBackdropController? glassController = null)
         {
             _context = context;
             _items = items;
             _density = density;
+            _glassController = glassController;
 
             _darkGlassNormal = BuildCardDrawable(false, false, true).GetConstantState()!;
             _darkGlassSelected = BuildCardDrawable(false, true, true).GetConstantState()!;
@@ -145,6 +152,12 @@ namespace Wave.Code.ArtistCode
                 row.AddView(txtCount);
 
                 holder = new ArtistViewHolder(txtName, txtCount);
+                if (_glassController != null)
+                {
+                    var artistGlass = new LiquidTrackGlassDrawable(row, _glassController, _density, 14f);
+                    row.Background = artistGlass;
+                    holder.Glass = artistGlass;
+                }
                 row.Tag = holder;
             }
 
@@ -169,18 +182,26 @@ namespace Wave.Code.ArtistCode
                 {
                     holder.Name.SetTextColor(isSelected ? Color.Rgb(12, 16, 28) : Color.Rgb(34, 40, 56));
                     holder.Count.SetTextColor(Color.Rgb(88, 96, 120));
-                    var state = _isGlassEnabled
-                        ? (isSelected ? _lightGlassSelected : _lightGlassNormal)
-                        : (isSelected ? _lightSolidSelected : _lightSolidNormal);
-                    row.Background = state.NewDrawable(_context.Resources);
                 }
                 else
                 {
                     holder.Name.SetTextColor(isSelected ? Color.Rgb(255, 255, 255) : Color.Rgb(230, 234, 246));
                     holder.Count.SetTextColor(Color.Rgb(176, 182, 206));
-                    var state = _isGlassEnabled
-                        ? (isSelected ? _darkGlassSelected : _darkGlassNormal)
-                        : (isSelected ? _darkSolidSelected : _darkSolidNormal);
+                }
+
+                if (holder.Glass != null)
+                {
+                    holder.Glass.SetState(_isLight, isSelected, _isGlassEnabled);
+                }
+                else
+                {
+                    var state = _isLight
+                        ? (_isGlassEnabled
+                            ? (isSelected ? _lightGlassSelected : _lightGlassNormal)
+                            : (isSelected ? _lightSolidSelected : _lightSolidNormal))
+                        : (_isGlassEnabled
+                            ? (isSelected ? _darkGlassSelected : _darkGlassNormal)
+                            : (isSelected ? _darkSolidSelected : _darkSolidNormal));
                     row.Background = state.NewDrawable(_context.Resources);
                 }
             }

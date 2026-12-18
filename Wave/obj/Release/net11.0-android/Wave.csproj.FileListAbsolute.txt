@@ -292,9 +292,6 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\cr
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64ab839d45c90b5243\WavePlaybackService.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64ab839d45c90b5243\WaveServiceBinder.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64ab839d45c90b5243\WaveServiceConnection.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidBackdropController.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidBackdropView.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidGlassDrawable.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\MiniSoundWaveView.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\mono\MonoPackageManager_Resources.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\net\dot\android\ApplicationRegistration.java
@@ -326,4 +323,15 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\stamp\_Extract
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\stamp\_GenerateJavaStubs.stamp
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\stamp\_GeneratePackageManagerJava.stamp
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\stamp\_ResolveLibraryProjectImports.stamp
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc644a45753c92a01c60\LiquidBackdropController.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc644a45753c92a01c60\LiquidBackdropView.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc644a45753c92a01c60\LiquidGlassDrawable.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc644a45753c92a01c60\LiquidTrackGlassDrawable.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MainActivity_SettingsScrollListener.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidScrollArrowView.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidBackdropController.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidGlassDrawable.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidTrackGlassDrawable.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6401c8198bfcb5b697\TrackViewHolder_RowAnimUpdateListener.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MainActivity_ArrowScrollEndListener.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MainActivity_ArrowScrollUpdateListener.java
