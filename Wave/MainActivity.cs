@@ -1,3 +1,12 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+
 using Android.Animation;
 using Android.Content;
 using Android.Content.Res;
@@ -7,9 +16,10 @@ using Android.Views;
 using Android.Views.Animations;
 using Android.Views.InputMethods;
 using Android.Widget;
-using System.Text.Json;
+
 using Wave.Code;
 using Wave.Code.ArtistCode;
+using Wave.Code.Crypto;
 using Wave.Code.LiquidGlassCode;
 using Wave.Code.SystemBarCode;
 using Wave.Code.TrackCode;
@@ -40,6 +50,12 @@ namespace Wave
         private const string KeyRepeat = "repeat_mode";
         private const string KeyIsLightTheme = "is_light_theme";
         private const string KeyGlassEnabled = "glass_enabled";
+        private const string KeyDeviceId = "device_id";
+        private const string KeyStreamToken = "stream_token";
+        private const string KeyEqEnabled = "eq_enabled";
+        private const string KeyEqPreset = "eq_preset";
+        private const string KeyEqBands = "eq_bands";
+        private const string KeyConstantVolume = "constant_volume";
 
         private const string LocalNetworkPermission = "android.permission.ACCESS_LOCAL_NETWORK";
         private const string PostNotificationsPermission = "android.permission.POST_NOTIFICATIONS";
@@ -47,6 +63,7 @@ namespace Wave
         private const int ReqNotifications = 1002;
         private const int SearchDebounceMs = 180;
         private const int ScrollArrowHideDelayMs = 2200;
+        private const int EqSliderMax = 240; // -12.0 .. +12.0 dB (шаг 0.1 dB)
 
         private static readonly HttpClient Http = new HttpClient(new SocketsHttpHandler
         {
@@ -102,6 +119,9 @@ namespace Wave
         private ListView _listTracks = null!;
         private TextView _txtNowTitle = null!;
         private TextView _txtNowArtist = null!;
+        private FrameLayout _likeBtnContainer = null!;
+        private LiquidHeartButtonView _heartButton = null!;
+        private TextView _txtNowLikeCount = null!;
         private SeekBar _seekBar = null!;
         private TextView _txtTime = null!;
         private Button _btnShuffle = null!;
@@ -117,12 +137,27 @@ namespace Wave
         private TextView _txtGlassLabel = null!;
         private Button _btnGlassOn = null!;
         private Button _btnGlassOff = null!;
+        private LinearLayout _eqCard = null!;
+        private TextView _txtEqHeading = null!;
+        private Button _btnEqToggle = null!;
+        private LinearLayout _eqPresetRow = null!;
+        private LinearLayout _eqBandsContainer = null!;
+        private CheckBox _chkConstantVolume = null!;
         private TextView _txtServerUrlLabel = null!;
         private EditText _edtServerUrl = null!;
+        private TextView _txtStreamTokenLabel = null!;
+        private EditText _edtStreamToken = null!;
         private CheckBox _chkAutoConnect = null!;
         private Button _btnSaveConnect = null!;
         private TextView _txtSettingsStatus = null!;
+        private TextView _txtStreamSecurityStatus = null!;
         private Button _btnBackToPlayer = null!;
+
+        private readonly Dictionary<string, Button> _eqPresetButtons = new();
+        private readonly List<SeekBar> _eqBandSeekBars = new();
+        private readonly List<TextView> _eqBandLabels = new();
+        private readonly List<TextView> _eqBandValueLabels = new();
+        private bool _suppressEqSliderEvents;
 
         private LiquidGlassDrawable _headerGlass = null!;
         private LiquidGlassDrawable _playerGlass = null!;
@@ -130,7 +165,9 @@ namespace Wave
         private LiquidGlassDrawable _drawerGlass = null!;
         private LiquidGlassDrawable _drawerHeaderGlass = null!;
         private LiquidGlassDrawable _drawerArtistQueryGlass = null!;
+        private LiquidGlassDrawable _eqCardGlass = null!;
         private LiquidGlassDrawable _serverUrlGlass = null!;
+        private LiquidGlassDrawable _streamTokenGlass = null!;
         private LiquidGlassDrawable _settingsStatusGlass = null!;
         private readonly Dictionary<View, LiquidGlassDrawable> _buttonGlassMap = new();
 
@@ -160,6 +197,8 @@ namespace Wave
         private int _lastTrackFirstTop;
 
         private string _activeServerUrl = "";
+        private string _deviceId = "";
+        private string? _streamToken;
         private string _boundWifiHost = "";
         private string _pendingConnectUrl = "";
         private bool _pendingSwitchToPlayer;
@@ -172,6 +211,9 @@ namespace Wave
         private RepeatMode _repeatMode = RepeatMode.Off;
         private bool _isLightTheme;
         private bool _isGlassEnabled = true;
+        private bool _constantVolumeEnabled;
+        private bool _likeInFlight;
+        private EqualizerSettings _eqSettings = new();
 
         private int _lastShownPosSec = -1;
         private int _lastShownDurSec = -1;
@@ -221,12 +263,12 @@ namespace Wave
                 _onFinished = onFinished;
             }
 
-            public override void OnAnimationCancel(Animator animation)
+            public override void OnAnimationCancel(Animator? animation)
             {
                 _cancelled = true;
             }
 
-            public override void OnAnimationEnd(Animator animation)
+            public override void OnAnimationEnd(Animator? animation)
             {
                 if (!_cancelled)
                 {
@@ -280,6 +322,8 @@ namespace Wave
             _listTracks = FindViewById<ListView>(Resource.Id.listTracks)!;
             _txtNowTitle = FindViewById<TextView>(Resource.Id.txtNowTitle)!;
             _txtNowArtist = FindViewById<TextView>(Resource.Id.txtNowArtist)!;
+            _likeBtnContainer = FindViewById<FrameLayout>(Resource.Id.likeBtnContainer)!;
+            _txtNowLikeCount = FindViewById<TextView>(Resource.Id.txtNowLikeCount)!;
             _seekBar = FindViewById<SeekBar>(Resource.Id.seekBar)!;
             _txtTime = FindViewById<TextView>(Resource.Id.txtTime)!;
             _btnShuffle = FindViewById<Button>(Resource.Id.btnShuffle)!;
@@ -295,14 +339,28 @@ namespace Wave
             _txtGlassLabel = FindViewById<TextView>(Resource.Id.txtGlassLabel)!;
             _btnGlassOn = FindViewById<Button>(Resource.Id.btnGlassOn)!;
             _btnGlassOff = FindViewById<Button>(Resource.Id.btnGlassOff)!;
+            _eqCard = FindViewById<LinearLayout>(Resource.Id.eqCard)!;
+            _txtEqHeading = FindViewById<TextView>(Resource.Id.txtEqHeading)!;
+            _btnEqToggle = FindViewById<Button>(Resource.Id.btnEqToggle)!;
+            _eqPresetRow = FindViewById<LinearLayout>(Resource.Id.eqPresetRow)!;
+            _eqBandsContainer = FindViewById<LinearLayout>(Resource.Id.eqBandsContainer)!;
+            _chkConstantVolume = FindViewById<CheckBox>(Resource.Id.chkConstantVolume)!;
             _txtServerUrlLabel = FindViewById<TextView>(Resource.Id.txtServerUrlLabel)!;
             _edtServerUrl = FindViewById<EditText>(Resource.Id.edtServerUrl)!;
+            _txtStreamTokenLabel = FindViewById<TextView>(Resource.Id.txtStreamTokenLabel)!;
+            _edtStreamToken = FindViewById<EditText>(Resource.Id.edtStreamToken)!;
             _chkAutoConnect = FindViewById<CheckBox>(Resource.Id.chkAutoConnect)!;
             _btnSaveConnect = FindViewById<Button>(Resource.Id.btnSaveConnect)!;
             _txtSettingsStatus = FindViewById<TextView>(Resource.Id.txtSettingsStatus)!;
+            _txtStreamSecurityStatus = FindViewById<TextView>(Resource.Id.txtStreamSecurityStatus)!;
             _btnBackToPlayer = FindViewById<Button>(Resource.Id.btnBackToPlayer)!;
 
             _density = Resources?.DisplayMetrics?.Density ?? 3f;
+
+            _heartButton = new LiquidHeartButtonView(this, _density);
+            _likeBtnContainer.AddView(_heartButton, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MatchParent,
+                ViewGroup.LayoutParams.MatchParent));
 
             _btnScrollUp = new LiquidScrollArrowView(this, ScrollArrowDirection.Up, _density)
             {
@@ -397,6 +455,10 @@ namespace Wave
 
             _handler = new Handler(Looper.MainLooper!);
 
+            var prefs = GetSharedPreferences(PrefsName, FileCreationMode.Private);
+            LoadPreferences(prefs);
+            InitEqualizerUi();
+
             if (OperatingSystem.IsAndroidVersionAtLeast(33) &&
                 CheckSelfPermission(PostNotificationsPermission) != Android.Content.PM.Permission.Granted)
             {
@@ -431,6 +493,12 @@ namespace Wave
                 AnimateLiquidTap(_btnScrollDown);
                 _btnScrollDown.TriggerImpulse();
                 StartSmoothArrowScroll(scrollToTop: false);
+            };
+
+            _heartButton.Click += async (_, _) =>
+            {
+                AnimateLiquidTap(_heartButton);
+                await ToggleCurrentTrackLikeAsync();
             };
 
             _drawerHeaderBar.Click += (_, _) =>
@@ -489,6 +557,22 @@ namespace Wave
                 SetGlassEnabled(false);
             };
 
+            _btnEqToggle.Click += (_, _) =>
+            {
+                AnimateLiquidTap(_btnEqToggle);
+                _eqSettings.Enabled = !_eqSettings.Enabled;
+                SaveAudioPreferences();
+                _service?.SetEqualizerSettings(_eqSettings);
+                UpdateEqualizerUiState();
+            };
+
+            _chkConstantVolume.CheckedChange += (_, e) =>
+            {
+                _constantVolumeEnabled = e.IsChecked;
+                SaveAudioPreferences();
+                _service?.SetConstantVolume(_constantVolumeEnabled);
+            };
+
             _btnDrawerSettings.Click += (_, _) =>
             {
                 AnimateLiquidTap(_btnDrawerSettings);
@@ -516,9 +600,15 @@ namespace Wave
                     }
 
                     string normalized = NormalizeServerUrl(raw);
+                    string token = (_edtStreamToken.Text ?? "").Trim();
+                    _streamToken = string.IsNullOrWhiteSpace(token) ? null : token;
+
                     _edtServerUrl.Text = normalized;
-                    SaveServerSettings(normalized, _chkAutoConnect.Checked);
+                    SaveServerSettings(normalized, _chkAutoConnect.Checked, _streamToken);
                     _activeServerUrl = normalized;
+
+                    _trackAdapter.SetServerConfig(_activeServerUrl, _deviceId, _streamToken);
+                    _service?.ConfigureClient(_activeServerUrl, _deviceId, _streamToken);
 
                     await StartConnectFlowAsync(normalized, switchToPlayerOnSuccess: true);
                 }
@@ -553,6 +643,14 @@ namespace Wave
             };
 
             _listTracks.ItemClick += (_, e) => StartTrackInForegroundService(e.Position);
+
+            _txtNowTitle.Clickable = true;
+            _txtNowTitle.Focusable = true;
+            _txtNowTitle.Click += (_, _) =>
+            {
+                AnimateLiquidTap(_txtNowTitle);
+                ScrollToCurrentTrack();
+            };
 
             _btnShuffle.Click += (_, _) =>
             {
@@ -603,24 +701,19 @@ namespace Wave
                 _service?.SeekTo(_seekBar.Progress);
             };
 
-            var prefs = GetSharedPreferences(PrefsName, FileCreationMode.Private);
+            ApplyLiquidGlassTheme();
+
             string savedUrl = prefs?.GetString(KeyServerUrl, string.Empty) ?? string.Empty;
             bool autoConnect = prefs?.GetBoolean(KeyAutoConnect, true) ?? true;
-            _isShuffle = prefs?.GetBoolean(KeyShuffle, false) ?? false;
-            int savedRepeat = prefs?.GetInt(KeyRepeat, 0) ?? 0;
-            _repeatMode = Enum.IsDefined(typeof(RepeatMode), savedRepeat)
-                ? (RepeatMode)savedRepeat
-                : RepeatMode.Off;
-            _isLightTheme = prefs?.GetBoolean(KeyIsLightTheme, false) ?? false;
-            _isGlassEnabled = prefs?.GetBoolean(KeyGlassEnabled, true) ?? true;
-
             _chkAutoConnect.Checked = autoConnect;
-            ApplyLiquidGlassTheme();
+            _chkConstantVolume.Checked = _constantVolumeEnabled;
+            _edtStreamToken.Text = _streamToken ?? "";
 
             if (!string.IsNullOrWhiteSpace(savedUrl))
             {
                 _activeServerUrl = NormalizeServerUrl(savedUrl);
                 _edtServerUrl.Text = _activeServerUrl;
+                _trackAdapter.SetServerConfig(_activeServerUrl, _deviceId, _streamToken);
                 ShowPlayerTab(animate: false);
 
                 if (autoConnect)
@@ -637,6 +730,333 @@ namespace Wave
                 _edtServerUrl.Text = "https://wave.cloudpub.ru/";
                 _txtSettingsStatus.Text = "Введите адрес сервера и нажмите «Сохранить и подключиться».";
                 ShowSettingsTab(animate: false);
+            }
+        }
+
+        private void LoadPreferences(ISharedPreferences? prefs)
+        {
+            string? savedDevId = prefs?.GetString(KeyDeviceId, null);
+            if (string.IsNullOrWhiteSpace(savedDevId))
+            {
+                savedDevId = $"android-{Guid.NewGuid():N}";
+                prefs?.Edit()?.PutString(KeyDeviceId, savedDevId)?.Apply();
+            }
+            _deviceId = savedDevId!;
+
+            string rawToken = prefs?.GetString(KeyStreamToken, string.Empty) ?? string.Empty;
+            _streamToken = string.IsNullOrWhiteSpace(rawToken) ? null : rawToken.Trim();
+
+            _isShuffle = prefs?.GetBoolean(KeyShuffle, false) ?? false;
+            int savedRepeat = prefs?.GetInt(KeyRepeat, 0) ?? 0;
+            _repeatMode = Enum.IsDefined(typeof(RepeatMode), savedRepeat)
+                ? (RepeatMode)savedRepeat
+                : RepeatMode.Off;
+            _isLightTheme = prefs?.GetBoolean(KeyIsLightTheme, false) ?? false;
+            _isGlassEnabled = prefs?.GetBoolean(KeyGlassEnabled, true) ?? true;
+            _constantVolumeEnabled = prefs?.GetBoolean(KeyConstantVolume, false) ?? false;
+
+            bool eqEnabled = prefs?.GetBoolean(KeyEqEnabled, false) ?? false;
+            string eqPreset = prefs?.GetString(KeyEqPreset, "flat") ?? "flat";
+            string eqBandsRaw = prefs?.GetString(KeyEqBands, "") ?? "";
+
+            var bands = new float[EqualizerSettings.BandCount];
+            var presetDef = EqualizerSettings.FindPreset(eqPreset);
+            Array.Copy(presetDef.BandGainsDb, bands, Math.Min(bands.Length, presetDef.BandGainsDb.Length));
+
+            if (!string.IsNullOrWhiteSpace(eqBandsRaw))
+            {
+                string[] parts = eqBandsRaw.Split(',');
+                for (int i = 0; i < Math.Min(parts.Length, bands.Length); i++)
+                {
+                    if (float.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out float v))
+                    {
+                        bands[i] = Math.Clamp(v, -12f, 12f);
+                    }
+                }
+            }
+
+            _eqSettings = new EqualizerSettings
+            {
+                Enabled = eqEnabled,
+                PresetId = eqPreset,
+                BandGainsDb = bands
+            };
+        }
+
+        private void InitEqualizerUi()
+        {
+            _eqPresetRow.RemoveAllViews();
+            _eqPresetButtons.Clear();
+
+            if (_eqPresetRow.Parent is HorizontalScrollView presetScroll)
+            {
+                presetScroll.FillViewport = true;
+            }
+            _eqPresetRow.WeightSum = EqualizerSettings.Presets.Length;
+
+            for (int i = 0; i < EqualizerSettings.Presets.Length; i++)
+            {
+                var preset = EqualizerSettings.Presets[i];
+                var btn = new Button(this)
+                {
+                    Text = preset.Name,
+                    TextSize = 11.5f,
+                    Ellipsize = Android.Text.TextUtils.TruncateAt.End
+                };
+                btn.SetAllCaps(false);
+                btn.SetSingleLine(true);
+                btn.SetMinWidth(0);
+                btn.SetMinimumWidth(0);
+                btn.SetPadding((int)(6 * _density), 0, (int)(6 * _density), 0);
+
+                var lp = new LinearLayout.LayoutParams(
+                    0,
+                    (int)(34 * _density),
+                    1f);
+                int gap = (int)(3 * _density);
+                lp.LeftMargin = i == 0 ? 0 : gap;
+                lp.RightMargin = i == EqualizerSettings.Presets.Length - 1 ? 0 : gap;
+                btn.LayoutParameters = lp;
+
+                string presetId = preset.Id;
+                btn.Click += (_, _) =>
+                {
+                    AnimateLiquidTap(btn);
+                    SelectEqualizerPreset(presetId);
+                };
+
+                _eqPresetButtons[preset.Id] = btn;
+                _eqPresetRow.AddView(btn);
+            }
+
+            _eqBandsContainer.RemoveAllViews();
+            _eqBandSeekBars.Clear();
+            _eqBandLabels.Clear();
+            _eqBandValueLabels.Clear();
+
+            for (int i = 0; i < EqualizerSettings.BandCount; i++)
+            {
+                int bandIdx = i;
+                var row = new LinearLayout(this)
+                {
+                    Orientation = Android.Widget.Orientation.Horizontal
+                };
+                row.SetGravity(GravityFlags.CenterVertical);
+                var rowLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MatchParent,
+                    ViewGroup.LayoutParams.WrapContent);
+                rowLp.TopMargin = (int)(4 * _density);
+                rowLp.BottomMargin = (int)(4 * _density);
+                row.LayoutParameters = rowLp;
+
+                var lblFreq = new TextView(this)
+                {
+                    Text = EqualizerSettings.BandLabels[i],
+                    TextSize = 12f
+                };
+                lblFreq.LayoutParameters = new LinearLayout.LayoutParams((int)(54 * _density), ViewGroup.LayoutParams.WrapContent);
+
+                var seek = new SeekBar(this)
+                {
+                    Max = EqSliderMax
+                };
+                var seekLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f);
+                seek.LayoutParameters = seekLp;
+
+                var lblVal = new TextView(this)
+                {
+                    TextSize = 12f,
+                    Gravity = GravityFlags.End
+                };
+                lblVal.SetTypeface(null, TypefaceStyle.Bold);
+                lblVal.LayoutParameters = new LinearLayout.LayoutParams((int)(52 * _density), ViewGroup.LayoutParams.WrapContent);
+
+                seek.ProgressChanged += (_, e) =>
+                {
+                    if (_suppressEqSliderEvents) return;
+                    float gainDb = (e.Progress - EqSliderMax / 2f) / 10f;
+                    gainDb = MathF.Round(Math.Clamp(gainDb, -12f, 12f), 1);
+                    _eqSettings.BandGainsDb[bandIdx] = gainDb;
+                    _eqSettings.PresetId = "custom";
+                    lblVal.Text = FormatDb(gainDb);
+
+                    if (!_eqSettings.Enabled && e.FromUser)
+                    {
+                        _eqSettings.Enabled = true;
+                    }
+
+                    _service?.SetEqualizerSettings(_eqSettings);
+                    UpdateEqualizerPresetHighlight();
+                };
+
+                seek.StopTrackingTouch += (_, _) =>
+                {
+                    SaveAudioPreferences();
+                    UpdateEqualizerUiState();
+                };
+
+                row.AddView(lblFreq);
+                row.AddView(seek);
+                row.AddView(lblVal);
+
+                _eqBandsContainer.AddView(row);
+                _eqBandLabels.Add(lblFreq);
+                _eqBandSeekBars.Add(seek);
+                _eqBandValueLabels.Add(lblVal);
+            }
+
+            UpdateEqualizerUiState();
+        }
+
+        private void SelectEqualizerPreset(string presetId)
+        {
+            var preset = EqualizerSettings.FindPreset(presetId);
+            _eqSettings.PresetId = preset.Id;
+            if (preset.Id != "custom")
+            {
+                Array.Copy(preset.BandGainsDb, _eqSettings.BandGainsDb, EqualizerSettings.BandCount);
+            }
+            _eqSettings.Enabled = preset.Id != "flat" || _eqSettings.Enabled;
+
+            SaveAudioPreferences();
+            _service?.SetEqualizerSettings(_eqSettings);
+            UpdateEqualizerUiState();
+        }
+
+        private void UpdateEqualizerUiState()
+        {
+            _btnEqToggle.Text = _eqSettings.Enabled ? "Вкл" : "Выкл";
+            ApplyLiquidGlassButton(_btnEqToggle, isPrimary: _eqSettings.Enabled, radiusDp: 14f, blurDp: 20f);
+
+            _suppressEqSliderEvents = true;
+            for (int i = 0; i < _eqBandSeekBars.Count; i++)
+            {
+                float db = i < _eqSettings.BandGainsDb.Length ? _eqSettings.BandGainsDb[i] : 0f;
+                int progress = Math.Clamp((int)MathF.Round((db * 10f) + EqSliderMax / 2f), 0, EqSliderMax);
+                _eqBandSeekBars[i].Progress = progress;
+                _eqBandSeekBars[i].Alpha = _eqSettings.Enabled ? 1f : 0.55f;
+                _eqBandValueLabels[i].Text = FormatDb(db);
+            }
+            _suppressEqSliderEvents = false;
+
+            UpdateEqualizerPresetHighlight();
+        }
+
+        private void UpdateEqualizerPresetHighlight()
+        {
+            foreach (var kv in _eqPresetButtons)
+            {
+                bool active = string.Equals(kv.Key, _eqSettings.PresetId, StringComparison.Ordinal);
+                ApplyLiquidGlassButton(kv.Value, isPrimary: active && _eqSettings.Enabled, radiusDp: 12f, blurDp: 18f);
+            }
+        }
+
+        private static string FormatDb(float db)
+        {
+            if (MathF.Abs(db) < 0.05f) return "0.0 дБ";
+            return db > 0f
+                ? $"+{db.ToString("0.0", CultureInfo.InvariantCulture)} дБ"
+                : $"{db.ToString("0.0", CultureInfo.InvariantCulture)} дБ";
+        }
+
+        private async Task ToggleCurrentTrackLikeAsync()
+        {
+            if (_likeInFlight) return;
+            var current = _service?.CurrentTrack;
+            if (current == null || string.IsNullOrWhiteSpace(_activeServerUrl)) return;
+
+            bool prevLiked = current.IsLiked;
+            int prevCount = current.LikeCount;
+            bool nextLiked = !prevLiked;
+            int nextCount = Math.Max(0, prevCount + (nextLiked ? 1 : -1));
+
+            _likeInFlight = true;
+            _heartButton.SetLiked(nextLiked, animate: true);
+            _heartButton.SetBusy(true);
+            ApplyLocalLikeState(current.Id, nextLiked, nextCount);
+
+            try
+            {
+                string json;
+                using (var ms = new MemoryStream())
+                {
+                    using (var w = new Utf8JsonWriter(ms))
+                    {
+                        w.WriteStartObject();
+                        w.WriteString("trackId", current.Id);
+                        w.WriteString("artist", current.Artist);
+                        w.WriteString("title", current.Title);
+                        w.WriteString("folder", current.Folder);
+                        w.WriteBoolean("liked", nextLiked);
+                        w.WriteString("deviceId", _deviceId);
+                        w.WriteEndObject();
+                    }
+                    json = Encoding.UTF8.GetString(ms.ToArray());
+                }
+
+                using var req = new HttpRequestMessage(HttpMethod.Post, $"{_activeServerUrl}/api/likes")
+                {
+                    Content = new StringContent(json, Encoding.UTF8, "application/json")
+                };
+                WaveStreamCrypto.AttachClientHeaders(req, _deviceId, _streamToken, WaveStreamCrypto.CurrentSession?.SessionId);
+
+                using var resp = await Http.SendAsync(req);
+                if (!resp.IsSuccessStatusCode)
+                {
+                    throw new HttpRequestException($"HTTP {(int)resp.StatusCode}");
+                }
+
+                string body = await resp.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(body);
+                var root = doc.RootElement;
+                if (root.ValueKind == JsonValueKind.Object)
+                {
+                    bool serverLiked = GetBool(root, "liked", nextLiked);
+                    int serverCount = (int)GetLong(root, "likeCount", GetLong(root, "like_count", nextCount));
+                    ApplyLocalLikeState(current.Id, serverLiked, serverCount);
+                    _heartButton.SetLiked(serverLiked, animate: false);
+                }
+            }
+            catch
+            {
+                ApplyLocalLikeState(current.Id, prevLiked, prevCount);
+                _heartButton.SetLiked(prevLiked, animate: false);
+            }
+            finally
+            {
+                _likeInFlight = false;
+                _heartButton.SetBusy(false);
+            }
+        }
+
+        private void ApplyLocalLikeState(string trackId, bool isLiked, int likeCount)
+        {
+            for (int i = 0; i < _allTracks.Count; i++)
+            {
+                if (_allTracks[i].Id == trackId)
+                {
+                    _allTracks[i].IsLiked = isLiked;
+                    _allTracks[i].LikeCount = Math.Max(0, likeCount);
+                }
+            }
+            _trackAdapter.UpdateTrackLike(trackId, isLiked, likeCount);
+            _service?.UpdateTrackLikeState(trackId, isLiked, likeCount);
+            UpdateNowLikeCounter(isLiked, likeCount);
+        }
+
+        private void UpdateNowLikeCounter(bool isLiked, int count)
+        {
+            if (count > 0)
+            {
+                _txtNowLikeCount.Visibility = ViewStates.Visible;
+                _txtNowLikeCount.Text = count.ToString(CultureInfo.InvariantCulture);
+                _txtNowLikeCount.SetTextColor(isLiked
+                    ? (_isLightTheme ? Color.Rgb(210, 34, 82) : Color.Rgb(255, 118, 156))
+                    : (_isLightTheme ? Color.Rgb(72, 80, 104) : Color.Rgb(198, 204, 224)));
+            }
+            else
+            {
+                _txtNowLikeCount.Visibility = ViewStates.Gone;
             }
         }
 
@@ -661,7 +1081,9 @@ namespace Wave
 
             _drawerHeaderGlass = AttachGlass(_drawerHeaderBar, 20f, 20f, blurDp: 18f, style: LiquidGlassStyle.Clear, elevationDp: 0f, forDrawer: true);
             _drawerArtistQueryGlass = AttachGlass(_edtDrawerArtist, 16f, 16f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 0f, forDrawer: true);
+            _eqCardGlass = AttachGlass(_eqCard, 20f, 20f, blurDp: 18f, style: LiquidGlassStyle.Clear, elevationDp: 0f, clipToOutline: false);
             _serverUrlGlass = AttachGlass(_edtServerUrl, 16f, 16f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 0f);
+            _streamTokenGlass = AttachGlass(_edtStreamToken, 16f, 16f, blurDp: 14f, style: LiquidGlassStyle.Clear, elevationDp: 0f);
             _settingsStatusGlass = AttachGlass(_txtSettingsStatus, 18f, 18f, blurDp: 16f, style: LiquidGlassStyle.Clear, elevationDp: 0f);
         }
 
@@ -902,9 +1324,13 @@ namespace Wave
             _txtSettingsHeading.SetTextColor(primaryText);
             _txtThemeLabel.SetTextColor(primaryText);
             _txtGlassLabel.SetTextColor(primaryText);
+            _txtEqHeading.SetTextColor(primaryText);
+            _chkConstantVolume.SetTextColor(primaryText);
             _txtServerUrlLabel.SetTextColor(primaryText);
+            _txtStreamTokenLabel.SetTextColor(primaryText);
             _chkAutoConnect.SetTextColor(primaryText);
             _txtSettingsStatus.SetTextColor(primaryText);
+            _txtStreamSecurityStatus.SetTextColor(secondaryText);
 
             _txtDrawerTitle.SetTextColor(primaryText);
 
@@ -914,6 +1340,11 @@ namespace Wave
             _edtDrawerArtist.SetHintTextColor(hintText);
             _edtServerUrl.SetTextColor(primaryText);
             _edtServerUrl.SetHintTextColor(hintText);
+            _edtStreamToken.SetTextColor(primaryText);
+            _edtStreamToken.SetHintTextColor(hintText);
+
+            foreach (var lbl in _eqBandLabels) lbl.SetTextColor(secondaryText);
+            foreach (var lbl in _eqBandValueLabels) lbl.SetTextColor(primaryText);
 
             if (OperatingSystem.IsAndroidVersionAtLeast(21))
             {
@@ -923,6 +1354,14 @@ namespace Wave
                 _seekBar.ThumbTintList = seekTint;
                 _seekBar.ProgressBackgroundTintList = seekBgTint;
                 _chkAutoConnect.ButtonTintList = seekTint;
+                _chkConstantVolume.ButtonTintList = seekTint;
+
+                foreach (var seek in _eqBandSeekBars)
+                {
+                    seek.ProgressTintList = seekTint;
+                    seek.ThumbTintList = seekTint;
+                    seek.ProgressBackgroundTintList = seekBgTint;
+                }
             }
 
             _headerGlass.SetLightTheme(_isLightTheme);
@@ -931,13 +1370,18 @@ namespace Wave
             _drawerGlass.SetLightTheme(_isLightTheme);
             _drawerHeaderGlass.SetLightTheme(_isLightTheme);
             _drawerArtistQueryGlass.SetLightTheme(_isLightTheme);
+            _eqCardGlass.SetLightTheme(_isLightTheme);
             _serverUrlGlass.SetLightTheme(_isLightTheme);
+            _streamTokenGlass.SetLightTheme(_isLightTheme);
             _settingsStatusGlass.SetLightTheme(_isLightTheme);
 
             _btnScrollUp.SetTheme(_isLightTheme);
             _btnScrollDown.SetTheme(_isLightTheme);
             ApplyLiquidGlassButton(_btnScrollUp, isPrimary: false, radiusDp: 24f, blurDp: 22f);
             ApplyLiquidGlassButton(_btnScrollDown, isPrimary: false, radiusDp: 24f, blurDp: 22f);
+
+            _heartButton.SetTheme(_isLightTheme);
+            ApplyLiquidGlassButton(_heartButton, isPrimary: false, radiusDp: 22f, blurDp: 20f);
 
             ApplyLiquidGlassButton(_btnMenu, isPrimary: false, radiusDp: 14f, blurDp: 16f);
             ApplyLiquidGlassButton(_btnClearArtist, isPrimary: false, radiusDp: 14f, blurDp: 16f);
@@ -957,7 +1401,12 @@ namespace Wave
             ApplyLiquidGlassButton(_btnSaveConnect, isPrimary: true, radiusDp: 16f, blurDp: 24f);
             ApplyLiquidGlassButton(_btnBackToPlayer, isPrimary: false, radiusDp: 14f, blurDp: 24f);
 
+            UpdateEqualizerUiState();
             UpdateModeButtons();
+
+            var cur = _service?.CurrentTrack;
+            if (cur != null) UpdateNowLikeCounter(cur.IsLiked, cur.LikeCount);
+
             _glassController.InvalidateGlass();
         }
 
@@ -1159,6 +1608,178 @@ namespace Wave
                     }
                 }))
                 .Start();
+        }
+
+        private void ScrollToCurrentTrack()
+        {
+            string currentId = _service?.CurrentTrackId ?? "";
+            if (string.IsNullOrEmpty(currentId)) return;
+
+            HideKeyboard();
+            if (_isDrawerOpen) CloseDrawer();
+            if (_tabPlayer.Visibility != ViewStates.Visible)
+            {
+                ShowPlayerTab(animate: true);
+            }
+
+            int targetIndex = _visibleTracks.FindIndex(t =>
+                string.Equals(t.Id, currentId, StringComparison.Ordinal));
+
+            if (targetIndex < 0)
+            {
+                bool existsInAll = _allTracks.Exists(t =>
+                    string.Equals(t.Id, currentId, StringComparison.Ordinal));
+                if (!existsInAll) return;
+
+                // Если текущий трек скрыт фильтром или поиском — сбрасываем их и прокручиваем после обновления списка
+                _selectedArtist = "";
+                _artistExactMatch = false;
+                _edtQuery.Text = "";
+                CancelQueryDebounce();
+                ApplyFilter();
+
+                targetIndex = _visibleTracks.FindIndex(t =>
+                    string.Equals(t.Id, currentId, StringComparison.Ordinal));
+                if (targetIndex < 0) return;
+
+                int delayedIndex = targetIndex;
+                _listTracks.Post(() => PerformSmoothScrollToTrack(delayedIndex));
+                return;
+            }
+
+            PerformSmoothScrollToTrack(targetIndex);
+        }
+
+        private void PerformSmoothScrollToTrack(int targetIndex)
+        {
+            int count = _visibleTracks.Count;
+            if (targetIndex < 0 || targetIndex >= count) return;
+
+            CancelArrowScroll();
+            HideScrollArrows(immediate: false);
+
+            var firstChild = _listTracks.ChildCount > 0 ? _listTracks.GetChildAt(0) : null;
+            int stridePx = firstChild != null
+                ? Math.Max(1, firstChild.Height + _listTracks.DividerHeight)
+                : Math.Max(1, (int)(74 * _density));
+
+            int visibleTop = _listTracks.PaddingTop;
+            int visibleBottom = Math.Max(visibleTop + stridePx, _listTracks.Height - _listTracks.PaddingBottom);
+            int visibleHeight = Math.Max(stridePx, visibleBottom - visibleTop);
+            int targetOffsetPx = visibleTop + Math.Max(0, (visibleHeight - stridePx) / 2);
+
+            int firstPos = _listTracks.FirstVisiblePosition;
+            int lastPos = _listTracks.LastVisiblePosition;
+            const int maxDirectRows = 14;
+
+            Action settleAndHighlight = () =>
+            {
+                int visChildIdx = targetIndex - _listTracks.FirstVisiblePosition;
+                bool alreadyAtEdge = visChildIdx >= 0 &&
+                                     visChildIdx < _listTracks.ChildCount &&
+                                     (!_listTracks.CanScrollVertically(-1) || !_listTracks.CanScrollVertically(1));
+
+                if (!alreadyAtEdge)
+                {
+                    _listTracks.SetSelectionFromTop(targetIndex, targetOffsetPx);
+                }
+
+                FinishArrowScroll();
+
+                _listTracks.Post(() =>
+                {
+                    int childIdx = targetIndex - _listTracks.FirstVisiblePosition;
+                    if (childIdx >= 0 && childIdx < _listTracks.ChildCount)
+                    {
+                        var row = _listTracks.GetChildAt(childIdx);
+                        if (row != null)
+                        {
+                            row.Animate()?.Cancel();
+                            row.ScaleX = 0.96f;
+                            row.ScaleY = 0.96f;
+                            row.Animate()?
+                                .ScaleX(1f)
+                                .ScaleY(1f)
+                                .SetDuration(240)
+                                .SetInterpolator(new DecelerateInterpolator(1.8f))
+                                .WithEndAction(new Java.Lang.Runnable(() => _glassController.InvalidateGlass()))
+                                .Start();
+                        }
+                    }
+                });
+            };
+
+            // 1. Трек уже виден на экране — плавно доводим его к центру
+            if (targetIndex >= firstPos && targetIndex <= lastPos)
+            {
+                int childIdx = targetIndex - firstPos;
+                var targetChild = (childIdx >= 0 && childIdx < _listTracks.ChildCount)
+                    ? _listTracks.GetChildAt(childIdx)
+                    : null;
+
+                if (targetChild != null)
+                {
+                    int delta = targetChild.Top - targetOffsetPx;
+                    if (delta < 0 && !_listTracks.CanScrollVertically(-1)) { settleAndHighlight(); return; }
+                    if (delta > 0 && !_listTracks.CanScrollVertically(1)) { settleAndHighlight(); return; }
+                    if (Math.Abs(delta) <= 4) { settleAndHighlight(); return; }
+
+                    int dur = Math.Clamp(260 + (int)(Math.Abs(delta) * 0.25f), 280, 480);
+                    RunPixelScrollAnimator(
+                        totalDeltaSigned: delta,
+                        durationMs: dur,
+                        fadeFrom: 1f,
+                        fadeTo: 1f,
+                        onDone: settleAndHighlight);
+                    return;
+                }
+            }
+
+            bool scrollDown = targetIndex > lastPos;
+            int rowDistance = scrollDown ? (targetIndex - lastPos) : (firstPos - targetIndex);
+
+            // 2. Трек недалеко — один плавный скролл до центра
+            if (rowDistance <= maxDirectRows)
+            {
+                int signedDist = scrollDown
+                    ? (targetIndex - firstPos) * stridePx + ((firstChild?.Top ?? visibleTop) - targetOffsetPx)
+                    : -((firstPos - targetIndex) * stridePx + (targetOffsetPx - (firstChild?.Top ?? visibleTop)));
+
+                int dur = Math.Clamp(360 + (int)(Math.Abs(signedDist) * 0.14f), 380, 600);
+                RunPixelScrollAnimator(
+                    totalDeltaSigned: signedDist,
+                    durationMs: dur,
+                    fadeFrom: 1f,
+                    fadeTo: 1f,
+                    onDone: settleAndHighlight);
+                return;
+            }
+
+            // 3. Трек далеко — такой же двухфазный разгон с затуханием, как у стрелок
+            int launchDelta = (scrollDown ? 1 : -1) * (int)(stridePx * 1.9f);
+            RunPixelScrollAnimator(
+                totalDeltaSigned: launchDelta,
+                durationMs: 135,
+                fadeFrom: 1f,
+                fadeTo: 0.40f,
+                useAccelerate: true,
+                onDone: () =>
+                {
+                    int runwayAnchor = scrollDown
+                        ? Math.Max(0, targetIndex - 10)
+                        : Math.Min(count - 1, targetIndex + 10);
+
+                    _listTracks.SetSelectionFromTop(runwayAnchor, targetOffsetPx);
+                    int runwayDist = (targetIndex - runwayAnchor) * stridePx;
+
+                    RunPixelScrollAnimator(
+                        totalDeltaSigned: runwayDist,
+                        durationMs: 510,
+                        fadeFrom: 0.40f,
+                        fadeTo: 1f,
+                        useAccelerate: false,
+                        onDone: settleAndHighlight);
+                });
         }
 
         private void StartSmoothArrowScroll(bool scrollToTop)
@@ -1395,11 +2016,14 @@ namespace Wave
                 if (_service != null)
                 {
                     _service.StateChanged += OnServiceStateChanged;
+                    _service.ConfigureClient(_activeServerUrl, _deviceId, _streamToken);
                     _service.SetModes(_isShuffle, _repeatMode);
+                    _service.SetEqualizerSettings(_eqSettings);
+                    _service.SetConstantVolume(_constantVolumeEnabled);
 
                     if (_visibleTracks.Count > 0)
                     {
-                        _service.SetPlaylist(_visibleTracks, _activeServerUrl);
+                        _service.SetPlaylist(_visibleTracks, _activeServerUrl, _selectedArtist, (_edtQuery.Text ?? "").Trim());
                     }
 
                     if (_pendingPlayIndex >= 0)
@@ -1443,8 +2067,11 @@ namespace Wave
                 return;
             }
 
-            _service.SetPlaylist(_visibleTracks, _activeServerUrl);
+            _service.ConfigureClient(_activeServerUrl, _deviceId, _streamToken);
             _service.SetModes(_isShuffle, _repeatMode);
+            _service.SetEqualizerSettings(_eqSettings);
+            _service.SetConstantVolume(_constantVolumeEnabled);
+            _service.SetPlaylist(_visibleTracks, _activeServerUrl, _selectedArtist, (_edtQuery.Text ?? "").Trim());
             _service.PlayAt(index);
         }
 
@@ -1465,12 +2092,28 @@ namespace Wave
             if (track != null)
             {
                 _txtNowTitle.Text = track.Title;
-                _txtNowArtist.Text = track.Artist;
+                bool showErr = !string.IsNullOrEmpty(_service.LastError) && !_service.IsPlaying && !_service.IsBuffering;
+                _txtNowArtist.SetSingleLine(!showErr);
+                _txtNowArtist.SetMaxLines(showErr ? 3 : 1);
+                _txtNowArtist.Text = showErr ? _service.LastError : track.Artist;
+
+                if (!_likeInFlight)
+                {
+                    _heartButton.SetLiked(track.IsLiked, animate: false);
+                    UpdateNowLikeCounter(track.IsLiked, track.LikeCount);
+                }
             }
             else
             {
                 _txtNowTitle.Text = "Трек не выбран";
+                _txtNowArtist.SetSingleLine(true);
+                _txtNowArtist.SetMaxLines(1);
                 _txtNowArtist.Text = "Подключите сервер в настройках";
+                if (!_likeInFlight)
+                {
+                    _heartButton.SetLiked(false, animate: false);
+                    UpdateNowLikeCounter(false, 0);
+                }
             }
 
             _trackAdapter.SetPlaybackState(_service.CurrentTrackId, _service.IsPlaying);
@@ -1482,6 +2125,11 @@ namespace Wave
             else
             {
                 _btnPlayPause.Text = _service.IsPlaying ? "Пауза" : "Играть";
+            }
+
+            if (_service.IsStreamEncrypted)
+            {
+                _txtStreamSecurityStatus.Text = "Поток защищён сквозным шифрованием сессии.";
             }
 
             UpdateProgressUi(_service.PositionMs, _service.DurationMs);
@@ -1856,11 +2504,12 @@ namespace Wave
                 .Start();
         }
 
-        private void SaveServerSettings(string serverUrl, bool autoConnect)
+        private void SaveServerSettings(string serverUrl, bool autoConnect, string? streamToken)
         {
             var editor = GetSharedPreferences(PrefsName, FileCreationMode.Private)?.Edit();
             editor?.PutString(KeyServerUrl, serverUrl);
             editor?.PutBoolean(KeyAutoConnect, autoConnect);
+            editor?.PutString(KeyStreamToken, streamToken ?? "");
             editor?.Apply();
         }
 
@@ -1869,6 +2518,23 @@ namespace Wave
             var editor = GetSharedPreferences(PrefsName, FileCreationMode.Private)?.Edit();
             editor?.PutBoolean(KeyShuffle, _isShuffle);
             editor?.PutInt(KeyRepeat, (int)_repeatMode);
+            editor?.Apply();
+        }
+
+        private void SaveAudioPreferences()
+        {
+            var editor = GetSharedPreferences(PrefsName, FileCreationMode.Private)?.Edit();
+            editor?.PutBoolean(KeyEqEnabled, _eqSettings.Enabled);
+            editor?.PutString(KeyEqPreset, _eqSettings.PresetId);
+            editor?.PutBoolean(KeyConstantVolume, _constantVolumeEnabled);
+
+            var sb = new StringBuilder();
+            for (int i = 0; i < _eqSettings.BandGainsDb.Length; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append(_eqSettings.BandGainsDb[i].ToString("0.0", CultureInfo.InvariantCulture));
+            }
+            editor?.PutString(KeyEqBands, sb.ToString());
             editor?.Apply();
         }
 
@@ -1902,16 +2568,46 @@ namespace Wave
         {
             _btnSaveConnect.Enabled = false;
             _txtSettingsStatus.Text = $"Загрузка списка треков с {baseUrl}...";
+            _txtStreamSecurityStatus.Text = "";
 
             TryBindWifiForLan(baseUrl);
+            _service?.ConfigureClient(baseUrl, _deviceId, _streamToken);
+            _trackAdapter.SetServerConfig(baseUrl, _deviceId, _streamToken);
 
             try
             {
-                var (loaded, artists) = await Task.Run(async () =>
+                var (loaded, artists, encryptedOk, handshakeError) = await Task.Run(async () =>
                 {
-                    using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(15));
-                    using var response = await Http.GetAsync(
-                        $"{baseUrl}/api/downloaded",
+                    using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(18));
+
+                    bool sessionReady = false;
+                    string hsErr = "";
+                    try
+                    {
+                        await WaveStreamCrypto.EnsureSessionAsync(
+                            Http,
+                            baseUrl,
+                            _deviceId,
+                            _streamToken,
+                            forceRefresh: false,
+                            cts.Token);
+                        sessionReady = true;
+                    }
+                    catch (Exception hsEx)
+                    {
+                        sessionReady = false;
+                        hsErr = $"{hsEx.GetType().Name}: {hsEx.Message}";
+                    }
+
+                    using var req = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/api/downloaded");
+                    WaveStreamCrypto.AttachClientHeaders(
+                        req,
+                        _deviceId,
+                        _streamToken,
+                        WaveStreamCrypto.CurrentSession?.SessionId);
+
+                    using var response = await Http.SendAsync(
+                        req,
                         HttpCompletionOption.ResponseHeadersRead,
                         cts.Token);
 
@@ -1925,7 +2621,7 @@ namespace Wave
 
                     var tracks = ParseServerTracks(doc.RootElement, baseUrl);
                     var builtArtists = BuildArtistIndex(tracks);
-                    return (tracks, builtArtists);
+                    return (tracks, builtArtists, sessionReady, hsErr);
                 });
 
                 _allTracks.Clear();
@@ -1934,6 +2630,7 @@ namespace Wave
                 _allArtists.Clear();
                 _allArtists.AddRange(artists);
 
+                _trackAdapter.ClearCoverCache();
                 RefreshArtistListFilter();
                 ApplyFilter();
 
@@ -1942,6 +2639,9 @@ namespace Wave
                     : "Сервер подключён, но список треков на сервере пуст";
 
                 _txtSettingsStatus.Text = $"Успешно: {baseUrl}\n{okText}";
+                _txtStreamSecurityStatus.Text = encryptedOk
+                    ? "Защищённый канал для потокового аудио установлен."
+                    : $"Рукопожатие шифрования не удалось: {handshakeError}";
 
                 if (switchToPlayerOnSuccess)
                 {
@@ -1950,14 +2650,12 @@ namespace Wave
             }
             catch (TaskCanceledException)
             {
-                string err = $"Тайм-аут подключения к {baseUrl}. Проверьте сеть и адрес сервера.";
-                _txtSettingsStatus.Text = err;
+                _txtSettingsStatus.Text = $"Тайм-аут подключения к {baseUrl}. Проверьте сеть и адрес сервера.";
             }
             catch (Exception ex)
             {
                 string detail = ex.InnerException?.Message ?? ex.Message;
-                string err = $"Ошибка подключения: {detail}";
-                _txtSettingsStatus.Text = err;
+                _txtSettingsStatus.Text = $"Ошибка подключения: {detail}";
             }
             finally
             {
@@ -2048,7 +2746,7 @@ namespace Wave
             _lastTrackFirstVisible = -1;
             _trackAdapter.SetPlaybackState(_service?.CurrentTrackId ?? "", _service?.IsPlaying ?? false, notify: false);
             _trackAdapter.NotifyDataSetChanged();
-            _service?.SetPlaylist(_visibleTracks, _activeServerUrl);
+            _service?.SetPlaylist(_visibleTracks, _activeServerUrl, _selectedArtist, q);
             _rootFrame.Post(() => _glassController.InvalidateGlass());
 
             SyncHeaderTitleAndClearButton();
@@ -2083,31 +2781,44 @@ namespace Wave
                 string folder = GetStr(item, "folder", "");
                 string relPath = GetStr(item, "relativePath", "");
                 string directStream = GetStr(item, "streamUrl", "");
-                string id = item.TryGetProperty("id", out var idEl)
-                    ? idEl.ToString()
-                    : (!string.IsNullOrEmpty(relPath) ? relPath : Guid.NewGuid().ToString());
+                string coverRaw = GetStr(item, "coverUrl", "");
+                string trackKey = GetStr(item, "trackKey", "");
 
-                string streamUrl = "";
-                if (!string.IsNullOrEmpty(directStream))
-                {
-                    streamUrl = directStream.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-                        ? directStream
-                        : $"{baseUrl}{(directStream.StartsWith("/") ? "" : "/")}{directStream}";
-                }
-                else if (!string.IsNullOrEmpty(relPath))
+                string id = !string.IsNullOrWhiteSpace(trackKey)
+                    ? trackKey
+                    : (item.TryGetProperty("id", out var idEl)
+                        ? idEl.ToString()
+                        : (!string.IsNullOrEmpty(relPath) ? relPath : Guid.NewGuid().ToString()));
+
+                string streamUrl = ResolveAbsoluteUrl(baseUrl, directStream);
+                if (string.IsNullOrEmpty(streamUrl) && !string.IsNullOrEmpty(relPath))
                 {
                     streamUrl = $"{baseUrl}/api/local-stream?path={System.Uri.EscapeDataString(relPath)}";
                 }
+
+                string coverUrl = ResolveAbsoluteUrl(baseUrl, coverRaw);
 
                 if (!string.IsNullOrEmpty(streamUrl))
                 {
                     result.Add(new StreamTrack
                     {
                         Id = id,
+                        TrackKey = string.IsNullOrWhiteSpace(trackKey) ? id : trackKey,
                         Title = title,
                         Artist = artist,
+                        Duration = GetStr(item, "duration", ""),
                         Folder = folder,
-                        StreamUrl = streamUrl
+                        Filename = filename,
+                        RelativePath = relPath,
+                        SizeBytes = GetLong(item, "sizeBytes", 0),
+                        ModifiedAt = GetLong(item, "modifiedAt", 0),
+                        StreamUrl = streamUrl,
+                        CoverUrl = coverUrl,
+                        LikeCount = (int)GetLong(item, "likeCount", 0),
+                        IsLiked = GetBool(item, "isLiked", false),
+                        LoudnessLufs = GetNullableDouble(item, "loudnessLufs"),
+                        GainDb = GetNullableDouble(item, "gainDb"),
+                        PeakLinear = GetNullableDouble(item, "peakLinear")
                     });
                 }
             }
@@ -2115,13 +2826,59 @@ namespace Wave
             return result;
         }
 
+        private static string ResolveAbsoluteUrl(string baseUrl, string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return "";
+            if (raw.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                raw.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                return raw;
+            }
+            return $"{baseUrl}{(raw.StartsWith('/') ? "" : "/")}{raw}";
+        }
+
         private static string GetStr(JsonElement el, string prop, string fallback)
         {
-            if (el.TryGetProperty(prop, out var val) && val.ValueKind == JsonValueKind.String)
+            if (el.TryGetProperty(prop, out var val))
             {
-                return val.GetString() ?? fallback;
+                if (val.ValueKind == JsonValueKind.String) return val.GetString() ?? fallback;
+                if (val.ValueKind == JsonValueKind.Number) return val.ToString();
             }
             return fallback;
+        }
+
+        private static long GetLong(JsonElement el, string prop, long fallback)
+        {
+            if (el.TryGetProperty(prop, out var val))
+            {
+                if (val.ValueKind == JsonValueKind.Number && val.TryGetInt64(out long v)) return v;
+                if (val.ValueKind == JsonValueKind.String && long.TryParse(val.GetString(), out long s)) return s;
+            }
+            return fallback;
+        }
+
+        private static bool GetBool(JsonElement el, string prop, bool fallback)
+        {
+            if (el.TryGetProperty(prop, out var val))
+            {
+                if (val.ValueKind == JsonValueKind.True) return true;
+                if (val.ValueKind == JsonValueKind.False) return false;
+            }
+            return fallback;
+        }
+
+        private static double? GetNullableDouble(JsonElement el, string prop)
+        {
+            if (el.TryGetProperty(prop, out var val))
+            {
+                if (val.ValueKind == JsonValueKind.Number && val.TryGetDouble(out double d)) return d;
+                if (val.ValueKind == JsonValueKind.String &&
+                    double.TryParse(val.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double s))
+                {
+                    return s;
+                }
+            }
+            return null;
         }
 
         private void UpdateProgressLoopState()
@@ -2201,7 +2958,9 @@ namespace Wave
             _drawerGlass?.Dispose();
             _drawerHeaderGlass?.Dispose();
             _drawerArtistQueryGlass?.Dispose();
+            _eqCardGlass?.Dispose();
             _serverUrlGlass?.Dispose();
+            _streamTokenGlass?.Dispose();
             _settingsStatusGlass?.Dispose();
 
             if (_service != null)

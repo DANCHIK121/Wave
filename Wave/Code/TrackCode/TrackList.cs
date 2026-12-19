@@ -1,11 +1,20 @@
-﻿using Android.Text;
+﻿using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
+
+using Android.Text;
+using Android.Util;
 using Android.Views;
 using Android.Widget;
 using Android.Content;
 using Android.Graphics;
 using Android.Graphics.Drawables;
+using Android.OS;
 
 using Wave.Code;
+using Wave.Code.Crypto;
 using Wave.GeneralStructedClasses;
 
 namespace Wave.Code.TrackCode
@@ -16,6 +25,20 @@ namespace Wave.Code.TrackCode
         private readonly IList<StreamTrack> _items;
         private readonly float _density;
         private readonly LiquidBackdropController? _glassController;
+        private readonly Handler _mainHandler = new(Looper.MainLooper!);
+        private readonly HttpClient _coverHttp = new(new SocketsHttpHandler
+        {
+            ConnectTimeout = TimeSpan.FromSeconds(5),
+            PooledConnectionLifetime = TimeSpan.FromSeconds(45),
+            PooledConnectionIdleTimeout = TimeSpan.FromSeconds(20),
+            AutomaticDecompression = System.Net.DecompressionMethods.All,
+            UseProxy = false
+        })
+        {
+            Timeout = TimeSpan.FromSeconds(12)
+        };
+        private readonly LruCache _coverCache = new(64);
+        private readonly ConcurrentDictionary<string, byte> _loadingCovers = new();
 
         private readonly Drawable.ConstantState _darkGlassNormal;
         private readonly Drawable.ConstantState _darkGlassActive;
@@ -27,7 +50,13 @@ namespace Wave.Code.TrackCode
         private readonly Drawable.ConstantState _lightSolidNormal;
         private readonly Drawable.ConstantState _lightSolidActive;
 
+        private readonly Drawable.ConstantState _darkCoverPlaceholder;
+        private readonly Drawable.ConstantState _lightCoverPlaceholder;
+
         private string _activeTrackId = "";
+        private string _serverBaseUrl = "";
+        private string _deviceId = "";
+        private string? _streamToken;
         private bool _isPlaying;
         private bool _isUiActive = true;
         private bool _isLight;
@@ -54,6 +83,56 @@ namespace Wave.Code.TrackCode
             _darkSolidActive = BuildRowDrawable(false, true, false).GetConstantState()!;
             _lightSolidNormal = BuildRowDrawable(true, false, false).GetConstantState()!;
             _lightSolidActive = BuildRowDrawable(true, true, false).GetConstantState()!;
+
+            _darkCoverPlaceholder = BuildCoverPlaceholder(false).GetConstantState()!;
+            _lightCoverPlaceholder = BuildCoverPlaceholder(true).GetConstantState()!;
+        }
+
+        public void SetServerConfig(string serverBaseUrl, string deviceId, string? streamToken)
+        {
+            string normalized = WaveStreamCrypto.NormalizeBaseUrl(serverBaseUrl);
+            if (_serverBaseUrl != normalized || _deviceId != deviceId || _streamToken != streamToken)
+            {
+                _serverBaseUrl = normalized;
+                _deviceId = deviceId;
+                _streamToken = streamToken;
+            }
+        }
+
+        public void ClearCoverCache()
+        {
+            _coverCache.EvictAll();
+            _loadingCovers.Clear();
+            NotifyDataSetChanged();
+        }
+
+        public void UpdateTrackLike(string trackId, bool isLiked, int likeCount)
+        {
+            if (string.IsNullOrWhiteSpace(trackId)) return;
+            bool changed = false;
+            for (int i = 0; i < _items.Count; i++)
+            {
+                if (_items[i].Id == trackId)
+                {
+                    _items[i].IsLiked = isLiked;
+                    _items[i].LikeCount = Math.Max(0, likeCount);
+                    changed = true;
+                }
+            }
+            if (changed) NotifyDataSetChanged();
+        }
+
+        private GradientDrawable BuildCoverPlaceholder(bool isLight)
+        {
+            var colors = isLight
+                ? new[] { Color.Rgb(218, 228, 246).ToArgb(), Color.Rgb(196, 210, 236).ToArgb() }
+                : new[] { Color.Rgb(42, 48, 70).ToArgb(), Color.Rgb(28, 33, 50).ToArgb() };
+            var g = new GradientDrawable(GradientDrawable.Orientation.TlBr, colors);
+            g.SetCornerRadius(10f * _density);
+            g.SetStroke(
+                (int)Math.Max(1, _density * 0.75f),
+                isLight ? Color.Argb(90, 255, 255, 255) : Color.Argb(48, 255, 255, 255));
+            return g;
         }
 
         private GradientDrawable BuildRowDrawable(bool isLight, bool isActive, bool isGlass)
@@ -167,11 +246,27 @@ namespace Wave.Code.TrackCode
             {
                 row = new LinearLayout(_context)
                 {
-                    Orientation = Android.Widget.Orientation.Vertical
+                    Orientation = Android.Widget.Orientation.Horizontal
                 };
-                int padH = (int)(16 * _density);
-                int padV = (int)(12 * _density);
-                row.SetPadding(padH, padV, padH, padV);
+                row.SetGravity(GravityFlags.CenterVertical);
+                int padH = (int)(12 * _density);
+                int padV = (int)(10 * _density);
+                row.SetPadding(padH, padV, (int)(14 * _density), padV);
+
+                int coverSize = (int)(44 * _density);
+                var coverView = new ImageView(_context);
+                coverView.SetScaleType(ImageView.ScaleType.CenterCrop);
+                coverView.ClipToOutline = true;
+                coverView.OutlineProvider = new RoundedRectOutlineProvider(10f * _density);
+                var coverLp = new LinearLayout.LayoutParams(coverSize, coverSize);
+                coverLp.RightMargin = (int)(12 * _density);
+                coverView.LayoutParameters = coverLp;
+
+                var textColumn = new LinearLayout(_context)
+                {
+                    Orientation = Android.Widget.Orientation.Vertical,
+                    LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f)
+                };
 
                 var titleRow = new LinearLayout(_context)
                 {
@@ -204,10 +299,28 @@ namespace Wave.Code.TrackCode
                 txtSub.Ellipsize = TextUtils.TruncateAt.End;
                 txtSub.SetPadding(0, (int)(2 * _density), 0, 0);
 
-                row.AddView(titleRow);
-                row.AddView(txtSub);
+                textColumn.AddView(titleRow);
+                textColumn.AddView(txtSub);
 
-                holder = new TrackViewHolder(waveView, txtTitle, txtSub)
+                var likeBadge = new TextView(_context)
+                {
+                    TextSize = 12f,
+                    Visibility = ViewStates.Gone,
+                    Gravity = GravityFlags.Center
+                };
+                likeBadge.SetTypeface(null, TypefaceStyle.Bold);
+                var badgeLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WrapContent,
+                    ViewGroup.LayoutParams.WrapContent);
+                badgeLp.LeftMargin = (int)(8 * _density);
+                likeBadge.LayoutParameters = badgeLp;
+                likeBadge.SetPadding((int)(7 * _density), (int)(3 * _density), (int)(7 * _density), (int)(3 * _density));
+
+                row.AddView(coverView);
+                row.AddView(textColumn);
+                row.AddView(likeBadge);
+
+                holder = new TrackViewHolder(coverView, waveView, txtTitle, txtSub, likeBadge)
                 {
                     HostRow = row
                 };
@@ -251,6 +364,39 @@ namespace Wave.Code.TrackCode
                 holder.Wave.Visibility = ViewStates.Gone;
             }
 
+            if (item.IsLiked || item.LikeCount > 0)
+            {
+                holder.LikeBadge.Visibility = ViewStates.Visible;
+                holder.LikeBadge.Text = item.LikeCount > 0 ? $"♥ {item.LikeCount}" : "♥";
+                if (!holder.HasBound || holder.LastLiked != item.IsLiked || holder.LastLight != _isLight || holder.LastLikeCount != item.LikeCount)
+                {
+                    var badgeBg = new GradientDrawable();
+                    badgeBg.SetCornerRadius(10f * _density);
+                    if (item.IsLiked)
+                    {
+                        badgeBg.SetColor(_isLight ? Color.Argb(34, 228, 44, 92) : Color.Argb(46, 255, 74, 120));
+                        badgeBg.SetStroke((int)Math.Max(1, _density * 0.75f), _isLight ? Color.Argb(110, 228, 44, 92) : Color.Argb(120, 255, 102, 146));
+                        holder.LikeBadge.SetTextColor(_isLight ? Color.Rgb(200, 32, 78) : Color.Rgb(255, 128, 162));
+                    }
+                    else
+                    {
+                        badgeBg.SetColor(_isLight ? Color.Argb(24, 42, 54, 88) : Color.Argb(32, 255, 255, 255));
+                        holder.LikeBadge.SetTextColor(_isLight ? Color.Rgb(76, 84, 108) : Color.Rgb(192, 198, 220));
+                    }
+                    holder.LikeBadge.Background = badgeBg;
+                    holder.LastLiked = item.IsLiked;
+                    holder.LastLikeCount = item.LikeCount;
+                }
+            }
+            else
+            {
+                holder.LikeBadge.Visibility = ViewStates.Gone;
+                holder.LastLiked = false;
+                holder.LastLikeCount = 0;
+            }
+
+            BindCover(holder, item);
+
             if (!holder.HasBound || holder.LastActive != isActive || holder.LastLight != _isLight || holder.LastGlass != _isGlassEnabled)
             {
                 holder.HasBound = true;
@@ -287,6 +433,114 @@ namespace Wave.Code.TrackCode
             }
 
             return row;
+        }
+
+        private void BindCover(TrackViewHolder holder, StreamTrack item)
+        {
+            string fullUrl = ResolveCoverUrl(item.CoverUrl);
+            if (string.IsNullOrEmpty(fullUrl))
+            {
+                holder.BoundCoverKey = "";
+                holder.Cover.SetImageDrawable(null);
+                holder.Cover.Background = (_isLight ? _lightCoverPlaceholder : _darkCoverPlaceholder)
+                    .NewDrawable(_context.Resources);
+                return;
+            }
+
+            if (holder.BoundCoverKey == fullUrl && holder.Cover.Drawable != null)
+            {
+                return;
+            }
+
+            holder.BoundCoverKey = fullUrl;
+
+            if (_coverCache.Get(fullUrl) is Bitmap cached && !cached.IsRecycled)
+            {
+                holder.Cover.Background = null;
+                holder.Cover.SetImageBitmap(cached);
+                return;
+            }
+
+            holder.Cover.SetImageDrawable(null);
+            holder.Cover.Background = (_isLight ? _lightCoverPlaceholder : _darkCoverPlaceholder)
+                .NewDrawable(_context.Resources);
+
+            if (!_loadingCovers.TryAdd(fullUrl, 1))
+            {
+                return;
+            }
+
+            string deviceId = _deviceId;
+            string? streamToken = _streamToken;
+            string? sessionId = WaveStreamCrypto.CurrentSession?.SessionId;
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    using var req = new HttpRequestMessage(HttpMethod.Get, fullUrl);
+                    WaveStreamCrypto.AttachClientHeaders(req, deviceId, streamToken, sessionId);
+
+                    using var resp = await _coverHttp.SendAsync(req).ConfigureAwait(false);
+                    if (!resp.IsSuccessStatusCode) return;
+
+                    byte[] bytes = await resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                    if (bytes.Length == 0) return;
+
+                    var opts = new BitmapFactory.Options { InSampleSize = 1 };
+                    Bitmap? bmp = BitmapFactory.DecodeByteArray(bytes, 0, bytes.Length, opts);
+                    if (bmp == null) return;
+
+                    _coverCache.Put(fullUrl, bmp);
+
+                    _mainHandler.Post(() =>
+                    {
+                        if (holder.BoundCoverKey == fullUrl && !bmp.IsRecycled)
+                        {
+                            holder.Cover.Background = null;
+                            holder.Cover.SetImageBitmap(bmp);
+                        }
+                    });
+                }
+                catch
+                {
+                    // оставляем плейсхолдер
+                }
+                finally
+                {
+                    _loadingCovers.TryRemove(fullUrl, out _);
+                }
+            });
+        }
+
+        private string ResolveCoverUrl(string coverUrl)
+        {
+            if (string.IsNullOrWhiteSpace(coverUrl)) return "";
+            if (coverUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || coverUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                return coverUrl;
+            }
+            if (string.IsNullOrEmpty(_serverBaseUrl)) return "";
+            return coverUrl.StartsWith('/')
+                ? _serverBaseUrl + coverUrl
+                : $"{_serverBaseUrl}/{coverUrl}";
+        }
+
+        private sealed class RoundedRectOutlineProvider : ViewOutlineProvider
+        {
+            private readonly float _radius;
+
+            public RoundedRectOutlineProvider(float radius)
+            {
+                _radius = radius;
+            }
+
+            public override void GetOutline(View? view, Outline? outline)
+            {
+                if (view == null || outline == null) return;
+                outline.SetRoundRect(0, 0, view.Width, view.Height, _radius);
+            }
         }
     }
 }

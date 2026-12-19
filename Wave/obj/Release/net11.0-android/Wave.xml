@@ -4,6 +4,24 @@
         <name>Wave</name>
     </assembly>
     <members>
+        <member name="M:Wave.Code.Audio.AudioEffectsController.ComputeOutputVolume(Wave.GeneralStructedClasses.StreamTrack,System.Single)">
+            <summary>
+            Вычисляет безопасный линейный коэффициент громкости MediaPlayer (0..1)
+            с учётом серверного BS.1770 LUFS/gainDb, защиты от клиппинга (peakLinear)
+            и независимого коэффициента дакинга (audio focus ducking).
+            </summary>
+        </member>
+        <member name="T:Wave.Code.Crypto.EncryptedStreamDataSource">
+            <summary>
+            Непрерывный фоновый загрузчик зашифрованного аудиопотока с мгновенным стартом,
+            RAM-кэшем (до 32 МБ на трек), автовозобновлением при обрыве и поддержкой перемотки/ID3-проб.
+            </summary>
+        </member>
+        <member name="T:Wave.Code.Crypto.WaveCtrDecryptor">
+            <summary>
+            Переиспользуемый AES-256-CTR дешифратор для одного трека (без пересоздания Aes на каждый чанк).
+            </summary>
+        </member>
         <member name="T:Wave.Resource">
             <summary>
             Android Resource Designer class.

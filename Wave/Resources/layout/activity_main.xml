@@ -71,27 +71,69 @@
                     android:clipChildren="false"
                     android:clipToPadding="false">
 
-					<TextView
-                        android:id="@+id/txtNowTitle"
+					<LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Трек не выбран"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:textColor="#FFFFFF"
-                        android:singleLine="true"
-                        android:ellipsize="end" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:clipChildren="false">
 
-					<TextView
-                        android:id="@+id/txtNowArtist"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Подключите сервер в настройках"
-                        android:textSize="13sp"
-                        android:textColor="#C8CDE0"
-                        android:singleLine="true"
-                        android:ellipsize="end" />
+						<LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+							<TextView
+                                android:id="@+id/txtNowTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Трек не выбран"
+                                android:textSize="15sp"
+                                android:textStyle="bold"
+                                android:textColor="#FFFFFF"
+                                android:singleLine="true"
+                                android:ellipsize="end" />
+
+							<TextView
+                                android:id="@+id/txtNowArtist"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Подключите сервер в настройках"
+                                android:textSize="13sp"
+                                android:textColor="#C8CDE0"
+                                android:singleLine="true"
+                                android:ellipsize="end" />
+						</LinearLayout>
+
+						<LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="10dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:clipChildren="false">
+
+							<TextView
+                                android:id="@+id/txtNowLikeCount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginRight="6dp"
+                                android:text=""
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:textColor="#C8CDE0"
+                                android:visibility="gone" />
+
+							<FrameLayout
+                                android:id="@+id/likeBtnContainer"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:clipChildren="false"
+                                android:clipToPadding="false" />
+						</LinearLayout>
+					</LinearLayout>
 
 					<LinearLayout
                         android:layout_width="match_parent"
@@ -192,7 +234,7 @@
 			</FrameLayout>
 		</FrameLayout>
 
-		<!-- Вкладка 2: Настройки подключения и темы -->
+		<!-- Вкладка 2: Настройки подключения, эквалайзера и темы -->
 		<ScrollView
             android:id="@+id/tabSettings"
             android:layout_width="match_parent"
@@ -299,6 +341,82 @@
                         android:textStyle="bold" />
 				</LinearLayout>
 
+				<!-- Блок эквалайзера и постоянного уровня громкости -->
+				<LinearLayout
+                    android:id="@+id/eqCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+					<LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:clipChildren="false">
+
+						<TextView
+                            android:id="@+id/txtEqHeading"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Эквалайзер"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="#FFFFFF" />
+
+						<Button
+                            android:id="@+id/btnEqToggle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:paddingLeft="16dp"
+                            android:paddingRight="16dp"
+                            android:text="Выкл"
+                            android:textAllCaps="false"
+                            android:textStyle="bold"
+                            android:textSize="12sp" />
+					</LinearLayout>
+
+					<HorizontalScrollView
+                        android:id="@+id/eqPresetScroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:scrollbars="none"
+                        android:overScrollMode="never"
+                        android:clipChildren="false"
+                        android:clipToPadding="false">
+
+						<LinearLayout
+                            android:id="@+id/eqPresetRow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:clipChildren="false" />
+					</HorizontalScrollView>
+
+					<LinearLayout
+                        android:id="@+id/eqBandsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical" />
+
+					<CheckBox
+                        android:id="@+id/chkConstantVolume"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:checked="false"
+                        android:text="Постоянный уровень громкости"
+                        android:textColor="#F0F2FA"
+                        android:textSize="14sp" />
+				</LinearLayout>
+
 				<TextView
                     android:id="@+id/txtServerUrlLabel"
                     android:layout_width="match_parent"
@@ -322,6 +440,30 @@
                     android:textSize="14sp"
                     android:singleLine="true"
                     android:inputType="textUri" />
+
+				<TextView
+                    android:id="@+id/txtStreamTokenLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Токен доступа (необязательно)"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="#F0F2FA" />
+
+				<EditText
+                    android:id="@+id/edtStreamToken"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:hint="Оставьте пустым, если сервер без токена"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#9AA0B4"
+                    android:paddingLeft="14dp"
+                    android:paddingRight="14dp"
+                    android:textSize="14sp"
+                    android:singleLine="true"
+                    android:inputType="textPassword" />
 
 				<CheckBox
                     android:id="@+id/chkAutoConnect"
@@ -352,6 +494,17 @@
                     android:text="Статус: сервер не подключён"
                     android:textSize="13sp"
                     android:textColor="#D4D8E8" />
+
+				<TextView
+                    android:id="@+id/txtStreamSecurityStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:paddingLeft="4dp"
+                    android:paddingRight="4dp"
+                    android:text=""
+                    android:textSize="12sp"
+                    android:textColor="#B8C0D8" />
 
 				<Button
                     android:id="@+id/btnBackToPlayer"

@@ -1,4 +1,5 @@
 ﻿using Android.Views;
+using Android.Widget;
 using Android.Animation;
 
 namespace Wave.Code.TrackCode
@@ -7,22 +8,34 @@ namespace Wave.Code.TrackCode
     {
         private RowAnimUpdateListener? _animListener;
 
+        public ImageView Cover { get; }
         public MiniSoundWaveView Wave { get; }
         public TextView Title { get; }
         public TextView Sub { get; }
+        public TextView LikeBadge { get; }
+        public string BoundCoverKey { get; set; } = "";
         public bool HasBound { get; set; }
         public bool LastActive { get; set; }
         public bool LastLight { get; set; }
         public bool LastGlass { get; set; }
+        public bool LastLiked { get; set; }
+        public int LastLikeCount { get; set; }
         public bool IsEntering { get; set; }
         public LiquidTrackGlassDrawable? Glass { get; set; }
         public View? HostRow { get; set; }
 
-        public TrackViewHolder(MiniSoundWaveView wave, TextView title, TextView sub)
+        public TrackViewHolder(
+            ImageView cover,
+            MiniSoundWaveView wave,
+            TextView title,
+            TextView sub,
+            TextView likeBadge)
         {
+            Cover = cover;
             Wave = wave;
             Title = title;
             Sub = sub;
+            LikeBadge = likeBadge;
         }
 
         public ValueAnimator.IAnimatorUpdateListener GetAnimListener(LiquidBackdropController? controller)
