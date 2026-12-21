@@ -340,3 +340,4 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6401c8198bfcb5b697\TrackListAdapter_RoundedRectOutlineProvider.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64b6fd567537e6a4c0\EncryptedStreamDataSource.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidHeartButtonView.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidContentMaterialDrawable.java
