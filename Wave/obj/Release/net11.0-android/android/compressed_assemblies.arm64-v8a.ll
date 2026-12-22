@@ -8,194 +8,199 @@ target triple = "aarch64-unknown-linux-android21"
 	i32 
 }
 
-@compressed_assembly_count = dso_local local_unnamed_addr constant i32 36, align 4
+@compressed_assembly_count = dso_local local_unnamed_addr constant i32 37, align 4
 
-@compressed_assembly_descriptors = dso_local local_unnamed_addr global [36 x %struct.CompressedAssemblyDescriptor] [
+@compressed_assembly_descriptors = dso_local local_unnamed_addr global [37 x %struct.CompressedAssemblyDescriptor] [
 	%struct.CompressedAssemblyDescriptor {
 		i32 2048, 
 		i1 false, 
 		i32 0
 	},
 	%struct.CompressedAssemblyDescriptor {
-		i32 204288, 
+		i32 228864, 
 		i1 false, 
 		i32 2048
 	},
 	%struct.CompressedAssemblyDescriptor {
-		i32 11526144, 
+		i32 13544960, 
 		i1 false, 
-		i32 206336
+		i32 230912
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 8192, 
 		i1 false, 
-		i32 11732480
+		i32 13775872
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 15872, 
 		i1 false, 
-		i32 11740672
+		i32 13784064
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 11264, 
 		i1 false, 
-		i32 11756544
+		i32 13799936
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 10752, 
 		i1 false, 
-		i32 11767808
+		i32 13811200
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 11264, 
 		i1 false, 
-		i32 11778560
+		i32 13821952
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 46592, 
 		i1 false, 
-		i32 11789824
+		i32 13833216
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 8192, 
 		i1 false, 
-		i32 11836416
+		i32 13879808
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 69120, 
 		i1 false, 
-		i32 11844608
+		i32 13888000
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 21504, 
 		i1 false, 
-		i32 11913728
+		i32 13957120
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 50176, 
 		i1 false, 
-		i32 11935232
+		i32 13978624
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 24064, 
 		i1 false, 
-		i32 11985408
+		i32 14028800
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 5120, 
 		i1 false, 
-		i32 12009472
+		i32 14052864
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 12800, 
 		i1 false, 
-		i32 12014592
+		i32 14057984
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 14336, 
 		i1 false, 
-		i32 12027392
+		i32 14070784
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 374272, 
 		i1 false, 
-		i32 12041728
+		i32 14085120
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 28160, 
 		i1 false, 
-		i32 12416000
+		i32 14459392
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 24064, 
 		i1 false, 
-		i32 12444160
+		i32 14487552
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 69120, 
 		i1 false, 
-		i32 12468224
+		i32 14511616
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 149504, 
 		i1 false, 
-		i32 12537344
+		i32 14580736
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 102912, 
 		i1 false, 
-		i32 12686848
+		i32 14730240
 	},
 	%struct.CompressedAssemblyDescriptor {
-		i32 2180608, 
+		i32 2249216, 
 		i1 false, 
-		i32 12789760
+		i32 14833152
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 68608, 
 		i1 false, 
-		i32 14970368
+		i32 17082368
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 86016, 
 		i1 false, 
-		i32 15038976
+		i32 17150976
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 4608, 
 		i1 false, 
-		i32 15124992
+		i32 17236992
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 93696, 
 		i1 false, 
-		i32 15129600
+		i32 17241600
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 4608, 
 		i1 false, 
-		i32 15223296
+		i32 17335296
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 184320, 
 		i1 false, 
-		i32 15227904
+		i32 17339904
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 26112, 
 		i1 false, 
-		i32 15412224
+		i32 17524224
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 87040, 
 		i1 false, 
-		i32 15438336
+		i32 17550336
+	},
+	%struct.CompressedAssemblyDescriptor {
+		i32 328192, 
+		i1 false, 
+		i32 17637376
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 23552, 
 		i1 false, 
-		i32 15525376
+		i32 17965568
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 184320, 
 		i1 false, 
-		i32 15548928
+		i32 17989120
 	},
 	%struct.CompressedAssemblyDescriptor {
 		i32 19968, 
 		i1 false, 
-		i32 15733248
+		i32 18173440
 	},
 	%struct.CompressedAssemblyDescriptor {
-		i32 1106432, 
+		i32 1111552, 
 		i1 false, 
-		i32 15753216
+		i32 18193408
 	}
 ], align 4
 
-@uncompressed_assemblies_data_size = dso_local local_unnamed_addr constant i32 16859648, align 4
+@uncompressed_assemblies_data_size = dso_local local_unnamed_addr constant i32 19304960, align 4
 
-@uncompressed_assemblies_data_buffer = dso_local local_unnamed_addr global [16859648 x i8] zeroinitializer, align 1
+@uncompressed_assemblies_data_buffer = dso_local local_unnamed_addr global [19304960 x i8] zeroinitializer, align 1
 
 !llvm.module.flags = !{!0, !1, !7, !8, !9, !10}
 !0 = !{i32 1, !"wchar_size", i32 4}

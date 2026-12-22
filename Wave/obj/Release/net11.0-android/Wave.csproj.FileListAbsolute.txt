@@ -340,4 +340,13 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6401c8198bfcb5b697\TrackListAdapter_RoundedRectOutlineProvider.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64b6fd567537e6a4c0\EncryptedStreamDataSource.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidHeartButtonView.java
-E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc64fe227da975346f16\LiquidContentMaterialDrawable.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\arm64-v8a\System.Text.RegularExpressions.dll
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\arm64-v8a\System.Text.RegularExpressions.jlo.xml
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\arm64-v8a\System.Text.RegularExpressions.typemap.xml
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_64\System.Text.RegularExpressions.dll
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_64\System.Text.RegularExpressions.jlo.xml
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\afterlink\x86_64\System.Text.RegularExpressions.typemap.xml
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc648d16e676755fb231\AnimatedChevronView.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc648d16e676755fb231\ArtistListAdapter_ActionClickListener.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MainActivity_WarningExclamationDrawable.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MainActivity_WarningExclamationView.java

@@ -144,6 +144,8 @@ namespace Wave.Code.WaveService
         private string _serverUrl = "";
         private string _deviceId = "";
         private string? _streamToken;
+        /// <summary>Bearer-токен авторизованного аккаунта Wave (если пользователь вошёл в систему).</summary>
+        private string? _accountToken;
         private string _artistFilter = "";
         private string _queryFilter = "";
         private string _boundWifiHost = "";
@@ -290,6 +292,12 @@ namespace Wave.Code.WaveService
             }
         }
 
+        /// <summary>Передаёт сервису токен авторизованного аккаунта для персональных рекомендаций.</summary>
+        public void SetAccountToken(string? accountToken)
+        {
+            _accountToken = string.IsNullOrWhiteSpace(accountToken) ? null : accountToken.Trim();
+        }
+
         public void SetPlaylist(IList<StreamTrack> tracks, string serverUrl)
         {
             SetPlaylist(tracks, serverUrl, _artistFilter, _queryFilter);
@@ -400,6 +408,8 @@ namespace Wave.Code.WaveService
 
             var track = _playlist[index];
             PushToHistory(track);
+            // Фиксируем явно запущенный трек в серверном стеке истории, чтобы «Назад» работало точно
+            _ = CommitTrackOnServerAsync(track.Id);
             PlayTrackInternal(track, index, startPositionMs);
         }
 
@@ -760,6 +770,7 @@ namespace Wave.Code.WaveService
                             artistFilter,
                             queryFilter,
                             recentSnapshot,
+                            commit: false, // Предзагрузка не должна портить стек истории воспроизведения
                             ct).ConfigureAwait(false);
                         target = serverChoice?.Track;
                     }
@@ -1072,6 +1083,7 @@ namespace Wave.Code.WaveService
                         artistFilter,
                         queryFilter,
                         recentSnapshot,
+                        commit: true,
                         ct).ConfigureAwait(false);
 
                     _serviceHandler?.Post(() =>
@@ -1156,6 +1168,7 @@ namespace Wave.Code.WaveService
             string artistFilter,
             string queryFilter,
             List<string> recentIds,
+            bool commit,
             CancellationToken ct)
         {
             try
@@ -1175,13 +1188,18 @@ namespace Wave.Code.WaveService
                     artistFilter,
                     queryFilter,
                     recentIds,
-                    deviceId);
+                    deviceId,
+                    commit);
 
                 using var req = new HttpRequestMessage(HttpMethod.Post, $"{serverUrl}/api/playback/next")
                 {
                     Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
                 };
                 WaveStreamCrypto.AttachClientHeaders(req, deviceId, token, WaveStreamCrypto.CurrentSession?.SessionId);
+                if (!string.IsNullOrEmpty(_accountToken))
+                {
+                    req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _accountToken);
+                }
 
                 using var resp = await _http.SendAsync(req, ct).ConfigureAwait(false);
                 if (!resp.IsSuccessStatusCode) return null;
@@ -1220,6 +1238,45 @@ namespace Wave.Code.WaveService
             }
         }
 
+        /// <summary>Уведомляет сервер о фактически запущенном треке для корректной работы кнопки «Назад».</summary>
+        private async Task CommitTrackOnServerAsync(string trackId)
+        {
+            string serverUrl = _serverUrl;
+            string deviceId = _deviceId;
+            if (string.IsNullOrEmpty(serverUrl) || string.IsNullOrEmpty(trackId)) return;
+
+            try
+            {
+                string json;
+                using (var ms = new MemoryStream())
+                {
+                    using (var w = new Utf8JsonWriter(ms))
+                    {
+                        w.WriteStartObject();
+                        w.WriteString("trackId", trackId);
+                        w.WriteString("deviceId", deviceId ?? "");
+                        w.WriteEndObject();
+                    }
+                    json = System.Text.Encoding.UTF8.GetString(ms.ToArray());
+                }
+
+                using var req = new HttpRequestMessage(HttpMethod.Post, $"{serverUrl}/api/playback/commit")
+                {
+                    Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json")
+                };
+                WaveStreamCrypto.AttachClientHeaders(req, deviceId, _streamToken, WaveStreamCrypto.CurrentSession?.SessionId);
+                if (!string.IsNullOrEmpty(_accountToken))
+                {
+                    req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _accountToken);
+                }
+                using var _ = await _http.SendAsync(req).ConfigureAwait(false);
+            }
+            catch
+            {
+                // Не прерываем локальное воспроизведение при временной сетевой ошибке
+            }
+        }
+
         private static string BuildNextTrackRequestJson(
             string? currentTrackId,
             bool shuffle,
@@ -1228,7 +1285,8 @@ namespace Wave.Code.WaveService
             string artistFilter,
             string queryFilter,
             List<string> recentIds,
-            string deviceId)
+            string deviceId,
+            bool commit)
         {
             using var ms = new MemoryStream();
             using (var w = new Utf8JsonWriter(ms))
@@ -1239,6 +1297,7 @@ namespace Wave.Code.WaveService
                 w.WriteBoolean("shuffle", shuffle);
                 w.WriteString("repeatMode", repeatStr);
                 w.WriteString("direction", direction);
+                w.WriteBoolean("commit", commit);
                 if (!string.IsNullOrWhiteSpace(artistFilter)) w.WriteString("artistFilter", artistFilter);
                 else w.WriteNull("artistFilter");
                 if (!string.IsNullOrWhiteSpace(queryFilter)) w.WriteString("queryFilter", queryFilter);

@@ -4,6 +4,45 @@
         <name>Wave</name>
     </assembly>
     <members>
+        <member name="T:Wave.Code.ArtistCode.AnimatedChevronView">
+            <summary>
+            Векторная анимированная стрелочка раскрытия папки (без использования смайликов/эмодзи).
+            Плавно поворачивается на 180 градусов при раскрытии и сворачивании списка исполнителей.
+            </summary>
+        </member>
+        <member name="M:Wave.Code.ArtistCode.AnimatedChevronView.SetColor(Android.Graphics.Color)">
+            <summary>Обновляет цвет векторной стрелки под текущую тему приложения.</summary>
+        </member>
+        <member name="M:Wave.Code.ArtistCode.AnimatedChevronView.SetExpanded(System.Boolean,System.Boolean)">
+            <summary>Задаёт состояние раскрытия (вниз/вверх) с плавной анимацией или мгновенно.</summary>
+        </member>
+        <member name="T:Wave.Code.ArtistCode.ArtistListAdapter">
+            <summary>
+            Адаптер списка папок скачивания в окне фильтрации:
+            - отображает имя папки скачивания и общее число треков;
+            - справа от счётчика размещает анимированную векторную стрелку (не смайлик);
+            - по нажатию на стрелку плавно раскрывает список отдельных артистов (разбитые коллаборации)
+              с количеством треков каждого артиста справа.
+            </summary>
+        </member>
+        <member name="E:Wave.Code.ArtistCode.ArtistListAdapter.FolderSelected">
+            <summary>Вызывается при выборе всей папки скачивания (или пункта «Все папки»).</summary>
+        </member>
+        <member name="E:Wave.Code.ArtistCode.ArtistListAdapter.SubArtistSelected">
+            <summary>Вызывается при выборе конкретного артиста внутри раскрытой папки.</summary>
+        </member>
+        <member name="M:Wave.Code.ArtistCode.ArtistListAdapter.PopulateSubArtists(Android.Widget.LinearLayout,Wave.GeneralStructedClasses.ArtistEntry)">
+            <summary>Заполняет выпадающий блок именами отдельных артистов внутри папки и их счётчиками.</summary>
+        </member>
+        <member name="M:Wave.Code.ArtistCode.ArtistListAdapter.ToggleSubListAnimated(Android.Widget.LinearLayout,Wave.GeneralStructedClasses.ArtistEntry,System.Boolean)">
+            <summary>Плавно показывает или скрывает выпадающий список артистов внутри карточки папки.</summary>
+        </member>
+        <member name="T:Wave.Code.ArtistCode.ArtistViewHolder">
+            <summary>
+            ViewHolder карточки папки скачивания с анимированной векторной стрелкой
+            и контейнером раскрываемого списка исполнителей.
+            </summary>
+        </member>
         <member name="M:Wave.Code.Audio.AudioEffectsController.ComputeOutputVolume(Wave.GeneralStructedClasses.StreamTrack,System.Single)">
             <summary>
             Вычисляет безопасный линейный коэффициент громкости MediaPlayer (0..1)
@@ -21,6 +60,95 @@
             <summary>
             Переиспользуемый AES-256-CTR дешифратор для одного трека (без пересоздания Aes на каждый чанк).
             </summary>
+        </member>
+        <member name="F:Wave.Code.WaveService.WavePlaybackService._accountToken">
+            <summary>Bearer-токен авторизованного аккаунта Wave (если пользователь вошёл в систему).</summary>
+        </member>
+        <member name="M:Wave.Code.WaveService.WavePlaybackService.SetAccountToken(System.String)">
+            <summary>Передаёт сервису токен авторизованного аккаунта для персональных рекомендаций.</summary>
+        </member>
+        <member name="M:Wave.Code.WaveService.WavePlaybackService.CommitTrackOnServerAsync(System.String)">
+            <summary>Уведомляет сервер о фактически запущенном треке для корректной работы кнопки «Назад».</summary>
+        </member>
+        <member name="M:Wave.MainActivity.ApplyFolderSelection(Wave.GeneralStructedClasses.ArtistEntry,System.String)">
+            <summary>Применяет фильтр по выбранной папке скачивания и (необязательно) конкретному артисту внутри неё.</summary>
+        </member>
+        <member name="M:Wave.MainActivity.BuildArtistIndex(System.Collections.Generic.List{Wave.GeneralStructedClasses.StreamTrack})">
+            <summary>
+            Строит индекс папок скачивания вместо плоского списка артистов.
+            Внутри каждой папки разбиваются коллаборации (например, «Anna Asti и Jony» → отдельно Anna Asti и Jony)
+            со счётчиком треков каждого исполнителя.
+            </summary>
+        </member>
+        <member name="T:Wave.MainActivity.WarningExclamationView">
+            <summary>
+            Векторный (рисованный на Canvas, не текстовый) увеличенный жёлтый восклицательный знак
+            для кнопок меню и настроек при отсутствии входа в аккаунт.
+            </summary>
+        </member>
+        <member name="T:Wave.GeneralStructedClasses.StreamTrack">
+            <summary>
+            Модель трека, полученного от API-сервера стриминга Wave.
+            </summary>
+        </member>
+        <member name="T:Wave.GeneralStructedClasses.FolderArtistItem">
+            <summary>
+            Отдельный исполнитель внутри папки скачивания (результат разбиения коллабораций)
+            с количеством его треков в данной папке.
+            </summary>
+        </member>
+        <member name="T:Wave.GeneralStructedClasses.ArtistEntry">
+            <summary>
+            Элемент бокового окна фильтрации: представляет папку скачивания
+            и вложенный список всех исполнителей, встречающихся в ней.
+            </summary>
+        </member>
+        <member name="P:Wave.GeneralStructedClasses.ArtistEntry.Name">
+            <summary>Отображаемое имя папки скачивания (или «Все папки» для пункта сброса).</summary>
+        </member>
+        <member name="P:Wave.GeneralStructedClasses.ArtistEntry.FolderName">
+            <summary>Исходное значение поля Folder на сервере.</summary>
+        </member>
+        <member name="P:Wave.GeneralStructedClasses.ArtistEntry.Count">
+            <summary>Общее число треков в папке.</summary>
+        </member>
+        <member name="P:Wave.GeneralStructedClasses.ArtistEntry.IsAllItem">
+            <summary>Признак корневого элемента «Все папки».</summary>
+        </member>
+        <member name="P:Wave.GeneralStructedClasses.ArtistEntry.Artists">
+            <summary>Разбитый список исполнителей внутри папки (например, Anna Asti и Jony отдельно).</summary>
+        </member>
+        <member name="P:Wave.GeneralStructedClasses.ArtistEntry.IsExpanded">
+            <summary>Текущее состояние раскрытия анимированного выпадающего списка.</summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:Wave.GeneralStructedClasses.ArtistCollaborationSplitter" -->
+        <member name="T:Wave.GeneralStructedClasses.EqualizerPreset">
+            <summary>
+            Пресет 5-полосного эквалайзера.
+            </summary>
+        </member>
+        <member name="T:Wave.GeneralStructedClasses.EqualizerSettings">
+            <summary>
+            Настройки эквалайзера, сохраняемые в SharedPreferences.
+            </summary>
+        </member>
+        <member name="T:Wave.GeneralStructedClasses.PublicAccount">
+            <summary>Публичные данные аккаунта без хэша пароля.</summary>
+        </member>
+        <member name="T:Wave.GeneralStructedClasses.AuthRequest">
+            <summary>Тело запроса регистрации и входа.</summary>
+        </member>
+        <member name="T:Wave.GeneralStructedClasses.AuthResponse">
+            <summary>Ответ сервера при успешной регистрации или входе.</summary>
+        </member>
+        <member name="T:Wave.GeneralStructedClasses.AuthMeResponse">
+            <summary>Ответ проверки текущей сессии `/api/auth/me`.</summary>
+        </member>
+        <member name="P:Wave.GeneralStructedClasses.NextTrackRequest.Commit">
+            <summary>Если false — запрос предзагрузки не сдвигает стек истории на сервере.</summary>
+        </member>
+        <member name="T:Wave.GeneralStructedClasses.PlaybackCommitRequest">
+            <summary>Запрос явной фиксации трека в серверной истории воспроизведения.</summary>
         </member>
         <member name="T:Wave.Resource">
             <summary>

@@ -22,11 +22,11 @@ public class ArtistViewHolder
 		}
 	}
 
-	public ArtistViewHolder (android.widget.TextView p0, android.widget.TextView p1)
+	public ArtistViewHolder (android.widget.LinearLayout p0, android.widget.TextView p1, android.widget.TextView p2, android.widget.FrameLayout p3, crc648d16e676755fb231.AnimatedChevronView p4, android.widget.LinearLayout p5)
 	{
 		super ();
 		if (getClass () == ArtistViewHolder.class) {
-			mono.android.TypeManager.Activate ("Wave.Code.ArtistCode.ArtistViewHolder, Wave", "Android.Widget.TextView, Mono.Android:Android.Widget.TextView, Mono.Android", this, new java.lang.Object[] { p0, p1 });
+			mono.android.TypeManager.Activate ("Wave.Code.ArtistCode.ArtistViewHolder, Wave", "Android.Widget.LinearLayout, Mono.Android:Android.Widget.TextView, Mono.Android:Android.Widget.TextView, Mono.Android:Android.Widget.FrameLayout, Mono.Android:Wave.Code.ArtistCode.AnimatedChevronView, Wave:Android.Widget.LinearLayout, Mono.Android", this, new java.lang.Object[] { p0, p1, p2, p3, p4, p5 });
 		}
 	}
 

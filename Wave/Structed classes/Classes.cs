@@ -1,8 +1,13 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace Wave.GeneralStructedClasses
 {
+    /// <summary>
+    /// Модель трека, полученного от API-сервера стриминга Wave.
+    /// </summary>
     public sealed class StreamTrack
     {
         public string Id { get; set; } = "";
@@ -24,13 +29,78 @@ namespace Wave.GeneralStructedClasses
         public double? PeakLinear { get; set; }
     }
 
-    public sealed class ArtistEntry
+    /// <summary>
+    /// Отдельный исполнитель внутри папки скачивания (результат разбиения коллабораций)
+    /// с количеством его треков в данной папке.
+    /// </summary>
+    public sealed class FolderArtistItem
     {
-        public int Count { get; set; }
-        public bool IsAllItem { get; set; }
         public string Name { get; set; } = "";
+        public int Count { get; set; }
     }
 
+    /// <summary>
+    /// Элемент бокового окна фильтрации: представляет папку скачивания
+    /// и вложенный список всех исполнителей, встречающихся в ней.
+    /// </summary>
+    public sealed class ArtistEntry
+    {
+        /// <summary>Отображаемое имя папки скачивания (или «Все папки» для пункта сброса).</summary>
+        public string Name { get; set; } = "";
+        /// <summary>Исходное значение поля Folder на сервере.</summary>
+        public string FolderName { get; set; } = "";
+        /// <summary>Общее число треков в папке.</summary>
+        public int Count { get; set; }
+        /// <summary>Признак корневого элемента «Все папки».</summary>
+        public bool IsAllItem { get; set; }
+        /// <summary>Разбитый список исполнителей внутри папки (например, Anna Asti и Jony отдельно).</summary>
+        public List<FolderArtistItem> Artists { get; set; } = new();
+        /// <summary>Текущее состояние раскрытия анимированного выпадающего списка.</summary>
+        public bool IsExpanded { get; set; }
+    }
+
+    /// <summary>
+    /// Разбивает строку коллаборации (например, «Anna Asti и Jony», «A feat. B & C»)
+    /// на отдельных исполнителей без дубликатов внутри одного трека.
+    /// </summary>
+    public static class ArtistCollaborationSplitter
+    {
+        private static readonly Regex CollaborationSplitRegex = new(
+            @"(?:\s+(?:feat\.?|ft\.?|featuring|vs\.?|with|and|и|x|х)\s+|\s*[,;&/]+\s*)",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        public static List<string> SplitArtists(string? rawArtist)
+        {
+            var result = new List<string>();
+            if (string.IsNullOrWhiteSpace(rawArtist))
+            {
+                result.Add("Неизвестный исполнитель");
+                return result;
+            }
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string[] parts = CollaborationSplitRegex.Split(rawArtist.Trim());
+            foreach (string raw in parts)
+            {
+                string cleaned = raw.Trim().Trim('"', '\'', '(', ')', '.');
+                if (cleaned.Length == 0) continue;
+                if (seen.Add(cleaned))
+                {
+                    result.Add(cleaned);
+                }
+            }
+
+            if (result.Count == 0)
+            {
+                result.Add(rawArtist.Trim());
+            }
+            return result;
+        }
+    }
+
+    /// <summary>
+    /// Пресет 5-полосного эквалайзера.
+    /// </summary>
     public sealed class EqualizerPreset
     {
         public string Id { get; }
@@ -45,6 +115,9 @@ namespace Wave.GeneralStructedClasses
         }
     }
 
+    /// <summary>
+    /// Настройки эквалайзера, сохраняемые в SharedPreferences.
+    /// </summary>
     public sealed class EqualizerSettings
     {
         public const int BandCount = 5;
@@ -92,6 +165,62 @@ namespace Wave.GeneralStructedClasses
         }
     }
 
+    // =========================================================================
+    // DTO единой системы аккаунтов
+    // =========================================================================
+
+    /// <summary>Публичные данные аккаунта без хэша пароля.</summary>
+    public sealed class PublicAccount
+    {
+        [JsonPropertyName("id")]
+        public string Id { get; set; } = "";
+
+        [JsonPropertyName("username")]
+        public string Username { get; set; } = "";
+
+        [JsonPropertyName("createdAt")]
+        public long CreatedAt { get; set; }
+    }
+
+    /// <summary>Тело запроса регистрации и входа.</summary>
+    public sealed class AuthRequest
+    {
+        [JsonPropertyName("username")]
+        public string Username { get; set; } = "";
+
+        [JsonPropertyName("password")]
+        public string Password { get; set; } = "";
+    }
+
+    /// <summary>Ответ сервера при успешной регистрации или входе.</summary>
+    public sealed class AuthResponse
+    {
+        [JsonPropertyName("token")]
+        public string Token { get; set; } = "";
+
+        [JsonPropertyName("expiresAt")]
+        public long ExpiresAt { get; set; }
+
+        [JsonPropertyName("account")]
+        public PublicAccount? Account { get; set; }
+    }
+
+    /// <summary>Ответ проверки текущей сессии `/api/auth/me`.</summary>
+    public sealed class AuthMeResponse
+    {
+        [JsonPropertyName("authenticated")]
+        public bool Authenticated { get; set; }
+
+        [JsonPropertyName("recommendationsEnabled")]
+        public bool RecommendationsEnabled { get; set; }
+
+        [JsonPropertyName("account")]
+        public PublicAccount? Account { get; set; }
+
+        [JsonPropertyName("message")]
+        public string? Message { get; set; }
+    }
+
     public sealed class DownloadedCatalogResponse
     {
         [JsonPropertyName("outputDir")]
@@ -111,6 +240,12 @@ namespace Wave.GeneralStructedClasses
 
         [JsonPropertyName("cipher")]
         public string Cipher { get; set; } = "";
+
+        [JsonPropertyName("recommendationsEnabled")]
+        public bool RecommendationsEnabled { get; set; }
+
+        [JsonPropertyName("account")]
+        public PublicAccount? Account { get; set; }
     }
 
     public sealed class DownloadedTrackDto
@@ -222,6 +357,20 @@ namespace Wave.GeneralStructedClasses
 
         [JsonPropertyName("deviceId")]
         public string DeviceId { get; set; } = "";
+
+        /// <summary>Если false — запрос предзагрузки не сдвигает стек истории на сервере.</summary>
+        [JsonPropertyName("commit")]
+        public bool Commit { get; set; } = true;
+    }
+
+    /// <summary>Запрос явной фиксации трека в серверной истории воспроизведения.</summary>
+    public sealed class PlaybackCommitRequest
+    {
+        [JsonPropertyName("trackId")]
+        public string TrackId { get; set; } = "";
+
+        [JsonPropertyName("deviceId")]
+        public string DeviceId { get; set; } = "";
     }
 
     public sealed class NextTrackResponse
@@ -237,6 +386,18 @@ namespace Wave.GeneralStructedClasses
 
         [JsonPropertyName("recommendationScore")]
         public double? RecommendationScore { get; set; }
+
+        [JsonPropertyName("recommendationsEnabled")]
+        public bool RecommendationsEnabled { get; set; }
+
+        [JsonPropertyName("message")]
+        public string? Message { get; set; }
+
+        [JsonPropertyName("historyIndex")]
+        public int? HistoryIndex { get; set; }
+
+        [JsonPropertyName("historyLen")]
+        public int HistoryLen { get; set; }
     }
 
     public sealed class LikeRequest
@@ -255,9 +416,6 @@ namespace Wave.GeneralStructedClasses
 
         [JsonPropertyName("liked")]
         public bool Liked { get; set; }
-
-        [JsonPropertyName("deviceId")]
-        public string DeviceId { get; set; } = "";
     }
 
     public sealed class LikeResponse

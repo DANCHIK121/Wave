@@ -11,6 +11,7 @@ using Android.Animation;
 using Android.Content;
 using Android.Content.Res;
 using Android.Graphics;
+using Android.Graphics.Drawables;
 using Android.OS;
 using Android.Views;
 using Android.Views.Animations;
@@ -56,6 +57,12 @@ namespace Wave
         private const string KeyEqPreset = "eq_preset";
         private const string KeyEqBands = "eq_bands";
         private const string KeyConstantVolume = "constant_volume";
+        private const string KeyAuthToken = "auth_token";
+        private const string KeyAuthUsername = "auth_username";
+        private const string KeyAuthDeclined = "auth_declined";
+        private const string KeyAuthPromptShown = "auth_prompt_shown";
+        private const string GuestRecommendationWarning =
+            "Без входа в аккаунт не работает система рекомендации треков";
 
         private const string LocalNetworkPermission = "android.permission.ACCESS_LOCAL_NETWORK";
         private const string PostNotificationsPermission = "android.permission.POST_NOTIFICATIONS";
@@ -88,9 +95,24 @@ namespace Wave
         private LinearLayout _playerBar = null!;
         private LinearLayout _settingsInner = null!;
 
-        private Button _btnMenu = null!;
+        private LinearLayout _btnMenu = null!;
+        private TextView _txtMenuGlyph = null!;
+        private FrameLayout _menuWarnContainer = null!;
+        private WarningExclamationView _menuWarnView = null!;
         private TextView _txtHeaderTitle = null!;
+        private Button _btnAccount = null!;
         private Button _btnClearArtist = null!;
+        private TextView _txtGuestBanner = null!;
+        private FrameLayout _authOverlay = null!;
+        private TextView _txtAuthTitle = null!;
+        private TextView _txtAuthSubtitle = null!;
+        private EditText _edtAuthUsername = null!;
+        private EditText _edtAuthPassword = null!;
+        private TextView _txtAuthError = null!;
+        private TextView _txtAuthWarning = null!;
+        private Button _btnAuthLogin = null!;
+        private Button _btnAuthRegister = null!;
+        private Button _btnAuthDecline = null!;
         private FrameLayout _tabPlayer = null!;
         private ScrollView _tabSettings = null!;
 
@@ -109,7 +131,10 @@ namespace Wave
         private Button _btnDrawerFindArtist = null!;
         private ListView _listArtists = null!;
         private FrameLayout _drawerBottomDock = null!;
-        private Button _btnDrawerSettings = null!;
+        private LinearLayout _btnDrawerSettings = null!;
+        private TextView _txtDrawerSettingsLabel = null!;
+        private FrameLayout _drawerSettingsWarnContainer = null!;
+        private WarningExclamationView _drawerSettingsWarnView = null!;
         private DrawerAnimUpdateListener? _drawerAnimListener;
         private bool _isDrawerOpen;
         private float _density = 3f;
@@ -204,7 +229,13 @@ namespace Wave
         private bool _pendingSwitchToPlayer;
         private int _pendingPlayIndex = -1;
         private string _selectedArtist = "";
+        private string _selectedFolder = "";
+        private string _selectedSubArtist = "";
         private bool _artistExactMatch;
+        private string? _authToken;
+        private string _authUsername = "";
+        private bool _authDeclined;
+        private bool _authPromptShown;
         private bool _isUserSeeking;
         private bool _isResumed;
         private bool _isShuffle;
@@ -297,9 +328,23 @@ namespace Wave
                 ViewGroup.LayoutParams.MatchParent,
                 ViewGroup.LayoutParams.MatchParent));
 
-            _btnMenu = FindViewById<Button>(Resource.Id.btnMenu)!;
+            _btnMenu = FindViewById<LinearLayout>(Resource.Id.btnMenu)!;
+            _txtMenuGlyph = FindViewById<TextView>(Resource.Id.txtMenuGlyph)!;
+            _menuWarnContainer = FindViewById<FrameLayout>(Resource.Id.menuWarnContainer)!;
             _txtHeaderTitle = FindViewById<TextView>(Resource.Id.txtHeaderTitle)!;
+            _btnAccount = FindViewById<Button>(Resource.Id.btnAccount)!;
             _btnClearArtist = FindViewById<Button>(Resource.Id.btnClearArtist)!;
+            _txtGuestBanner = FindViewById<TextView>(Resource.Id.txtGuestBanner)!;
+            _authOverlay = FindViewById<FrameLayout>(Resource.Id.authOverlay)!;
+            _txtAuthTitle = FindViewById<TextView>(Resource.Id.txtAuthTitle)!;
+            _txtAuthSubtitle = FindViewById<TextView>(Resource.Id.txtAuthSubtitle)!;
+            _edtAuthUsername = FindViewById<EditText>(Resource.Id.edtAuthUsername)!;
+            _edtAuthPassword = FindViewById<EditText>(Resource.Id.edtAuthPassword)!;
+            _txtAuthError = FindViewById<TextView>(Resource.Id.txtAuthError)!;
+            _txtAuthWarning = FindViewById<TextView>(Resource.Id.txtAuthWarning)!;
+            _btnAuthLogin = FindViewById<Button>(Resource.Id.btnAuthLogin)!;
+            _btnAuthRegister = FindViewById<Button>(Resource.Id.btnAuthRegister)!;
+            _btnAuthDecline = FindViewById<Button>(Resource.Id.btnAuthDecline)!;
             _tabPlayer = FindViewById<FrameLayout>(Resource.Id.tabPlayer)!;
             _tabSettings = FindViewById<ScrollView>(Resource.Id.tabSettings)!;
 
@@ -315,7 +360,9 @@ namespace Wave
             _btnDrawerFindArtist = FindViewById<Button>(Resource.Id.btnDrawerFindArtist)!;
             _listArtists = FindViewById<ListView>(Resource.Id.listArtists)!;
             _drawerBottomDock = FindViewById<FrameLayout>(Resource.Id.drawerBottomDock)!;
-            _btnDrawerSettings = FindViewById<Button>(Resource.Id.btnDrawerSettings)!;
+            _btnDrawerSettings = FindViewById<LinearLayout>(Resource.Id.btnDrawerSettings)!;
+            _txtDrawerSettingsLabel = FindViewById<TextView>(Resource.Id.txtDrawerSettingsLabel)!;
+            _drawerSettingsWarnContainer = FindViewById<FrameLayout>(Resource.Id.drawerSettingsWarnContainer)!;
 
             _edtQuery = FindViewById<EditText>(Resource.Id.edtQuery)!;
             _btnSearch = FindViewById<Button>(Resource.Id.btnSearch)!;
@@ -357,6 +404,16 @@ namespace Wave
 
             _density = Resources?.DisplayMetrics?.Density ?? 3f;
 
+            _menuWarnView = new WarningExclamationView(this, _density);
+            _menuWarnContainer.AddView(_menuWarnView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MatchParent,
+                ViewGroup.LayoutParams.MatchParent));
+
+            _drawerSettingsWarnView = new WarningExclamationView(this, _density);
+            _drawerSettingsWarnContainer.AddView(_drawerSettingsWarnView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MatchParent,
+                ViewGroup.LayoutParams.MatchParent));
+
             _heartButton = new LiquidHeartButtonView(this, _density);
             _likeBtnContainer.AddView(_heartButton, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MatchParent,
@@ -389,10 +446,10 @@ namespace Wave
             InitLiquidGlassSurfaces();
 
             _topOverlay.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_topOverlay, applyTop: true, applyBottom: false));
-            _playerDock.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_playerDock, applyTop: false, applyBottom: true, extraBottomPx: (int)(6 * _density)));
+            _playerDock.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_playerDock, applyTop: false, applyBottom: true, extraBottomPx: (int)(2 * _density)));
             _settingsInner.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_settingsInner, applyTop: false, applyBottom: true, extraBottomPx: (int)(18 * _density)));
-            _drawerTopOverlay.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_drawerTopOverlay, applyTop: true, applyBottom: false, extraTopPx: (int)(4 * _density)));
-            _drawerBottomDock.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_drawerBottomDock, applyTop: false, applyBottom: true, extraBottomPx: (int)(8 * _density)));
+            _drawerTopOverlay.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_drawerTopOverlay, applyTop: true, applyBottom: false, extraTopPx: (int)(1 * _density)));
+            _drawerBottomDock.SetOnApplyWindowInsetsListener(new SystemBarInsetsListener(_drawerBottomDock, applyTop: false, applyBottom: true, extraBottomPx: (int)(2 * _density)));
 
             _topOverlay.LayoutChange += (_, _) => SyncScrollPadding();
             _playerDock.LayoutChange += (_, _) => SyncScrollPadding();
@@ -444,6 +501,8 @@ namespace Wave
             };
 
             _artistAdapter = new ArtistListAdapter(this, _visibleArtists, _density, _glassController);
+            _artistAdapter.FolderSelected += entry => ApplyFolderSelection(entry, "");
+            _artistAdapter.SubArtistSelected += (folder, subArtist) => ApplyFolderSelection(folder, subArtist.Name);
             _listArtists.Adapter = _artistAdapter;
             _listArtists.SetFriction(ViewConfiguration.ScrollFriction * 0.70f);
             _listArtists.Scroll += (_, _) => _glassController.InvalidateGlass();
@@ -527,11 +586,39 @@ namespace Wave
                 SelectArtistFromSearchInput();
             };
 
-            _listArtists.ItemClick += (_, e) =>
+            _btnAccount.Click += (_, _) =>
             {
-                if (e.Position < 0 || e.Position >= _visibleArtists.Count) return;
-                ApplyArtistSelection(_visibleArtists[e.Position]);
+                AnimateLiquidTap(_btnAccount);
+                if (!string.IsNullOrEmpty(_authToken))
+                {
+                    _ = ShowAccountMenuOrLogoutAsync();
+                }
+                else
+                {
+                    ShowAuthOverlay();
+                }
             };
+
+            _btnAuthLogin.Click += async (_, _) =>
+            {
+                AnimateLiquidTap(_btnAuthLogin);
+                await SubmitAuthAsync(isRegister: false);
+            };
+
+            _btnAuthRegister.Click += async (_, _) =>
+            {
+                AnimateLiquidTap(_btnAuthRegister);
+                await SubmitAuthAsync(isRegister: true);
+            };
+
+            _btnAuthDecline.Click += (_, _) =>
+            {
+                AnimateLiquidTap(_btnAuthDecline);
+                DeclineAuthAndContinue();
+            };
+
+            // Выбор папки и отдельных артистов внутри неё обрабатывается событиями адаптера
+            _listArtists.ItemClick += (_, _) => { };
 
             _btnThemeDark.Click += (_, _) =>
             {
@@ -731,6 +818,13 @@ namespace Wave
                 _txtSettingsStatus.Text = "Введите адрес сервера и нажмите «Сохранить и подключиться».";
                 ShowSettingsTab(animate: false);
             }
+
+            UpdateAccountUi();
+            // При первом запуске показываем полноэкранное окно входа / регистрации
+            if (!_authPromptShown && string.IsNullOrEmpty(_authToken))
+            {
+                ShowAuthOverlay();
+            }
         }
 
         private void LoadPreferences(ISharedPreferences? prefs)
@@ -754,6 +848,11 @@ namespace Wave
             _isLightTheme = prefs?.GetBoolean(KeyIsLightTheme, false) ?? false;
             _isGlassEnabled = prefs?.GetBoolean(KeyGlassEnabled, true) ?? true;
             _constantVolumeEnabled = prefs?.GetBoolean(KeyConstantVolume, false) ?? false;
+            string savedAuthToken = prefs?.GetString(KeyAuthToken, string.Empty) ?? string.Empty;
+            _authToken = string.IsNullOrWhiteSpace(savedAuthToken) ? null : savedAuthToken.Trim();
+            _authUsername = prefs?.GetString(KeyAuthUsername, string.Empty) ?? string.Empty;
+            _authDeclined = prefs?.GetBoolean(KeyAuthDeclined, false) ?? false;
+            _authPromptShown = prefs?.GetBoolean(KeyAuthPromptShown, false) ?? false;
 
             bool eqEnabled = prefs?.GetBoolean(KeyEqEnabled, false) ?? false;
             string eqPreset = prefs?.GetString(KeyEqPreset, "flat") ?? "flat";
@@ -994,11 +1093,20 @@ namespace Wave
                     json = Encoding.UTF8.GetString(ms.ToArray());
                 }
 
+                if (string.IsNullOrEmpty(_authToken))
+                {
+                    // Без входа в аккаунт лайки и система рекомендаций недоступны
+                    UpdateAccountUi();
+                    ShowAuthOverlay();
+                    return;
+                }
+
                 using var req = new HttpRequestMessage(HttpMethod.Post, $"{_activeServerUrl}/api/likes")
                 {
                     Content = new StringContent(json, Encoding.UTF8, "application/json")
                 };
                 WaveStreamCrypto.AttachClientHeaders(req, _deviceId, _streamToken, WaveStreamCrypto.CurrentSession?.SessionId);
+                req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _authToken);
 
                 using var resp = await Http.SendAsync(req);
                 if (!resp.IsSuccessStatusCode)
@@ -1247,8 +1355,8 @@ namespace Wave
             int topH = _topOverlay.Height;
             int bottomH = _playerDock.Height;
             int sidePad = (int)(12 * _density);
-            int padTop = topH > 0 ? topH + (int)(8 * _density) : (int)(140 * _density);
-            int padBot = bottomH > 0 ? bottomH + (int)(10 * _density) : (int)(230 * _density);
+            int padTop = topH > 0 ? topH + (int)(4 * _density) : (int)(132 * _density);
+            int padBot = bottomH > 0 ? bottomH + (int)(6 * _density) : (int)(232 * _density);
 
             if (_listTracks.PaddingTop != padTop || _listTracks.PaddingBottom != padBot)
             {
@@ -1257,7 +1365,7 @@ namespace Wave
 
             if (_scrollJumpContainer.LayoutParameters is FrameLayout.LayoutParams jumpLp)
             {
-                int targetBottomMargin = (bottomH > 0 ? bottomH : (int)(220 * _density)) + (int)(12 * _density);
+                int targetBottomMargin = (bottomH > 0 ? bottomH : (int)(218 * _density)) + (int)(8 * _density);
                 if (jumpLp.BottomMargin != targetBottomMargin)
                 {
                     jumpLp.BottomMargin = targetBottomMargin;
@@ -1266,8 +1374,8 @@ namespace Wave
             }
 
             int settingsTop = _headerBar.Height > 0
-                ? _headerBar.Height + _topOverlay.PaddingTop + (int)(16 * _density)
-                : (int)(96 * _density);
+                ? _headerBar.Height + _topOverlay.PaddingTop + (int)(10 * _density)
+                : (int)(90 * _density);
             int settingsH = (int)(16 * _density);
             if (_settingsInner.PaddingTop != settingsTop)
             {
@@ -1282,8 +1390,8 @@ namespace Wave
             int topH = _drawerTopOverlay.Height;
             int botH = _drawerBottomDock.Height;
             int sidePad = (int)(14 * _density);
-            int padTop = topH > 0 ? topH + (int)(6 * _density) : (int)(172 * _density);
-            int padBot = botH > 0 ? botH + (int)(8 * _density) : (int)(78 * _density);
+            int padTop = topH > 0 ? topH + (int)(4 * _density) : (int)(158 * _density);
+            int padBot = botH > 0 ? botH + (int)(4 * _density) : (int)(68 * _density);
 
             if (_listArtists.PaddingTop != padTop || _listArtists.PaddingBottom != padBot)
             {
@@ -1333,6 +1441,8 @@ namespace Wave
             _txtStreamSecurityStatus.SetTextColor(secondaryText);
 
             _txtDrawerTitle.SetTextColor(primaryText);
+            _txtMenuGlyph.SetTextColor(primaryText);
+            _txtDrawerSettingsLabel.SetTextColor(primaryText);
 
             _edtQuery.SetTextColor(primaryText);
             _edtQuery.SetHintTextColor(hintText);
@@ -1394,15 +1504,37 @@ namespace Wave
             ApplyLiquidGlassButton(_btnDrawerFindArtist, isPrimary: true, radiusDp: 14f, blurDp: 20f, forDrawer: true);
             ApplyLiquidGlassButton(_btnDrawerSettings, isPrimary: false, radiusDp: 14f, blurDp: 20f, forDrawer: true);
 
+            // Полностью непрозрачный экран авторизации (подстраивается под тему)
+            _authOverlay.SetBackgroundColor(_isLightTheme ? Color.Rgb(242, 246, 252) : Color.Rgb(6, 8, 18));
+            _txtAuthTitle.SetTextColor(primaryText);
+            _txtAuthSubtitle.SetTextColor(secondaryText);
+            _edtAuthUsername.SetTextColor(primaryText);
+            _edtAuthUsername.SetHintTextColor(hintText);
+            _edtAuthPassword.SetTextColor(primaryText);
+            _edtAuthPassword.SetHintTextColor(hintText);
+            _txtAuthError.SetTextColor(_isLightTheme ? Color.Rgb(185, 28, 28) : Color.Rgb(252, 165, 165));
+            _txtAuthWarning.SetTextColor(_isLightTheme ? Color.Rgb(161, 98, 7) : Color.Rgb(252, 211, 77));
+            ApplyAuthInputStyle(_edtAuthUsername);
+            ApplyAuthInputStyle(_edtAuthPassword);
+
+            ApplyGuestBannerPillStyle();
+
             ApplyLiquidGlassButton(_btnThemeDark, isPrimary: !_isLightTheme, radiusDp: 14f, blurDp: 24f);
             ApplyLiquidGlassButton(_btnThemeLight, isPrimary: _isLightTheme, radiusDp: 14f, blurDp: 24f);
             ApplyLiquidGlassButton(_btnGlassOn, isPrimary: _isGlassEnabled, radiusDp: 14f, blurDp: 24f);
             ApplyLiquidGlassButton(_btnGlassOff, isPrimary: !_isGlassEnabled, radiusDp: 14f, blurDp: 24f);
+            ApplyLiquidGlassButton(_btnAccount, isPrimary: string.IsNullOrEmpty(_authToken), radiusDp: 14f, blurDp: 24f);
             ApplyLiquidGlassButton(_btnSaveConnect, isPrimary: true, radiusDp: 16f, blurDp: 24f);
             ApplyLiquidGlassButton(_btnBackToPlayer, isPrimary: false, radiusDp: 14f, blurDp: 24f);
 
+            // Liquid Glass для всех кнопок экрана авторизации
+            ApplyLiquidGlassButton(_btnAuthLogin, isPrimary: true, radiusDp: 16f, blurDp: 24f);
+            ApplyLiquidGlassButton(_btnAuthRegister, isPrimary: false, radiusDp: 16f, blurDp: 24f);
+            ApplyLiquidGlassButton(_btnAuthDecline, isPrimary: false, radiusDp: 14f, blurDp: 22f);
+
             UpdateEqualizerUiState();
             UpdateModeButtons();
+            UpdateAccountUi();
 
             var cur = _service?.CurrentTrack;
             if (cur != null) UpdateNowLikeCounter(cur.IsLiked, cur.LikeCount);
@@ -2017,6 +2149,7 @@ namespace Wave
                 {
                     _service.StateChanged += OnServiceStateChanged;
                     _service.ConfigureClient(_activeServerUrl, _deviceId, _streamToken);
+                    _service.SetAccountToken(_authToken);
                     _service.SetModes(_isShuffle, _repeatMode);
                     _service.SetEqualizerSettings(_eqSettings);
                     _service.SetConstantVolume(_constantVolumeEnabled);
@@ -2267,6 +2400,7 @@ namespace Wave
         {
             if (_isDrawerOpen) return;
             _isDrawerOpen = true;
+            UpdateAccountUi();
             HideKeyboard();
             _drawerOverlay.Visibility = ViewStates.Visible;
             _drawerTopOverlay.RequestApplyInsets();
@@ -2317,6 +2451,7 @@ namespace Wave
         {
             if (!_isDrawerOpen) return;
             _isDrawerOpen = false;
+            UpdateAccountUi();
             HideKeyboard();
             float widthPx = _drawerPanel.Width > 0 ? _drawerPanel.Width : 294f * _density;
 
@@ -2396,17 +2531,27 @@ namespace Wave
 
         private void ApplyArtistSelection(ArtistEntry entry)
         {
+            ApplyFolderSelection(entry, "");
+        }
+
+        /// <summary>Применяет фильтр по выбранной папке скачивания и (необязательно) конкретному артисту внутри неё.</summary>
+        private void ApplyFolderSelection(ArtistEntry entry, string subArtist)
+        {
             if (entry.IsAllItem)
             {
+                _selectedFolder = "";
+                _selectedSubArtist = "";
                 _selectedArtist = "";
                 _artistExactMatch = false;
             }
             else
             {
-                _selectedArtist = entry.Name;
+                _selectedFolder = entry.FolderName;
+                _selectedSubArtist = subArtist ?? "";
+                _selectedArtist = string.IsNullOrEmpty(_selectedSubArtist) ? entry.Name : _selectedSubArtist;
                 _artistExactMatch = true;
             }
-            _artistAdapter.SetSelectedArtist(_selectedArtist);
+            _artistAdapter.SetSelection(_selectedFolder, _selectedSubArtist);
             ApplyFilter();
             ShowPlayerTab();
             CloseDrawer();
@@ -2414,10 +2559,12 @@ namespace Wave
 
         private void ClearArtistFilter()
         {
+            _selectedFolder = "";
+            _selectedSubArtist = "";
             _selectedArtist = "";
             _artistExactMatch = false;
             _edtDrawerArtist.Text = "";
-            _artistAdapter.SetSelectedArtist("");
+            _artistAdapter.SetSelection("", "");
             RefreshArtistListFilter();
             ApplyFilter();
         }
@@ -2426,9 +2573,11 @@ namespace Wave
         {
             CancelArtistDebounce();
             string query = (_edtDrawerArtist.Text ?? "").Trim();
+            _selectedFolder = "";
+            _selectedSubArtist = "";
             _selectedArtist = query;
             _artistExactMatch = false;
-            _artistAdapter.SetSelectedArtist(_selectedArtist);
+            _artistAdapter.SetSelection("", "");
             ApplyFilter();
             ShowPlayerTab();
             CloseDrawer();
@@ -2438,8 +2587,19 @@ namespace Wave
         {
             if (_tabPlayer.Visibility == ViewStates.Visible)
             {
-                bool hasArtistFilter = !string.IsNullOrEmpty(_selectedArtist);
-                _txtHeaderTitle.Text = hasArtistFilter ? _selectedArtist : "Wave";
+                bool hasArtistFilter = !string.IsNullOrEmpty(_selectedArtist) || !string.IsNullOrEmpty(_selectedFolder);
+                if (!string.IsNullOrEmpty(_selectedSubArtist))
+                {
+                    _txtHeaderTitle.Text = _selectedSubArtist;
+                }
+                else if (!string.IsNullOrEmpty(_selectedFolder))
+                {
+                    _txtHeaderTitle.Text = _selectedFolder == "." ? "Корень" : _selectedFolder;
+                }
+                else
+                {
+                    _txtHeaderTitle.Text = !string.IsNullOrEmpty(_selectedArtist) ? _selectedArtist : "Wave";
+                }
                 _btnClearArtist.Visibility = hasArtistFilter ? ViewStates.Visible : ViewStates.Gone;
             }
             else
@@ -2605,6 +2765,10 @@ namespace Wave
                         _deviceId,
                         _streamToken,
                         WaveStreamCrypto.CurrentSession?.SessionId);
+                    if (!string.IsNullOrEmpty(_authToken))
+                    {
+                        req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _authToken);
+                    }
 
                     using var response = await Http.SendAsync(
                         req,
@@ -2663,39 +2827,85 @@ namespace Wave
             }
         }
 
+        /// <summary>
+        /// Строит индекс папок скачивания вместо плоского списка артистов.
+        /// Внутри каждой папки разбиваются коллаборации (например, «Anna Asti и Jony» → отдельно Anna Asti и Jony)
+        /// со счётчиком треков каждого исполнителя.
+        /// </summary>
         private static List<ArtistEntry> BuildArtistIndex(List<StreamTrack> tracks)
         {
             var result = new List<ArtistEntry>
             {
-                new ArtistEntry { Name = "", Count = tracks.Count, IsAllItem = true }
+                new ArtistEntry { Name = "Все папки", FolderName = "", Count = tracks.Count, IsAllItem = true }
             };
 
-            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            var displayNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var folderTracks = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var folderDisplay = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var folderArtistCounts = new Dictionary<string, Dictionary<string, int>>(StringComparer.OrdinalIgnoreCase);
+            var folderArtistDisplay = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var t in tracks)
             {
-                string artist = string.IsNullOrWhiteSpace(t.Artist) ? "Неизвестный исполнитель" : t.Artist.Trim();
-                if (!counts.ContainsKey(artist))
+                string rawFolder = string.IsNullOrWhiteSpace(t.Folder) ? "." : t.Folder.Trim();
+                string displayFolder = rawFolder == "." ? "Основная папка" : rawFolder;
+
+                if (!folderTracks.ContainsKey(rawFolder))
                 {
-                    counts[artist] = 0;
-                    displayNames[artist] = artist;
+                    folderTracks[rawFolder] = 0;
+                    folderDisplay[rawFolder] = displayFolder;
+                    folderArtistCounts[rawFolder] = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                    folderArtistDisplay[rawFolder] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 }
-                counts[artist]++;
+                folderTracks[rawFolder]++;
+
+                // Разбиваем коллаборации на отдельных исполнителей и считаем их треки в этой папке
+                var split = ArtistCollaborationSplitter.SplitArtists(t.Artist);
+                var countsMap = folderArtistCounts[rawFolder];
+                var displayMap = folderArtistDisplay[rawFolder];
+                foreach (var singleArtist in split)
+                {
+                    if (!countsMap.ContainsKey(singleArtist))
+                    {
+                        countsMap[singleArtist] = 0;
+                        displayMap[singleArtist] = singleArtist;
+                    }
+                    countsMap[singleArtist]++;
+                }
             }
 
-            var sorted = new List<ArtistEntry>(counts.Count);
-            foreach (var kv in counts)
+            var sortedFolders = new List<ArtistEntry>(folderTracks.Count);
+            foreach (var kv in folderTracks)
             {
-                sorted.Add(new ArtistEntry
+                string fKey = kv.Key;
+                var artistsList = new List<FolderArtistItem>();
+                foreach (var aKv in folderArtistCounts[fKey])
                 {
-                    Name = displayNames[kv.Key],
+                    artistsList.Add(new FolderArtistItem
+                    {
+                        Name = folderArtistDisplay[fKey][aKv.Key],
+                        Count = aKv.Value
+                    });
+                }
+                artistsList.Sort((a, b) =>
+                {
+                    int byCount = b.Count.CompareTo(a.Count);
+                    return byCount != 0
+                        ? byCount
+                        : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+                });
+
+                sortedFolders.Add(new ArtistEntry
+                {
+                    Name = folderDisplay[fKey],
+                    FolderName = fKey,
                     Count = kv.Value,
-                    IsAllItem = false
+                    IsAllItem = false,
+                    Artists = artistsList
                 });
             }
-            sorted.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
-            result.AddRange(sorted);
+
+            sortedFolders.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
+            result.AddRange(sortedFolders);
             return result;
         }
 
@@ -2707,7 +2917,8 @@ namespace Wave
             foreach (var entry in _allArtists)
             {
                 if (entry.IsAllItem || string.IsNullOrEmpty(q) ||
-                    entry.Name.Contains(q, StringComparison.OrdinalIgnoreCase))
+                    entry.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    entry.Artists.Exists(a => a.Name.Contains(q, StringComparison.OrdinalIgnoreCase)))
                 {
                     _visibleArtists.Add(entry);
                 }
@@ -2726,7 +2937,18 @@ namespace Wave
 
             foreach (var t in _allTracks)
             {
-                bool matchesArtist = string.IsNullOrEmpty(_selectedArtist) ||
+                bool matchesFolder = string.IsNullOrEmpty(_selectedFolder) ||
+                    string.Equals(
+                        string.IsNullOrWhiteSpace(t.Folder) ? "." : t.Folder.Trim(),
+                        _selectedFolder,
+                        StringComparison.OrdinalIgnoreCase);
+
+                bool matchesSubArtist = string.IsNullOrEmpty(_selectedSubArtist) ||
+                    ArtistCollaborationSplitter.SplitArtists(t.Artist)
+                        .Exists(a => string.Equals(a, _selectedSubArtist, StringComparison.OrdinalIgnoreCase));
+
+                bool matchesFreeArtist = !string.IsNullOrEmpty(_selectedFolder) ||
+                    string.IsNullOrEmpty(_selectedArtist) ||
                     (_artistExactMatch
                         ? string.Equals(t.Artist, _selectedArtist, StringComparison.OrdinalIgnoreCase)
                         : t.Artist.Contains(_selectedArtist, StringComparison.OrdinalIgnoreCase));
@@ -2736,7 +2958,7 @@ namespace Wave
                     t.Artist.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                     t.Folder.Contains(q, StringComparison.OrdinalIgnoreCase);
 
-                if (matchesArtist && matchesQuery)
+                if (matchesFolder && matchesSubArtist && matchesFreeArtist && matchesQuery)
                 {
                     _visibleTracks.Add(t);
                 }
@@ -2750,6 +2972,342 @@ namespace Wave
             _rootFrame.Post(() => _glassController.InvalidateGlass());
 
             SyncHeaderTitleAndClearButton();
+        }
+
+        // =====================================================================
+        // Полноэкранное окно аккаунта (вход / регистрация / отказ)
+        // =====================================================================
+
+        private void ShowAuthOverlay()
+        {
+            _txtAuthError.Visibility = ViewStates.Gone;
+            _authOverlay.SetBackgroundColor(_isLightTheme ? Color.Rgb(242, 246, 252) : Color.Rgb(6, 8, 18));
+            _authOverlay.Visibility = ViewStates.Visible;
+            _authOverlay.BringToFront();
+            _glassController?.InvalidateGlass();
+        }
+
+        private void DeclineAuthAndContinue()
+        {
+            _authToken = null;
+            _authUsername = "";
+            _authDeclined = true;
+            _authPromptShown = true;
+            SaveAuthPreferences();
+            _service?.SetAccountToken(null);
+            _authOverlay.Visibility = ViewStates.Gone;
+            UpdateAccountUi();
+        }
+
+        private async Task SubmitAuthAsync(bool isRegister)
+        {
+            string username = (_edtAuthUsername.Text ?? "").Trim();
+            string password = _edtAuthPassword.Text ?? "";
+
+            if (username.Length < 3)
+            {
+                ShowAuthError("Логин должен содержать минимум 3 символа.");
+                return;
+            }
+            if (password.Length < 6)
+            {
+                ShowAuthError("Пароль должен содержать минимум 6 символов.");
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(_activeServerUrl))
+            {
+                ShowAuthError("Сначала укажите адрес сервера в настройках.");
+                return;
+            }
+
+            _btnAuthLogin.Enabled = false;
+            _btnAuthRegister.Enabled = false;
+            _txtAuthError.Visibility = ViewStates.Gone;
+
+            try
+            {
+                string endpoint = isRegister ? "/api/auth/register" : "/api/auth/login";
+                string json;
+                using (var ms = new MemoryStream())
+                {
+                    using (var w = new Utf8JsonWriter(ms))
+                    {
+                        w.WriteStartObject();
+                        w.WriteString("username", username);
+                        w.WriteString("password", password);
+                        w.WriteEndObject();
+                    }
+                    json = Encoding.UTF8.GetString(ms.ToArray());
+                }
+
+                using var req = new HttpRequestMessage(HttpMethod.Post, $"{_activeServerUrl}{endpoint}")
+                {
+                    Content = new StringContent(json, Encoding.UTF8, "application/json")
+                };
+                WaveStreamCrypto.AttachClientHeaders(req, _deviceId, _streamToken, WaveStreamCrypto.CurrentSession?.SessionId);
+
+                using var resp = await Http.SendAsync(req);
+                string body = await resp.Content.ReadAsStringAsync();
+
+                if (!resp.IsSuccessStatusCode)
+                {
+                    string serverMsg = "Не удалось выполнить вход";
+                    try
+                    {
+                        using var errDoc = JsonDocument.Parse(body);
+                        serverMsg = GetStr(errDoc.RootElement, "error", serverMsg);
+                    }
+                    catch { }
+                    ShowAuthError(serverMsg);
+                    return;
+                }
+
+                string parsedToken = "";
+                string parsedUsername = username;
+                using (var authDoc = JsonDocument.Parse(body))
+                {
+                    var root = authDoc.RootElement;
+                    parsedToken = GetStr(root, "token", "");
+                    if (root.TryGetProperty("account", out var accEl) && accEl.ValueKind == JsonValueKind.Object)
+                    {
+                        string u = GetStr(accEl, "username", "");
+                        if (!string.IsNullOrWhiteSpace(u))
+                        {
+                            parsedUsername = u;
+                        }
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(parsedToken))
+                {
+                    ShowAuthError("Сервер вернул пустой токен авторизации.");
+                    return;
+                }
+
+                _authToken = parsedToken;
+                _authUsername = parsedUsername;
+                _authDeclined = false;
+                _authPromptShown = true;
+                SaveAuthPreferences();
+
+                _service?.SetAccountToken(_authToken);
+                _authOverlay.Visibility = ViewStates.Gone;
+                UpdateAccountUi();
+
+                // Перезагружаем каталог, чтобы подтянуть персональные лайки аккаунта
+                await LoadServerTracksAsync(_activeServerUrl, switchToPlayerOnSuccess: false);
+            }
+            catch (Exception ex)
+            {
+                ShowAuthError($"Ошибка сети: {ex.Message}");
+            }
+            finally
+            {
+                _btnAuthLogin.Enabled = true;
+                _btnAuthRegister.Enabled = true;
+            }
+        }
+
+        private async Task ShowAccountMenuOrLogoutAsync()
+        {
+            if (string.IsNullOrEmpty(_authToken))
+            {
+                ShowAuthOverlay();
+                return;
+            }
+
+            try
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Post, $"{_activeServerUrl}/api/auth/logout");
+                req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _authToken);
+                WaveStreamCrypto.AttachClientHeaders(req, _deviceId, _streamToken, WaveStreamCrypto.CurrentSession?.SessionId);
+                using var _ = await Http.SendAsync(req);
+            }
+            catch { }
+
+            DeclineAuthAndContinue();
+        }
+
+        private void ShowAuthError(string message)
+        {
+            _txtAuthError.Text = message;
+            _txtAuthError.Visibility = ViewStates.Visible;
+        }
+
+        private void SaveAuthPreferences()
+        {
+            var editor = GetSharedPreferences(PrefsName, FileCreationMode.Private)?.Edit();
+            editor?.PutString(KeyAuthToken, _authToken ?? "");
+            editor?.PutString(KeyAuthUsername, _authUsername ?? "");
+            editor?.PutBoolean(KeyAuthDeclined, _authDeclined);
+            editor?.PutBoolean(KeyAuthPromptShown, _authPromptShown);
+            editor?.Apply();
+        }
+
+        private void ApplyAuthInputStyle(EditText input)
+        {
+            var bg = new GradientDrawable();
+            bg.SetShape(ShapeType.Rectangle);
+            bg.SetCornerRadius(14f * _density);
+            bg.SetColor((_isLightTheme ? Color.Argb(22, 18, 22, 34) : Color.Argb(28, 255, 255, 255)).ToArgb());
+            int strokePx = Math.Max(1, (int)(1f * _density));
+            bg.SetStroke(strokePx, _isLightTheme ? Color.Argb(45, 18, 22, 34) : Color.Argb(48, 255, 255, 255));
+            input.Background = bg;
+        }
+
+        private void ApplyGuestBannerPillStyle()
+        {
+            var pill = new GradientDrawable();
+            pill.SetShape(ShapeType.Rectangle);
+            pill.SetCornerRadius(999f * _density);
+
+            int strokePx = Math.Max(1, (int)(1.2f * _density));
+            if (_isLightTheme)
+            {
+                pill.SetColor(Color.Argb(62, 250, 204, 21).ToArgb());
+                pill.SetStroke(strokePx, Color.Argb(170, 217, 119, 6));
+                _txtGuestBanner.SetTextColor(Color.Rgb(146, 64, 14));
+            }
+            else
+            {
+                pill.SetColor(Color.Argb(48, 250, 204, 21).ToArgb());
+                pill.SetStroke(strokePx, Color.Argb(140, 253, 224, 71));
+                _txtGuestBanner.SetTextColor(Color.Rgb(254, 240, 138));
+            }
+
+            _txtGuestBanner.Background = pill;
+        }
+
+        /// <summary>
+        /// Векторный (рисованный на Canvas, не текстовый) увеличенный жёлтый восклицательный знак
+        /// для кнопок меню и настроек при отсутствии входа в аккаунт.
+        /// </summary>
+        private sealed class WarningExclamationView : View
+        {
+            private readonly Paint _fillPaint = new(PaintFlags.AntiAlias) { Color = Color.Rgb(255, 214, 10) };
+            private readonly Paint _glowPaint = new(PaintFlags.AntiAlias) { Color = Color.Argb(90, 255, 214, 10) };
+            private readonly Android.Graphics.Path _stemPath = new();
+            private readonly float _density;
+
+            public WarningExclamationView(Context context, float density) : base(context)
+            {
+                _density = density;
+                Clickable = false;
+                Focusable = false;
+                SetWillNotDraw(false);
+                _fillPaint.SetStyle(Paint.Style.Fill);
+                _glowPaint.SetStyle(Paint.Style.Fill);
+            }
+
+            public void SetLightTheme(bool isLight)
+            {
+                if (isLight)
+                {
+                    _fillPaint.Color = Color.Rgb(217, 119, 6);
+                    _glowPaint.Color = Color.Argb(60, 217, 119, 6);
+                }
+                else
+                {
+                    _fillPaint.Color = Color.Rgb(255, 214, 10);
+                    _glowPaint.Color = Color.Argb(90, 255, 214, 10);
+                }
+                Invalidate();
+            }
+
+            protected override void OnDraw(Canvas? canvas)
+            {
+                if (canvas == null) return;
+                base.OnDraw(canvas);
+
+                int w = Width;
+                int hPx = Height;
+                if (w <= 0 || hPx <= 0) return;
+
+                float cx = w * 0.5f;
+                float top = 2f * _density;
+                float bot = hPx - 2f * _density;
+                float h = bot - top;
+                if (h <= 0f) return;
+
+                // Пропорции крупного сужающегося восклицательного знака со скруглёнными краями и чётким зазором до точки
+                float topHalfW = Math.Clamp(w * 0.21f, 2.0f * _density, 3.3f * _density);
+                float botHalfW = topHalfW * 0.58f;
+                float stemTop = top + 0.5f * _density;
+                float stemBot = top + h * 0.57f;
+                float dotRadius = Math.Clamp(topHalfW * 0.82f, 1.8f * _density, 2.7f * _density);
+                float dotCy = bot - dotRadius - 0.5f * _density;
+
+                DrawExclamation(canvas, cx, stemTop, stemBot, topHalfW, botHalfW, dotCy, dotRadius, 1.2f * _density, _glowPaint);
+                DrawExclamation(canvas, cx, stemTop, stemBot, topHalfW, botHalfW, dotCy, dotRadius, 0f, _fillPaint);
+            }
+
+            private void DrawExclamation(
+                Canvas canvas,
+                float cx,
+                float stemTop,
+                float stemBot,
+                float topHalfW,
+                float botHalfW,
+                float dotCy,
+                float dotRadius,
+                float expand,
+                Paint paint)
+            {
+                float tHw = topHalfW + expand;
+                float bHw = botHalfW + expand;
+                float sTop = stemTop - expand * 0.6f;
+                float sBot = stemBot + expand * 0.6f;
+
+                _stemPath.Reset();
+                _stemPath.ArcTo(cx - tHw, sTop, cx + tHw, sTop + tHw * 2f, 180f, 180f, true);
+                _stemPath.LineTo(cx + bHw, sBot - bHw);
+                _stemPath.ArcTo(cx - bHw, sBot - bHw * 2f, cx + bHw, sBot, 0f, 180f, false);
+                _stemPath.Close();
+
+                canvas.DrawPath(_stemPath, paint);
+                canvas.DrawCircle(cx, dotCy, dotRadius + expand, paint);
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing)
+                {
+                    _fillPaint.Dispose();
+                    _glowPaint.Dispose();
+                    _stemPath.Dispose();
+                }
+                base.Dispose(disposing);
+            }
+        }
+
+        private void UpdateAccountUi()
+        {
+            bool signedIn = !string.IsNullOrEmpty(_authToken);
+            _btnAccount.Text = signedIn
+                ? (string.IsNullOrWhiteSpace(_authUsername) ? "Выйти из аккаунта" : $"Выйти ({_authUsername})")
+                : "Войти в аккаунт";
+
+            if (_glassController != null)
+            {
+                ApplyLiquidGlassButton(_btnAccount, isPrimary: !signedIn, radiusDp: 14f, blurDp: 24f);
+            }
+
+            // Точная формулировка в полупрозрачной жёлтой пилюле на экране настроек
+            _txtGuestBanner.Text = GuestRecommendationWarning;
+            _txtGuestBanner.Visibility = signedIn ? ViewStates.Gone : ViewStates.Visible;
+
+            // Крупный векторный жёлтый восклицательный знак (отдельный View, не текст и не CompoundDrawable)
+            _menuWarnView.SetLightTheme(_isLightTheme);
+            _drawerSettingsWarnView.SetLightTheme(_isLightTheme);
+
+            _menuWarnContainer.Visibility = (!signedIn && !_isDrawerOpen) ? ViewStates.Visible : ViewStates.Gone;
+            _drawerSettingsWarnContainer.Visibility = !signedIn ? ViewStates.Visible : ViewStates.Gone;
+
+            _btnMenu.RequestLayout();
+            _btnMenu.Invalidate();
+            _btnDrawerSettings.RequestLayout();
+            _btnDrawerSettings.Invalidate();
+            _glassController?.InvalidateGlass();
         }
 
         private static List<StreamTrack> ParseServerTracks(JsonElement root, string baseUrl)
