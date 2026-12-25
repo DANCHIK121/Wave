@@ -350,3 +350,4 @@ E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\cr
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc648d16e676755fb231\ArtistListAdapter_ActionClickListener.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MainActivity_WarningExclamationDrawable.java
 E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc6490d40a648f97dcb7\MainActivity_WarningExclamationView.java
+E:\Programming\.cs\Projects\Wave\Wave\obj\Release\net11.0-android\android\src\crc644a45753c92a01c60\LiquidSegmentedControl.java

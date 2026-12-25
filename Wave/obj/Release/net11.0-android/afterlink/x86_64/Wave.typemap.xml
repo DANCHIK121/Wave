@@ -1,5 +1,5 @@
-<api type="release" assembly-name="Wave" mvid="12be13fa18a54589aa24174918079ce0">
-  <module assembly-name="Wave" mvid="12be13fa18a54589aa24174918079ce0" mvid-bytes="+hO+EqUYiUWqJBdJGAec4A==">
+<api type="release" assembly-name="Wave" mvid="2df5c7f178d8472389456504a1c1c588">
+  <module assembly-name="Wave" mvid="2df5c7f178d8472389456504a1c1c588" mvid-bytes="8cf1Ldh4I0eJRWUEocHFiA==">
     <types-scratch>
       <entry key="crc6490d40a648f97dcb7/MainActivity" java-name="crc6490d40a648f97dcb7/MainActivity" managed-type-name="Wave.MainActivity" token="33554435" />
       <entry key="crc6490d40a648f97dcb7/MainActivity_DrawerAnimUpdateListener" java-name="crc6490d40a648f97dcb7/MainActivity_DrawerAnimUpdateListener" managed-type-name="Wave.MainActivity/DrawerAnimUpdateListener" token="33554436" />
